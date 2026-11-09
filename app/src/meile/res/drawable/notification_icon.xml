@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  M9 Box - Meile branded Nextcloud client
+  SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-only
+
+  Small icon of every notification (push, uploads, downloads): upstream's
+  notification_icon is the Nextcloud mark. Same name on purpose, the flavor
+  wins at merge time. The PNGs are the white "M9 BOX" logo (only alpha counts).
+-->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/m9_notification_icon"
+    android:gravity="center" />
