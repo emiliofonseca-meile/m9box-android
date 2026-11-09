@@ -113,6 +113,30 @@ class TalkActivity : AppCompatActivity() {
             })();
         """.trimIndent()
 
+        // Barra da chamada do Talk (24.x: .bottom-bar, flex sem quebra de linha e overflow hidden): em
+        // celular estreito o último grupo, o do desligar (.leave-call), saía cortado da tela. Em tela
+        // estreita só o grupo grande de controles (3+ botões) encolhe e rola para o lado; o desligar e
+        // os grupos pequenos ficam inteiros.
+        private val CALL_BAR_FIX = """
+            (() => {
+              if (window.__m9callbar) return; window.__m9callbar = true;
+              const css = `@media (max-width: 640px) {
+                .bottom-bar { overflow: visible !important; }
+                .bottom-bar > * { flex-shrink: 0; }
+                .bottom-bar > .bottom-bar-call-controls:not(:has(.leave-call)):has(> :nth-child(3)) {
+                  flex-shrink: 1; min-width: 0; overflow-x: auto; scrollbar-width: none;
+                }
+                .bottom-bar > .bottom-bar-call-controls::-webkit-scrollbar { display: none; }
+              }`;
+              const add = () => {
+                const s = document.createElement("style");
+                s.textContent = css;
+                (document.head || document.documentElement).appendChild(s);
+              };
+              if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+            })();
+        """.trimIndent()
+
         fun intent(context: Context, accountName: String?, url: String? = null): Intent =
             Intent(context, TalkActivity::class.java)
                 .putExtra(EXTRA_ACCOUNT, accountName)
@@ -230,7 +254,7 @@ class TalkActivity : AppCompatActivity() {
         }
         CookieManager.getInstance().setAcceptCookie(true)
 
-        val script = authScript(auth)
+        val script = authScript(auth) + "\n" + CALL_BAR_FIX
         val startScript = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         if (startScript) {
             WebViewCompat.addDocumentStartJavaScript(web, script, setOf(origin))
