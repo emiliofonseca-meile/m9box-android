@@ -34,6 +34,7 @@ import com.nextcloud.common.NextcloudClient
 import com.nextcloud.utils.BuildHelper
 import com.nextcloud.utils.GlideHelper
 import com.nextcloud.utils.extensions.getTypedActivity
+import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.databinding.NotificationsLayoutBinding
 import com.owncloud.android.datamodel.ArbitraryDataProviderImpl
@@ -246,11 +247,12 @@ class NotificationsFragment :
     private fun setupPushWarning() {
         if (!resources.getBoolean(R.bool.show_push_warning)) return
 
-        val pushUrl = resources.getString(R.string.push_server_url)
-        if (pushUrl.isEmpty() && BuildHelper.isFlavourGPlay()) return
+        // meile não usa push_server_url: o proxy é por conta (<Box>/m9push)
+        val noPushServer = resources.getString(R.string.push_server_url).isEmpty() && BuildConfig.FLAVOR != "meile"
+        if (noPushServer && BuildHelper.isFlavourGPlay()) return
 
         val messageRes = when {
-            pushUrl.isEmpty() -> R.string.push_notifications_not_implemented
+            noPushServer -> R.string.push_notifications_not_implemented
             isUsingOldLogin() -> R.string.push_notifications_old_login
             isPushValueEmpty() -> R.string.push_notifications_temp_error
             else -> return

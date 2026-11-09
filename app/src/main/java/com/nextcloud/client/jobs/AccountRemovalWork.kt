@@ -21,6 +21,8 @@ import com.nextcloud.client.account.User
 import com.nextcloud.client.account.UserAccountManager
 import com.nextcloud.client.core.Clock
 import com.nextcloud.client.preferences.AppPreferences
+import com.nextcloud.meile.push.PushProxy
+import com.owncloud.android.BuildConfig
 import com.nextcloud.common.NextcloudClient
 import com.owncloud.android.MainApp
 import com.owncloud.android.R
@@ -83,6 +85,7 @@ class AccountRemovalWork(
         val arbitraryDataProvider: ArbitraryDataProvider = ArbitraryDataProviderImpl(context)
         val user = optionalUser.get()
         backgroundJobManager.cancelPeriodicContactsBackup(user)
+        val serverUrl = user.server.uri.toString()
         val userRemoved = userAccountManager.removeUser(user)
         val storageManager = FileDataStorageManager(user, context.contentResolver)
 
@@ -93,7 +96,7 @@ class AccountRemovalWork(
             "false"
         )
         // unregister push notifications
-        unregisterPushNotifications(context, user, arbitraryDataProvider)
+        unregisterPushNotifications(context, user, serverUrl, arbitraryDataProvider)
 
         // remove pending account removal
         arbitraryDataProvider.deleteKeyForAccount(user.accountName, ManageAccountsActivity.PENDING_FOR_REMOVAL)
@@ -150,9 +153,24 @@ class AccountRemovalWork(
     private fun unregisterPushNotifications(
         context: Context,
         user: User,
+        serverUrl: String,
         arbitraryDataProvider: ArbitraryDataProvider
     ) {
         val arbitraryDataPushString = arbitraryDataProvider.getValue(user, PushUtils.KEY_PUSH)
+        if (BuildConfig.FLAVOR == "meile") {
+            // A conta já saiu do AccountManager, então o caminho abaixo (que percorre as contas) não a
+            // alcança. O proxy só pede id, assinatura e chave pública do aparelho, sem login.
+            if (!TextUtils.isEmpty(arbitraryDataPushString)) {
+                val state = Gson().fromJson(arbitraryDataPushString, PushConfigurationState::class.java)
+                PushProxy.unregister(
+                    serverUrl,
+                    state.getDeviceIdentifier(),
+                    state.getDeviceIdentifierSignature(),
+                    state.getUserPublicKey()
+                )
+            }
+            return
+        }
         val pushServerUrl = context.resources.getString(R.string.push_server_url)
         if (!TextUtils.isEmpty(arbitraryDataPushString) && !TextUtils.isEmpty(pushServerUrl)) {
             val gson = Gson()

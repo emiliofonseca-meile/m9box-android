@@ -56,7 +56,7 @@
     <string name="splashScreenBold">M9</string>
     <string name="splashScreenNormal">Box</string>
 
-    <!-- Firebase (Analytics only), values from the console's google-services.json. Written by hand
+    <!-- Firebase (Analytics and Messaging), values from the console's google-services.json. Written by hand
          like src/gplay/res/values/setup.xml: the project does not use the google-services plugin. -->
     <string name="gcm_defaultSenderId" translatable="false">735322310719</string>
     <string name="google_api_key" translatable="false">AIzaSyCaNGZx_6wqTmuOI6Da9oGzZruAqs1KM8k</string>
