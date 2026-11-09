@@ -76,6 +76,9 @@ class TalkActivity : AppCompatActivity() {
         private const val TAG = "MeileTalk"
         private const val EXTRA_ACCOUNT = "account"
         private const val EXTRA_URL = "url"
+
+        /** Id da notificação (chamada recebida) a tirar quando esta tela abre. */
+        const val EXTRA_CANCEL_NOTIFICATION = "cancel_notification"
         private const val TALK_PATH = "/index.php/apps/spreed/"
         private val STATIC = Regex("""\.(js|mjs|css|map|woff2?|ttf|otf|wasm)$""")
         private val CALL_PATH = Regex("""/call/[A-Za-z0-9]+""")
@@ -166,6 +169,8 @@ class TalkActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent.getIntExtra(EXTRA_CANCEL_NOTIFICATION, 0).takeIf { it != 0 }
+            ?.let { androidx.core.app.NotificationManagerCompat.from(this).cancel(it) }
         val account = fileAccount(this, intent.getStringExtra(EXTRA_ACCOUNT))
         accountName = account?.name
         if (account != null) AccountManager.get(this).addOnAccountsUpdatedListener(accountsListener, null, false)

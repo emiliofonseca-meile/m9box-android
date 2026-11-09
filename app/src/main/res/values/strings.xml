@@ -1690,4 +1690,11 @@
     <string name="tasks_error_conflict">This task was changed elsewhere. The list was refreshed, please try again.</string>
     <string name="tasks_error_generic">Could not complete the operation: %1$s</string>
     <string name="tasks_read_only">Read only: change it in the app it comes from (for example, Deck).</string>
+    <!-- M9 Box: incoming Talk calls -->
+    <string name="call_channel_name">Calls</string>
+    <string name="call_channel_description">Incoming voice and video calls</string>
+    <string name="call_incoming">Incoming call</string>
+    <string name="call_unknown_caller">Someone</string>
+    <string name="call_answer">Answer</string>
+    <string name="call_decline">Decline</string>
 </resources>

@@ -1469,4 +1469,11 @@
     <string name="tasks_error_conflict">Esta tarefa foi alterada em outro lugar. A lista foi atualizada, tente novamente.</string>
     <string name="tasks_error_generic">Não foi possível concluir a operação: %1$s</string>
     <string name="tasks_read_only">Somente leitura: altere no app de origem (por exemplo, o Deck).</string>
+    <!-- M9 Box: chamadas recebidas do Talk -->
+    <string name="call_channel_name">Chamadas</string>
+    <string name="call_channel_description">Chamadas de voz e vídeo recebidas</string>
+    <string name="call_incoming">Chamada recebida</string>
+    <string name="call_unknown_caller">Alguém</string>
+    <string name="call_answer">Atender</string>
+    <string name="call_decline">Recusar</string>
 </resources>

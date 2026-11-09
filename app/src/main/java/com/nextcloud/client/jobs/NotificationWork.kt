@@ -29,6 +29,9 @@ import com.google.gson.Gson
 import com.nextcloud.client.account.User
 import com.nextcloud.client.account.UserAccountManager
 import com.nextcloud.client.integrations.deck.DeckApi
+import com.nextcloud.meile.push.CallPush
+import com.nextcloud.meile.push.IncomingCall
+import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.DecryptedPushMessage
 import com.owncloud.android.lib.common.OwnCloudClient
@@ -265,7 +268,16 @@ class NotificationWork constructor(
                 .execute(client)
             if (result.isSuccess) {
                 val notification = result.resultData
-                sendNotification(notification, account)
+                val ringing = BuildConfig.FLAVOR == "meile" && CallPush.isRinging(
+                    decryptedPushMessage.app,
+                    decryptedPushMessage.type,
+                    notification.actions.map { it.link }
+                )
+                if (ringing) {
+                    IncomingCall.show(context, account.accountName, user.server.uri.toString(), notification)
+                } else {
+                    sendNotification(notification, account)
+                }
             }
         } catch (e: Exception) {
             Log_OC.e(this, "Error creating account", e)

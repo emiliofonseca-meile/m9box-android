@@ -17,6 +17,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
+    <!-- Chamada do Talk como ligação: tela cheia por cima da tela bloqueada (Android 14+ pode exigir o
+         aceite do usuário em Configurações; sem ele a notificação aparece por cima, sem tela cheia). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
     <!-- Firebase Analytics só mede uso (sessões, telas). Sem anúncio: tira os IDs de publicidade que a
          biblioteca pede (Play Services e Privacy Sandbox) e desliga a coleta de IDs do aparelho
          (Segurança dos dados na Play). -->
@@ -38,6 +42,20 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <activity
+            android:name="com.nextcloud.meile.push.IncomingCallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:turnScreenOn="true" />
+
+        <receiver
+            android:name="com.nextcloud.meile.push.CallDeclineReceiver"
+            android:exported="false" />
 
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
