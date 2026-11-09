@@ -87,16 +87,25 @@ class IncomingCallActivity : Activity() {
         finish()
     }
 
-    // Na tela bloqueada, pede o desbloqueio antes de abrir a conversa.
+    // Na tela bloqueada, pede o desbloqueio antes de abrir a conversa. Desbloqueada, abre direto: o
+    // pedido de desbloqueio sem bloqueio ativo não chama callback nenhum e o Atender ficava mudo.
     private fun answer(account: String, joinUrl: String) {
         val open = {
             startActivity(IncomingCall.answerIntent(this, account, joinUrl, nid))
             finish()
         }
-        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        if (!keyguard.isKeyguardLocked) {
+            open()
+            return
+        }
+        keyguard.requestDismissKeyguard(
             this,
             object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() = open()
+
+                // sem como desbloquear daqui (ex.: bloqueio já saindo): abre assim mesmo
+                override fun onDismissError() = open()
             }
         )
     }
