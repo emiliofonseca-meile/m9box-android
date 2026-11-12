@@ -63,6 +63,7 @@ import com.nextcloud.client.account.UserAccountManagerImpl
 import com.nextcloud.meile.sync.MeileSync
 import com.owncloud.android.R
 import com.owncloud.android.lib.common.accounts.AccountUtils
+import com.owncloud.android.ui.activity.FileDisplayActivity
 import com.owncloud.android.ui.activity.UserInfoActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -113,14 +114,22 @@ class TalkActivity : AppCompatActivity() {
             })();
         """.trimIndent()
 
-        // Barra da chamada do Talk (24.x: .bottom-bar, flex sem quebra de linha e overflow hidden): em
-        // celular estreito o último grupo, o do desligar (.leave-call), saía cortado da tela. Em tela
-        // estreita só o grupo grande de controles (3+ botões) encolhe e rola para o lado; o desligar e
-        // os grupos pequenos ficam inteiros.
-        private val CALL_BAR_FIX = """
+        // Estilo injetado no Box:
+        // - Sem o cabeçalho do Nextcloud (34.x: header#header; o conteúdo desce --header-height). Com
+        //   ele, as Conversas pareciam o site do Box dentro do app: menu de apps (Arquivos, Contatos,
+        //   Agenda), busca, avatar e o logo do servidor. A tela fica só com o Talk.
+        // - Fundo "com blur" opaco: o Nextcloud desliga o blur no Chromium (desempenho) e o painel de
+        //   conversas, que no celular cobre a tela, ficava 80% opaco com o conteúdo vazando por trás.
+        // - Barra da chamada do Talk (24.x: .bottom-bar, flex sem quebra de linha e overflow hidden): em
+        //   celular estreito o último grupo, o do desligar (.leave-call), saía cortado da tela. Em tela
+        //   estreita só o grupo grande de controles (3+ botões) encolhe e rola para o lado; o desligar e
+        //   os grupos pequenos ficam inteiros.
+        private val PAGE_STYLE = """
             (() => {
-              if (window.__m9callbar) return; window.__m9callbar = true;
-              const css = `@media (max-width: 640px) {
+              if (window.__m9style) return; window.__m9style = true;
+              const css = `#header:not(.header-guest) { display: none !important; }
+              :root, body { --header-height: 0px !important; --color-main-background-blur: var(--color-main-background) !important; }
+              @media (max-width: 640px) {
                 .bottom-bar { overflow: visible !important; }
                 .bottom-bar > * { flex-shrink: 0; }
                 .bottom-bar > .bottom-bar-call-controls:not(:has(.leave-call)):has(> :nth-child(3)) {
@@ -133,9 +142,27 @@ class TalkActivity : AppCompatActivity() {
                 s.textContent = css;
                 (document.head || document.documentElement).appendChild(s);
               };
-              if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+              // já no início do documento, senão o cabeçalho aparece até a página terminar de carregar
+              if (document.documentElement) add(); else document.addEventListener("DOMContentLoaded", add);
             })();
         """.trimIndent()
+
+        // Link de arquivo do Box (/f/<id>, ou o app Arquivos com fileid ou dir): o id ou o caminho
+        private val FILE_LINK = Regex("""(?:/index\.php)?/f/([0-9]+)$""")
+        private val FILES_APP_ID = Regex("""/apps/files/files/([0-9]+)""")
+        private fun fileTarget(url: Uri): Pair<String?, String?>? {
+            val path = url.path ?: return null
+            FILE_LINK.find(path)?.let { return it.groupValues[1] to null }
+            if (!path.contains("/apps/files")) return null
+            val id = FILES_APP_ID.find(path)?.groupValues?.get(1)
+                ?: url.getQueryParameter("fileid")?.takeIf { it.all(Char::isDigit) && it.isNotEmpty() }
+            return id to url.getQueryParameter("dir").takeIf { id == null }
+        }
+
+        private fun isTalk(url: Uri): Boolean {
+            val path = url.path ?: return false
+            return path.contains("/apps/spreed") || CALL_PATH.containsMatchIn(path)
+        }
 
         fun intent(context: Context, accountName: String?, url: String? = null): Intent =
             Intent(context, TalkActivity::class.java)
@@ -146,8 +173,7 @@ class TalkActivity : AppCompatActivity() {
         fun openIfTalkLink(activity: Activity, link: String?, accountName: String? = null): Boolean {
             if (link.isNullOrEmpty()) return false
             val uri = runCatching { Uri.parse(link) }.getOrNull() ?: return false
-            val path = uri.path ?: return false
-            if (!path.contains("/apps/spreed") && !CALL_PATH.containsMatchIn(path)) return false
+            if (!isTalk(uri)) return false
             val account = fileAccount(activity, accountName) ?: return false
             val base = AccountManager.get(activity).getUserData(account, AccountUtils.Constants.KEY_OC_BASE_URL)
                 ?: return false
@@ -254,14 +280,14 @@ class TalkActivity : AppCompatActivity() {
         }
         CookieManager.getInstance().setAcceptCookie(true)
 
-        val script = authScript(auth) + "\n" + CALL_BAR_FIX
+        val script = authScript(auth) + "\n" + PAGE_STYLE
         val startScript = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         if (startScript) {
             WebViewCompat.addDocumentStartJavaScript(web, script, setOf(origin))
         }
 
         web.webViewClient = object : WebViewClient() {
-            // dentro do Box fica no app; link http(s) para fora vai pro navegador; outros esquemas, nada
+            // Talk do Box fica no app; link http(s) para fora vai pro navegador; outros esquemas, nada
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 // "Sair" do menu do Nextcloud = sair da conta. Quem está logada é a conta do app, não a
                 // página (e a saída web daria "CSRF check failed": o pedido vai sem o cookie), então abre
@@ -271,7 +297,22 @@ class TalkActivity : AppCompatActivity() {
                         .ifPresent { UserInfoActivity.openAccountRemovalDialog(it, supportFragmentManager) }
                     return true
                 }
-                if (sameOrigin(baseUri, request.url)) return false
+                // Fica na tela só o Talk. Moldura interna (prévia, editor) e redirecionamento do servidor
+                // seguem como antes; arquivo do Box abre na tela de arquivos do app; outra página do
+                // Box (contatos, agenda, perfil, link público) vai pro navegador, como link de fora.
+                if (sameOrigin(baseUri, request.url)) {
+                    if (isTalk(request.url) || !request.isForMainFrame || request.isRedirect) return false
+                    fileTarget(request.url)?.let { (id, dir) ->
+                        startActivity(
+                            Intent(this@TalkActivity, FileDisplayActivity::class.java)
+                                .setAction(Intent.ACTION_VIEW)
+                                .putExtra(FileDisplayActivity.KEY_ACCOUNT, accountName)
+                                .putExtra(FileDisplayActivity.KEY_FILE_ID, id)
+                                .putExtra(FileDisplayActivity.KEY_FILE_PATH, dir)
+                        )
+                        return true
+                    }
+                }
                 if (request.url.scheme == "http" || request.url.scheme == "https") {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
                 }
