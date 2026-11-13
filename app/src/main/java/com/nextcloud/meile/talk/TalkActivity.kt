@@ -147,6 +147,32 @@ class TalkActivity : AppCompatActivity() {
             })();
         """.trimIndent()
 
+        // Quando a outra pessoa sai e você fica sozinho, o Talk (24.x, utils/sounds.js: playLeave) toca o
+        // som de saída e, no mesmo instante, o "aguardando" (LibremPhoneCall), um telefone chamando
+        // repetido a cada 15 s. Parecia que você ainda estava ligando. A chamada continua aberta (quem
+        // caiu volta), só esse toque fica mudo até o Talk parar a espera (pause: alguém entrou, você
+        // saiu ou acabaram as repetições). O "chamando" de quem liga e espera atender segue igual.
+        private val WAIT_SOUND_FIX = """
+            (() => {
+              if (window.__m9wait) return; window.__m9wait = true;
+              const P = HTMLMediaElement.prototype, play = P.play, pause = P.pause;
+              const src = a => a.src || a.currentSrc || "";
+              let lastLeave = -Infinity, mute = false;
+              P.play = function () {
+                if (/\/leave_call\./.test(src(this))) lastLeave = Date.now();
+                if (/\/LibremPhoneCall\./.test(src(this))) {
+                  if (!mute && Date.now() - lastLeave < 1000) mute = true;
+                  if (mute) return Promise.resolve();
+                }
+                return play.apply(this, arguments);
+              };
+              P.pause = function () {
+                if (/\/LibremPhoneCall\./.test(src(this))) mute = false;
+                return pause.apply(this, arguments);
+              };
+            })();
+        """.trimIndent()
+
         // Link de arquivo do Box (/f/<id>, ou o app Arquivos com fileid ou dir): o id ou o caminho
         private val FILE_LINK = Regex("""(?:/index\.php)?/f/([0-9]+)$""")
         private val FILES_APP_ID = Regex("""/apps/files/files/([0-9]+)""")
@@ -280,7 +306,7 @@ class TalkActivity : AppCompatActivity() {
         }
         CookieManager.getInstance().setAcceptCookie(true)
 
-        val script = authScript(auth) + "\n" + PAGE_STYLE
+        val script = authScript(auth) + "\n" + PAGE_STYLE + "\n" + WAIT_SOUND_FIX
         val startScript = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         if (startScript) {
             WebViewCompat.addDocumentStartJavaScript(web, script, setOf(origin))
