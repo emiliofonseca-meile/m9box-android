@@ -282,6 +282,8 @@ public abstract class DrawerActivity extends ToolbarActivity
         if (bottomNavigationView != null) {
             themeBottomNavigationMenu();
             checkAssistantBottomNavigationMenu();
+            bottomNavigationView.getMenu().findItem(R.id.nav_album)
+                .setVisible(getResources().getBoolean(R.bool.albums_enabled));
             handleBottomNavigationViewClicks();
             highlightNavigationViewItem(id);
         }
@@ -595,6 +597,7 @@ public abstract class DrawerActivity extends ToolbarActivity
         DrawerMenuUtil.removeMenuItem(menu, R.id.nav_community, !getResources().getBoolean(R.bool.participate_enabled));
         DrawerMenuUtil.removeMenuItem(menu, R.id.nav_shared, !getResources().getBoolean(R.bool.shared_enabled));
         DrawerMenuUtil.removeMenuItem(menu, R.id.nav_logout, !getResources().getBoolean(R.bool.show_drawer_logout));
+        DrawerMenuUtil.removeMenuItem(menu, R.id.nav_album, !getResources().getBoolean(R.bool.albums_enabled));
     }
 
     // region navigation item click

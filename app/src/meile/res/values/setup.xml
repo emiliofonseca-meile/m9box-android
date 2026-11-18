@@ -43,6 +43,10 @@
          show_provider_or_own_installation=false also keeps an MDM DisableIntro=false from
          bringing the tour back (MDMConfig.showIntro needs both). -->
     <bool name="disable_intro">true</bool>
+    <!-- Albums run on the server Photos app, which the Box image disables on every instance
+         (entrypoint, 2023). Showing them gave "weak connection" (PROPFIND 404) and a raw
+         "Conflict" toast (MKCOL 409). Turn back on only after Photos is enabled on the fleet. -->
+    <bool name="albums_enabled">false</bool>
     <bool name="show_provider_or_own_installation">false</bool>
     <bool name="show_server_url_input">true</bool>
 

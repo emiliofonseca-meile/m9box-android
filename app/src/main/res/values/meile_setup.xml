@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  M9 Box: switches added by the fork. Defaults keep upstream behavior; the meile flavor
+  overrides them in app/src/meile/res/values/setup.xml. Kept out of setup.xml so rebases
+  on upstream do not conflict.
+-->
+<resources>
+    <!-- Albums (drawer, bottom navigation, "Add to album") need the server Photos app. -->
+    <bool name="albums_enabled">true</bool>
+</resources>

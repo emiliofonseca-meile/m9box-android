@@ -449,7 +449,7 @@ public class FileMenuFilter {
     }
 
     private void filterAddToAlbum(List<Integer> toHide) {
-        if (files.isEmpty() || containsEncryptedFile()) {
+        if (files.isEmpty() || containsEncryptedFile() || !context.getResources().getBoolean(R.bool.albums_enabled)) {
             toHide.add(R.id.action_add_to_album);
             return;
         }
