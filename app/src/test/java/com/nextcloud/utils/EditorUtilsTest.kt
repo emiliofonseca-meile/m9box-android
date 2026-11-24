@@ -1,5 +1,5 @@
 /*
- * M9 Box - Meile branded Nextcloud client
+ * M9 Box - Nextcloud client branded for M9 Box
  * SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-only
  *
  * Locks the NC34 regression: the richdocuments (Collabora) app registers itself

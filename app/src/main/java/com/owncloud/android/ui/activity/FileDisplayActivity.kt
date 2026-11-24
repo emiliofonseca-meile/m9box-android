@@ -290,15 +290,15 @@ class FileDisplayActivity :
     private lateinit var folderRefreshScheduler: FolderRefreshScheduler
 
     // M9 Box: guards the one-per-session evaluation of the sync auto-enable offer.
-    private var meileSyncOfferShown = false
+    private var m9boxSyncOfferShown = false
 
     // M9 Box: permission request for the post-login sync auto-enable. Registered as
     // a field so it is ready before the activity is STARTED. On grant, provision the
     // sync account and kick off the first sync — no need to open the sync screen.
-    private val meileSyncPermissionLauncher =
+    private val m9boxSyncPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             if (result.values.isNotEmpty() && result.values.all { it }) {
-                com.nextcloud.meile.sync.MeileSync.setUpFromFileAccount(this)
+                com.nextcloud.m9box.sync.M9BoxSync.setUpFromFileAccount(this)
             }
         }
 
@@ -308,21 +308,21 @@ class FileDisplayActivity :
 
     /**
      * Offer to turn on calendar/contacts sync once, right after login. Shown at most
-     * once per install (MeileSyncOnboarding remembers), never nags on decline, and
+     * once per install (M9BoxSyncOnboarding remembers), never nags on decline, and
      * only when signed in + not already set up + permission not yet granted.
      */
-    private fun maybeOfferMeileSync() {
-        if (meileSyncOfferShown) return
-        if (!com.nextcloud.meile.sync.MeileSyncOnboarding.shouldOffer(this)) return
-        meileSyncOfferShown = true
-        com.nextcloud.meile.sync.MeileSyncOnboarding.markAsked(this)
+    private fun maybeOfferM9BoxSync() {
+        if (m9boxSyncOfferShown) return
+        if (!com.nextcloud.m9box.sync.M9BoxSyncOnboarding.shouldOffer(this)) return
+        m9boxSyncOfferShown = true
+        com.nextcloud.m9box.sync.M9BoxSyncOnboarding.markAsked(this)
         MaterialAlertDialogBuilder(this, R.style.Theme_ownCloud_Dialog)
-            .setTitle(R.string.meile_sync_offer_title)
-            .setMessage(R.string.meile_sync_offer_message)
-            .setPositiveButton(R.string.meile_sync_offer_positive) { _, _ ->
-                meileSyncPermissionLauncher.launch(com.nextcloud.meile.sync.MeileSync.REQUIRED_PERMISSIONS)
+            .setTitle(R.string.m9box_sync_offer_title)
+            .setMessage(R.string.m9box_sync_offer_message)
+            .setPositiveButton(R.string.m9box_sync_offer_positive) { _, _ ->
+                m9boxSyncPermissionLauncher.launch(com.nextcloud.m9box.sync.M9BoxSync.REQUIRED_PERMISSIONS)
             }
-            .setNegativeButton(R.string.meile_sync_offer_negative, null)
+            .setNegativeButton(R.string.m9box_sync_offer_negative, null)
             .show()
     }
 
@@ -1512,7 +1512,7 @@ class FileDisplayActivity :
         checkNotifications()
 
         // M9 Box: first-session offer to auto-enable calendar/contacts sync.
-        maybeOfferMeileSync()
+        maybeOfferM9BoxSync()
 
         Log_OC.v(TAG, "onResume() end")
 

@@ -29,8 +29,8 @@ import com.google.gson.Gson
 import com.nextcloud.client.account.User
 import com.nextcloud.client.account.UserAccountManager
 import com.nextcloud.client.integrations.deck.DeckApi
-import com.nextcloud.meile.push.CallPush
-import com.nextcloud.meile.push.IncomingCall
+import com.nextcloud.m9box.push.CallPush
+import com.nextcloud.m9box.push.IncomingCall
 import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.DecryptedPushMessage
@@ -268,7 +268,7 @@ class NotificationWork constructor(
                 .execute(client)
             if (result.isSuccess) {
                 val notification = result.resultData
-                val ringing = BuildConfig.FLAVOR == "meile" && CallPush.isRinging(
+                val ringing = BuildConfig.FLAVOR == "m9box" && CallPush.isRinging(
                     decryptedPushMessage.app,
                     decryptedPushMessage.type,
                     notification.actions.map { it.link }

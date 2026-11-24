@@ -85,19 +85,19 @@
             android:title="@string/drawer_item_assistant" />
         <!-- M9 Box: Conversas = Talk do Box (chat e chamada) dentro do app -->
         <item
-            android:id="@+id/nav_meile_talk"
+            android:id="@+id/nav_m9box_talk"
             android:icon="@drawable/ic_talk"
             android:orderInCategory="1"
-            android:title="@string/meile_talk_title" />
+            android:title="@string/m9box_talk_title" />
         <!-- M9 Box: launch the CalDAV/CardDAV device-sync setup -->
         <item
-            android:id="@+id/nav_meile_sync"
+            android:id="@+id/nav_m9box_sync"
             android:icon="@drawable/file_calendar"
             android:orderInCategory="1"
-            android:title="@string/meile_sync_setup_title" />
+            android:title="@string/m9box_sync_setup_title" />
         <!-- M9 Box: tasks (VTODO over CalDAV) -->
         <item
-            android:id="@+id/nav_meile_tasks"
+            android:id="@+id/nav_m9box_tasks"
             android:icon="@drawable/ic_check_circle_outline"
             android:orderInCategory="1"
             android:title="@string/tasks_title" />

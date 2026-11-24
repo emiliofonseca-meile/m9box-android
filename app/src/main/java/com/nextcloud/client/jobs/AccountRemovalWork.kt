@@ -21,7 +21,7 @@ import com.nextcloud.client.account.User
 import com.nextcloud.client.account.UserAccountManager
 import com.nextcloud.client.core.Clock
 import com.nextcloud.client.preferences.AppPreferences
-import com.nextcloud.meile.push.PushProxy
+import com.nextcloud.m9box.push.PushProxy
 import com.owncloud.android.BuildConfig
 import com.nextcloud.common.NextcloudClient
 import com.owncloud.android.MainApp
@@ -157,7 +157,7 @@ class AccountRemovalWork(
         arbitraryDataProvider: ArbitraryDataProvider
     ) {
         val arbitraryDataPushString = arbitraryDataProvider.getValue(user, PushUtils.KEY_PUSH)
-        if (BuildConfig.FLAVOR == "meile") {
+        if (BuildConfig.FLAVOR == "m9box") {
             // A conta já saiu do AccountManager, então o caminho abaixo (que percorre as contas) não a
             // alcança. O proxy só pede id, assinatura e chave pública do aparelho, sem login.
             if (!TextUtils.isEmpty(arbitraryDataPushString)) {

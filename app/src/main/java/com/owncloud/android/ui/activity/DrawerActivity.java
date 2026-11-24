@@ -603,7 +603,7 @@ public abstract class DrawerActivity extends ToolbarActivity
     // region navigation item click
     private void onNavigationItemClicked(final MenuItem menuItem) {
         int itemId = menuItem.getItemId();
-        com.nextcloud.meile.analytics.M9Analytics.menu(this, itemId);
+        com.nextcloud.m9box.analytics.M9Analytics.menu(this, itemId);
 
         if (itemId == R.id.nav_all_files || itemId == R.id.nav_personal_files) {
             closeDrawer();
@@ -639,20 +639,20 @@ public abstract class DrawerActivity extends ToolbarActivity
             resetOnlyPersonalAndOnDevice();
             final Intent intent = new Intent(this, SettingsActivity.class);
             startActivity(intent);
-        } else if (itemId == R.id.nav_meile_talk) {
+        } else if (itemId == R.id.nav_m9box_talk) {
             // M9 Box: Conversas (Talk do Box: chat e chamada de voz e vídeo)
             resetOnlyPersonalAndOnDevice();
-            startActivity(com.nextcloud.meile.talk.TalkActivity.Companion.intent(
+            startActivity(com.nextcloud.m9box.talk.TalkActivity.Companion.intent(
                 this, getUser().map(User::getAccountName).orElse(null), null));
-        } else if (itemId == R.id.nav_meile_sync) {
+        } else if (itemId == R.id.nav_m9box_sync) {
             // M9 Box: open the CalDAV/CardDAV device-sync setup (Agenda + Contatos
             // into the phone's native Calendar/Contacts apps).
             resetOnlyPersonalAndOnDevice();
-            startActivity(new Intent(this, com.nextcloud.meile.sync.ui.MeileSyncSetupActivity.class));
-        } else if (itemId == R.id.nav_meile_tasks) {
+            startActivity(new Intent(this, com.nextcloud.m9box.sync.ui.M9BoxSyncSetupActivity.class));
+        } else if (itemId == R.id.nav_m9box_tasks) {
             // M9 Box: tasks (VTODO over CalDAV).
             resetOnlyPersonalAndOnDevice();
-            startActivity(new Intent(this, com.nextcloud.meile.tasks.TasksActivity.class));
+            startActivity(new Intent(this, com.nextcloud.m9box.tasks.TasksActivity.class));
         } else if (itemId == R.id.nav_community) {
             resetOnlyPersonalAndOnDevice();
             pushFragment(NavigatorScreen.Community.INSTANCE);
@@ -710,7 +710,7 @@ public abstract class DrawerActivity extends ToolbarActivity
     private void handleBottomNavigationViewClicks() {
         bottomNavigationView.setOnItemSelectedListener(menuItem -> {
             int menuItemId = menuItem.getItemId();
-            com.nextcloud.meile.analytics.M9Analytics.menu(this, menuItemId);
+            com.nextcloud.m9box.analytics.M9Analytics.menu(this, menuItemId);
             exitSelectionMode();
             resetOnlyPersonalAndOnDevice();
 
@@ -728,11 +728,11 @@ public abstract class DrawerActivity extends ToolbarActivity
             }
             // M9 Box: in-app calendar DISABLED (2026-07-07). Replaced by native
             // device sync via the embedded CalDAV/CardDAV sync-adapter
-            // (com.nextcloud.meile.sync). The R.id.nav_calendar menu item is
+            // (com.nextcloud.m9box.sync). The R.id.nav_calendar menu item is
             // commented out in bottom_navigation_menu.xml, so this branch never
             // fires; kept here (disabled) to re-enable the in-app module if needed.
-            // else if (menuItemId == R.id.nav_calendar && !(this instanceof com.nextcloud.meile.calendar.CalendarActivity)) {
-            //     startActivity(new android.content.Intent(this, com.nextcloud.meile.calendar.CalendarActivity.class));
+            // else if (menuItemId == R.id.nav_calendar && !(this instanceof com.nextcloud.m9box.calendar.CalendarActivity)) {
+            //     startActivity(new android.content.Intent(this, com.nextcloud.m9box.calendar.CalendarActivity.class));
             // }
 
             // Remove extra icon from the action bar

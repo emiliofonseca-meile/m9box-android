@@ -10,7 +10,7 @@ package com.nextcloud.client.jobs.upload
 import android.content.Context
 import android.content.Intent
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.nextcloud.meile.analytics.M9Analytics
+import com.nextcloud.m9box.analytics.M9Analytics
 import com.owncloud.android.lib.common.operations.RemoteOperationResult
 import com.owncloud.android.lib.common.utils.Log_OC
 import com.owncloud.android.operations.UploadFileOperation

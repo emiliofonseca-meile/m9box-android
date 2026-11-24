@@ -199,8 +199,8 @@ android {
                 versionName = "1"
             }
 
-            // M9 Box - Meile branded client (resource overlay + FCM push)
-            register("meile") {
+            // M9 Box - M9Box branded client (resource overlay + FCM push)
+            register("m9box") {
                 applicationId = "com.m9network.m9box"
                 dimension = "default"
                 // Own store numbering, independent of the upstream scheme above (34.0.1 / 340000190).
@@ -272,7 +272,7 @@ android {
         getByName("androidTest") {
             assets.srcDirs(files("$projectDir/schemas"))
         }
-        // M9 Box: FCM push with a per-account proxy. src/meile/java holds the variant classes (copies of
+        // M9 Box: FCM push with a per-account proxy. src/m9box/java holds the variant classes (copies of
         // src/gplay, minus Play In-App Review / Play login workaround); nothing from src/generic is used.
     }
 
@@ -568,10 +568,10 @@ dependencies {
     add(gplayImplementationConfiguration, libs.bundles.gplay)
     // endregion
 
-    // region M9 Box: Firebase Analytics (usage) and Messaging (push); config in src/meile: setup.xml + AndroidManifest.xml)
-    // Only meile ships it; the others compile M9Analytics against it and skip it at runtime.
-    add("meileImplementation", libs.firebase.analytics)
-    add("meileImplementation", libs.firebase.messaging) // push, via the per-account proxy <server>/m9push
+    // region M9 Box: Firebase Analytics (usage) and Messaging (push); config in src/m9box: setup.xml + AndroidManifest.xml)
+    // Only m9box ships it; the others compile M9Analytics against it and skip it at runtime.
+    add("m9boxImplementation", libs.firebase.analytics)
+    add("m9boxImplementation", libs.firebase.messaging) // push, via the per-account proxy <server>/m9push
     compileOnly(libs.firebase.analytics)
     // endregion
 

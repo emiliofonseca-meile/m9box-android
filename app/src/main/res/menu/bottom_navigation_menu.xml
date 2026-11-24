@@ -40,7 +40,7 @@
     <!--
       M9 Box: in-app calendar DISABLED (2026-07-07).
       Decision: Agenda/Contatos must sync to the device's NATIVE Calendar/Contacts
-      apps via an embedded CalDAV/CardDAV sync-adapter (see com.nextcloud.meile.sync),
+      apps via an embedded CalDAV/CardDAV sync-adapter (see com.nextcloud.m9box.sync),
       NOT a calendar screen that lives only inside this app. The in-app module is
       kept in the tree (commented out) in case we want it back later.
     <item

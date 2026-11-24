@@ -138,18 +138,18 @@
 
         <!--
           M9 Box: in-app calendar DISABLED (2026-07-07). Superseded by native device
-          sync (embedded CalDAV/CardDAV sync-adapter, com.nextcloud.meile.sync). The
+          sync (embedded CalDAV/CardDAV sync-adapter, com.nextcloud.m9box.sync). The
           Activity source stays in the tree and still compiles (unreferenced); this
           manifest entry is commented out so it cannot be launched. Re-enable to bring
           the in-app calendar back.
         <activity
-            android:name="com.nextcloud.meile.calendar.CalendarActivity"
+            android:name="com.nextcloud.m9box.calendar.CalendarActivity"
             android:exported="false"
             android:label="@string/bottom_navigation_menu_calendar_label"/>
         -->
 
         <activity
-            android:name="com.nextcloud.meile.tasks.TasksActivity"
+            android:name="com.nextcloud.m9box.tasks.TasksActivity"
             android:exported="false"
             android:label="@string/tasks_title" />
 
@@ -462,17 +462,17 @@
         <!-- M9 Box: embedded CalDAV/CardDAV device sync (Agenda + Contatos into the
              phone's native Calendar/Contacts apps). One app, no separate DAVx5. -->
         <service
-            android:name="com.nextcloud.meile.sync.account.MeileSyncAuthenticatorService"
+            android:name="com.nextcloud.m9box.sync.account.M9BoxSyncAuthenticatorService"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.accounts.AccountAuthenticator" />
             </intent-filter>
             <meta-data
                 android:name="android.accounts.AccountAuthenticator"
-                android:resource="@xml/meile_sync_authenticator" />
+                android:resource="@xml/m9box_sync_authenticator" />
         </service>
         <service
-            android:name="com.nextcloud.meile.sync.adapter.CalendarSyncService"
+            android:name="com.nextcloud.m9box.sync.adapter.CalendarSyncService"
             android:exported="true"
             tools:ignore="ExportedService">
             <intent-filter>
@@ -480,10 +480,10 @@
             </intent-filter>
             <meta-data
                 android:name="android.content.SyncAdapter"
-                android:resource="@xml/meile_sync_calendars" />
+                android:resource="@xml/m9box_sync_calendars" />
         </service>
         <service
-            android:name="com.nextcloud.meile.sync.adapter.ContactsSyncService"
+            android:name="com.nextcloud.m9box.sync.adapter.ContactsSyncService"
             android:exported="true"
             tools:ignore="ExportedService">
             <intent-filter>
@@ -491,21 +491,21 @@
             </intent-filter>
             <meta-data
                 android:name="android.content.SyncAdapter"
-                android:resource="@xml/meile_sync_contacts" />
+                android:resource="@xml/m9box_sync_contacts" />
             <meta-data
                 android:name="android.provider.CONTACTS_STRUCTURE"
-                android:resource="@xml/meile_sync_contacts_structure" />
+                android:resource="@xml/m9box_sync_contacts_structure" />
         </service>
         <activity
-            android:name="com.nextcloud.meile.sync.ui.MeileSyncSetupActivity"
+            android:name="com.nextcloud.m9box.sync.ui.M9BoxSyncSetupActivity"
             android:exported="false"
-            android:label="@string/meile_sync_setup_title" />
+            android:label="@string/m9box_sync_setup_title" />
         <!-- M9 Box: girar a tela não pode recarregar a WebView (derrubaria a chamada) -->
         <activity
-            android:name="com.nextcloud.meile.talk.TalkActivity"
+            android:name="com.nextcloud.m9box.talk.TalkActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="false"
-            android:label="@string/meile_talk_title"
+            android:label="@string/m9box_talk_title"
             android:theme="@style/Theme.ownCloud.NoActionBar" />
 
         <provider

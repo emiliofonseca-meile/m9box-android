@@ -247,8 +247,8 @@ class NotificationsFragment :
     private fun setupPushWarning() {
         if (!resources.getBoolean(R.bool.show_push_warning)) return
 
-        // meile não usa push_server_url: o proxy é por conta (<Box>/m9push)
-        val noPushServer = resources.getString(R.string.push_server_url).isEmpty() && BuildConfig.FLAVOR != "meile"
+        // m9box não usa push_server_url: o proxy é por conta (<Box>/m9push)
+        val noPushServer = resources.getString(R.string.push_server_url).isEmpty() && BuildConfig.FLAVOR != "m9box"
         if (noPushServer && BuildHelper.isFlavourGPlay()) return
 
         val messageRes = when {

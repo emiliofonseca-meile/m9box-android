@@ -28,7 +28,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.nextcloud.android.common.ui.theme.utils.ColorRole
 import com.nextcloud.client.account.CurrentAccountProvider
-import com.nextcloud.meile.talk.TalkActivity
+import com.nextcloud.m9box.talk.TalkActivity
 import com.nextcloud.utils.extensions.setVisibleIf
 import com.nextcloud.utils.text.RichSubjectFormatter
 import com.nextcloud.utils.text.RichSubjectParam
