@@ -743,7 +743,7 @@ public class ReceiveExternalFilesActivity extends FileActivity
         ActionBar actionBar = getSupportActionBar();
 
         if (isHaveMultipleAccount() && actionBar != null) {
-            viewThemeUtils.files.themeActionBar(this, actionBar, getAccount().name);
+            viewThemeUtils.files.themeActionBar(this, actionBar, DisplayUtils.getAccountLogin(getAccount().name));
         } else if (actionBar != null) {
             actionBar.setSubtitle(null);
         }

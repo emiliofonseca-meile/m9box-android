@@ -36,6 +36,7 @@ import com.owncloud.android.databinding.DialogSsoGrantPermissionBinding;
 import com.owncloud.android.lib.common.OwnCloudAccount;
 import com.owncloud.android.lib.common.accounts.AccountUtils;
 import com.owncloud.android.lib.common.utils.Log_OC;
+import com.owncloud.android.utils.DisplayUtils;
 import com.owncloud.android.utils.EncryptionUtils;
 import com.owncloud.android.utils.theme.ViewThemeUtils;
 
@@ -91,10 +92,11 @@ public class SsoGrantPermissionActivity extends BaseActivity {
             account = IntentExtensionsKt.getParcelableArgument(getIntent(), NEXTCLOUD_FILES_ACCOUNT, Account.class);
 
             if (account != null) {
+                final String accountLogin = DisplayUtils.getAccountLogin(account.name);
                 final SpannableStringBuilder dialogText = makeSpecialPartsBold(
-                    getString(R.string.single_sign_on_request_token, appName, account.name),
+                    getString(R.string.single_sign_on_request_token, appName, accountLogin),
                     appName,
-                    account.name);
+                    accountLogin);
                 binding.permissionText.setText(dialogText);
             }
 

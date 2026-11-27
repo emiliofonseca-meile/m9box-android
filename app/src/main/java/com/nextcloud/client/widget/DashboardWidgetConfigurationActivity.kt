@@ -32,6 +32,7 @@ import com.owncloud.android.lib.common.utils.Log_OC
 import com.owncloud.android.ui.adapter.DashboardWidgetListAdapter
 import com.owncloud.android.ui.dialog.AccountChooserInterface
 import com.owncloud.android.ui.dialog.MultipleAccountsDialog
+import com.owncloud.android.utils.DisplayUtils
 import com.owncloud.android.utils.theme.ViewThemeUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -110,7 +111,7 @@ class DashboardWidgetConfigurationActivity :
                     null
                 )
                 visibility = View.VISIBLE
-                text = currentUser.accountName
+                text = DisplayUtils.getAccountLogin(currentUser.accountName)
                 setOnClickListener {
                     MultipleAccountsDialog().apply {
                         highlightCurrentlyActiveAccount = false
@@ -140,7 +141,7 @@ class DashboardWidgetConfigurationActivity :
     private fun loadWidgets(user: User) {
         binding.emptyView.root.visibility = View.GONE
         if (accountManager.allUsers.size > 1) {
-            binding.accountName.text = user.accountName
+            binding.accountName.text = DisplayUtils.getAccountLogin(user.accountName)
         }
 
         lifecycleScope.launch {

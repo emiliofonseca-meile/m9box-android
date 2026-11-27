@@ -250,6 +250,15 @@ public final class DisplayUtils {
     }
 
     /**
+     * Login part of an account name ("login@host"), the e-mail on the M9 Box, for places that show the
+     * account alone, without the user's name above it.
+     */
+    public static String getAccountLogin(String accountName) {
+        final int at = accountName.lastIndexOf('@');
+        return at > 0 ? accountName.substring(0, at) : accountName;
+    }
+
+    /**
      * calculates the relative time string based on the given modification timestamp.
      *
      * @param context the app's context

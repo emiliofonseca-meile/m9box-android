@@ -309,12 +309,7 @@ class UploadListAdapter(
     private fun bindItemAccount(holder: ItemViewHolder, item: OCUpload) {
         if (showUser) {
             holder.binding.uploadAccount.visibility = View.VISIBLE
-            val optionalUser = accountManager.getUser(item.accountName)
-            holder.binding.uploadAccount.text = if (optionalUser.isPresent) {
-                DisplayUtils.getAccountNameDisplayText(optionalUser.get())
-            } else {
-                item.accountName
-            }
+            holder.binding.uploadAccount.text = DisplayUtils.getAccountLogin(item.accountName)
         } else {
             holder.binding.uploadAccount.visibility = View.GONE
         }

@@ -46,6 +46,7 @@ import com.owncloud.android.ui.activity.FileDisplayActivity
 import com.owncloud.android.ui.navigation.NavigatorActivity
 import com.owncloud.android.ui.navigation.NavigatorScreen
 import com.owncloud.android.ui.notifications.NotificationUtils
+import com.owncloud.android.utils.DisplayUtils
 import com.owncloud.android.utils.PushUtils
 import com.owncloud.android.utils.theme.ViewThemeUtils
 import dagger.android.AndroidInjection
@@ -172,7 +173,7 @@ class NotificationWork constructor(
             .setSmallIcon(R.drawable.notification_icon)
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.notification_icon))
             .setShowWhen(true)
-            .setSubText(user.accountName)
+            .setSubText(DisplayUtils.getAccountLogin(user.accountName))
             .setContentTitle(notification.getSubject())
             .setContentText(notification.getMessage())
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
@@ -230,7 +231,7 @@ class NotificationWork constructor(
                 .setSmallIcon(R.drawable.notification_icon)
                 .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.notification_icon))
                 .setShowWhen(true)
-                .setSubText(user.accountName)
+                .setSubText(DisplayUtils.getAccountLogin(user.accountName))
                 .setContentTitle(context.getString(R.string.new_notification))
                 .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
                 .setAutoCancel(true)

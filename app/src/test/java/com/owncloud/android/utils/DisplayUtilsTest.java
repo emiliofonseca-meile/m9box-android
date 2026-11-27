@@ -21,4 +21,14 @@ public class DisplayUtilsTest {
         assertEquals("http://www.xn--wlkchen-90a.com", DisplayUtils.convertIdn("http://www.wölkchen.com", true));
         assertEquals("http://www.wölkchen.com", DisplayUtils.convertIdn("http://www.xn--wlkchen-90a.com", false));
     }
+
+    @Test
+    public void testAccountHostAndLogin() {
+        // M9 Box: the login is the e-mail, so the account name carries the domain twice
+        assertEquals("box.empresa.com.br", DisplayUtils.getAccountHost("ana@empresa.com.br@box.empresa.com.br"));
+        assertEquals("ana@empresa.com.br", DisplayUtils.getAccountLogin("ana@empresa.com.br@box.empresa.com.br"));
+        assertEquals("cloud.example.com", DisplayUtils.getAccountHost("ana@cloud.example.com"));
+        assertEquals("ana", DisplayUtils.getAccountLogin("ana@cloud.example.com"));
+        assertEquals("ana", DisplayUtils.getAccountLogin("ana"));
+    }
 }

@@ -43,6 +43,7 @@ import com.owncloud.android.lib.common.utils.Log_OC
 import com.owncloud.android.ui.activity.ManageAccountsActivity
 import com.owncloud.android.ui.activity.SyncedFoldersActivity
 import com.owncloud.android.ui.notifications.NotificationUtils
+import com.owncloud.android.utils.DisplayUtils
 import com.owncloud.android.utils.SyncedFolderUtils
 import com.owncloud.android.utils.theme.ViewThemeUtils
 import java.util.Random
@@ -215,7 +216,7 @@ class MediaFoldersDetectionWork(
         )
             .setSmallIcon(R.drawable.notification_icon)
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.notification_icon))
-            .setSubText(user.accountName)
+            .setSubText(DisplayUtils.getAccountLogin(user.accountName))
             .setContentTitle(contentTitle)
             .setContentText(subtitle)
             .setAutoCancel(true)

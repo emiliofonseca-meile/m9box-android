@@ -39,6 +39,7 @@ import com.owncloud.android.operations.UpdateOCVersionOperation;
 import com.owncloud.android.ui.activity.ErrorsWhileCopyingHandlerActivity;
 import com.owncloud.android.ui.notifications.NotificationUtils;
 import com.owncloud.android.utils.DataHolderUtil;
+import com.owncloud.android.utils.DisplayUtils;
 import com.owncloud.android.utils.theme.ViewThemeUtils;
 
 import org.apache.jackrabbit.webdav.DavException;
@@ -410,12 +411,12 @@ public class FileSyncAdapter extends AbstractOwnCloudSyncAdapter {
                     getContext(), (int)System.currentTimeMillis(), updateAccountCredentials,
                         PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE
                 ))
-                .setContentText(i18n(R.string.sync_fail_content_unauthorized, getAccount().name));
+                .setContentText(i18n(R.string.sync_fail_content_unauthorized, DisplayUtils.getAccountLogin(getAccount().name)));
         } else {
             notificationBuilder
                 .setTicker(i18n(R.string.sync_fail_ticker))
                 .setContentTitle(i18n(R.string.sync_fail_ticker))
-                .setContentText(i18n(R.string.sync_fail_content, getAccount().name));
+                .setContentText(i18n(R.string.sync_fail_content, DisplayUtils.getAccountLogin(getAccount().name)));
         }
 
         showNotification(R.string.sync_fail_ticker, notificationBuilder);

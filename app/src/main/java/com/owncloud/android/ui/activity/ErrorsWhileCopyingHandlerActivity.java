@@ -97,7 +97,7 @@ public class ErrorsWhileCopyingHandlerActivity  extends AppCompatActivity implem
         TextView textView = findViewById(R.id.message);
         String appName = getString(R.string.app_name);
         String message = String.format(getString(R.string.sync_foreign_files_forgotten_explanation),
-                appName, appName, appName, appName, user.getAccountName());
+                appName, appName, appName, appName, DisplayUtils.getAccountLogin(user.getAccountName()));
         textView.setText(message);
         textView.setMovementMethod(new ScrollingMovementMethod());
 
