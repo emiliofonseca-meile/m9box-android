@@ -6,10 +6,12 @@ package com.nextcloud.m9box.login
 
 import android.accounts.Account
 import android.accounts.AccountManager
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.view.View
 import android.view.autofill.AutofillManager
 import android.view.inputmethod.EditorInfo
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -70,6 +72,18 @@ class M9BoxNativeLogin(
         viewThemeUtils.material.colorTextInputLayout(binding.passwordContainer, ColorRole.ON_PRIMARY)
         viewThemeUtils.platform.colorEditTextOnPrimary(binding.emailInput)
         viewThemeUtils.platform.colorEditTextOnPrimary(binding.passwordInput)
+        // the library paints an unfocused field (outline, hint, eye icon) in the scheme's outline
+        // gray, about 1.5:1 on the brand blue; the screen is white on blue, so are the fields
+        val white = ContextCompat.getColor(activity, R.color.login_text_color)
+        val onBlue = ColorStateList.valueOf(white)
+        // stateful on purpose: a single-color list only sets the focused stroke
+        val stroke = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(white, white))
+        listOf(binding.emailContainer, binding.passwordContainer).forEach {
+            it.setBoxStrokeColorStateList(stroke)
+            it.defaultHintTextColor = onBlue
+            it.hintTextColor = onBlue
+            it.setEndIconTintList(onBlue)
+        }
 
         // edge-to-edge: the window does not shrink for the keyboard, so pad the scroll view by hand
         // and the button stays reachable above the keyboard
