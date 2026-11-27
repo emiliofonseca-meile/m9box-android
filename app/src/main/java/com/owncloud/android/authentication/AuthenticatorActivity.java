@@ -1745,6 +1745,15 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
     }
     
     /**
+     * M9 Box e-mail login: the typed e-mail is already an account in the app, so open it, as a new
+     * login would, instead of stopping on an error.
+     */
+    public void openM9BoxExistingAccount(String accountName) {
+        accountManager.setCurrentOwnCloudAccount(accountName);
+        endSuccess();
+    }
+
+    /**
      * M9 Box: Login Flow v2 for the server derived from the e-mail, the fallback of the e-mail +
      * password screen. Same path as typing the URL: the server check swaps in the web flow layout.
      */

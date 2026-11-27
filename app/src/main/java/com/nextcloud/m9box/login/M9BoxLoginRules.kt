@@ -12,7 +12,6 @@ enum class M9BoxLoginError {
     EMPTY_PASSWORD,
     NO_BOX,
     MAINTENANCE,
-    ACCOUNT_EXISTS,
     WRONG_PASSWORD,
     TOO_MANY_ATTEMPTS,
     NO_NETWORK,

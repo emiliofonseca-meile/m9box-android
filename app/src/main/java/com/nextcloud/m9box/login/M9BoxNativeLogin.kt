@@ -60,6 +60,7 @@ class M9BoxNativeLogin(
 
     private sealed interface Outcome {
         data class Granted(val appPassword: String) : Outcome
+        data class AlreadyAdded(val accountName: String) : Outcome
         data class Failed(val error: M9BoxLoginError) : Outcome
     }
 
@@ -149,6 +150,12 @@ class M9BoxNativeLogin(
                     // busy until the activity finishes or calls onLoginFailed()
                     activity.login(LoginUrlInfo(server, email, outcome.appPassword))
                 }
+                is Outcome.AlreadyAdded -> {
+                    // the password was never checked: no "save password?" for it
+                    activity.getSystemService(AutofillManager::class.java)?.cancel()
+                    binding.passwordInput.text = null
+                    activity.openM9BoxExistingAccount(outcome.accountName)
+                }
                 is Outcome.Failed -> {
                     setBusy(false)
                     showError(outcome.error, Uri.parse(server).host)
@@ -182,8 +189,8 @@ class M9BoxNativeLogin(
     private fun requestAppPassword(server: String, email: String, password: String): Outcome {
         val uri = Uri.parse(server)
 
-        if (reloginAccount == null && accountExists(uri, email)) {
-            return Outcome.Failed(M9BoxLoginError.ACCOUNT_EXISTS)
+        if (reloginAccount == null) {
+            existingAccount(uri, email)?.let { return Outcome.AlreadyAdded(it) }
         }
 
         serverError(uri)?.let { return Outcome.Failed(it) }
@@ -226,11 +233,13 @@ class M9BoxNativeLogin(
         }
     }.getOrDefault(false)
 
-    private fun accountExists(uri: Uri, email: String): Boolean {
+    /** Name of the account already in the app for this e-mail, if any. */
+    private fun existingAccount(uri: Uri, email: String): String? {
         val name = AccountUtils.buildAccountName(uri, email)
         return AccountManager.get(activity)
             .getAccountsByType(MainApp.getAccountType(activity))
-            .any { it.name.equals(name, ignoreCase = true) }
+            .firstOrNull { it.name.equals(name, ignoreCase = true) }
+            ?.name
     }
 
     private fun setBusy(busy: Boolean) {
@@ -254,7 +263,6 @@ class M9BoxNativeLogin(
                 domain?.removePrefix("box.").orEmpty()
             )
             M9BoxLoginError.MAINTENANCE -> activity.getString(R.string.maintenance_mode)
-            M9BoxLoginError.ACCOUNT_EXISTS -> activity.getString(R.string.m9box_login_error_account_exists)
             M9BoxLoginError.WRONG_PASSWORD -> activity.getString(R.string.m9box_login_error_wrong_password)
             M9BoxLoginError.TOO_MANY_ATTEMPTS -> activity.getString(R.string.m9box_login_error_too_many)
             M9BoxLoginError.NO_NETWORK -> activity.getString(R.string.m9box_login_error_no_network)
