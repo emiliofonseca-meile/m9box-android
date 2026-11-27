@@ -1749,7 +1749,15 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
      * login would, instead of stopping on an error.
      */
     public void openM9BoxExistingAccount(String accountName) {
-        accountManager.setCurrentOwnCloudAccount(accountName);
+        // the caller (Manage accounts, system Settings, SSO) gets the account, not a cancel
+        final Intent intent = new Intent();
+        intent.putExtra(AccountManager.KEY_ACCOUNT_TYPE, MainApp.getAccountType(this));
+        intent.putExtra(AccountManager.KEY_ACCOUNT_NAME, accountName);
+        setAccountAuthenticatorResult(intent.getExtras());
+        setResult(RESULT_OK, intent);
+        if (!onlyAdd) {
+            accountManager.setCurrentOwnCloudAccount(accountName);
+        }
         endSuccess();
     }
 
