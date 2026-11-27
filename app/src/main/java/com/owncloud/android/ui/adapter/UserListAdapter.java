@@ -245,7 +245,7 @@ public class UserListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
          * @param user the account
          */
         private void setUser(User user) {
-            binding.account.setText(DisplayUtils.convertIdn(user.getAccountName(), false));
+            binding.account.setText(DisplayUtils.getAccountHost(user.getAccountName()));
             binding.account.setTag(user.getAccountName());
         }
 

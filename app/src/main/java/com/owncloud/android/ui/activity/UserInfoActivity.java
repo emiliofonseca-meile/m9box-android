@@ -249,7 +249,7 @@ public class UserInfoActivity extends DrawerActivity implements Injectable {
 
 
     private void populateUserInfoUi(UserInfo userInfo) {
-        binding.userinfoUsername.setText(user.getAccountName());
+        binding.userinfoUsername.setText(DisplayUtils.getAccountHost(user.getAccountName()));
         binding.userinfoIcon.setTag(user.getAccountName());
         DisplayUtils.setAvatar(user,
                                this,

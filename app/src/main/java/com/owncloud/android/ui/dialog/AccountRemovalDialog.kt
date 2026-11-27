@@ -65,7 +65,7 @@ class AccountRemovalDialog :
         viewThemeUtils.platform.themeRadioButton(binding.radioRequestDeletion)
         alertDialog.themeButtons(viewThemeUtils)
         binding.userName.text = UserAccountManager.getDisplayName(user)
-        binding.account.text = user?.let { DisplayUtils.convertIdn(it.accountName, false) }
+        binding.account.text = user?.let { DisplayUtils.getAccountHost(it.accountName) }
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

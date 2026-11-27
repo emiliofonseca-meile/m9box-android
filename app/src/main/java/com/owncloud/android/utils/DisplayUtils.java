@@ -242,6 +242,14 @@ public final class DisplayUtils {
 
 
     /**
+     * Server host of an account name ("login@host"), shown under the user's name. On the M9 Box the
+     * login is the e-mail, so the whole account name would repeat the domain.
+     */
+    public static String getAccountHost(String accountName) {
+        return convertIdn(accountName.substring(accountName.lastIndexOf('@') + 1), false);
+    }
+
+    /**
      * calculates the relative time string based on the given modification timestamp.
      *
      * @param context the app's context

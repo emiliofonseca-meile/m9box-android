@@ -104,7 +104,7 @@ class ChooseAccountDialogFragment :
             // Defining user texts, accounts, etc.
             binding.currentAccount.userName.text = user.toOwnCloudAccount().displayName
             binding.currentAccount.ticker.visibility = View.GONE
-            binding.currentAccount.account.text = user.accountName
+            binding.currentAccount.account.text = DisplayUtils.getAccountHost(user.accountName)
 
             // Defining user right indicator
             val icon = viewThemeUtils.platform.tintPrimaryDrawable(requireContext(), R.drawable.ic_check_circle)
