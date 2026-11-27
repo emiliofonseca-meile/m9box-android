@@ -42,6 +42,22 @@
     <string name="m9box_sync_offer_positive">Ativar</string>
     <string name="m9box_sync_offer_negative">Agora não</string>
     <string name="m9box_sync_notification_channel">Sincronização M9 Box</string>
+    <!-- M9 Box: e-mail + password login -->
+    <string name="m9box_login_subtitle">Entre com o e-mail e a senha da sua conta.</string>
+    <string name="m9box_login_relogin">Sua sessão expirou. Digite a senha para continuar.</string>
+    <string name="m9box_login_email_hint">E-mail</string>
+    <string name="m9box_login_password_hint">Senha</string>
+    <string name="m9box_login_button">Entrar</string>
+    <string name="m9box_login_browser">Entrar pelo navegador</string>
+    <string name="m9box_login_error_email">Digite um e-mail válido, como nome@empresa.com.br.</string>
+    <string name="m9box_login_error_password_empty">Digite a senha.</string>
+    <string name="m9box_login_error_no_box">Não encontramos o %1$s de %2$s. Confira o e-mail e a internet.</string>
+    <string name="m9box_login_error_account_exists">Esta conta já está no app.</string>
+    <string name="m9box_login_error_wrong_password">E-mail ou senha incorretos. Se a conta usa verificação em duas etapas, toque em \"Entrar pelo navegador\".</string>
+    <string name="m9box_login_error_too_many">Muitas tentativas. Aguarde alguns minutos e tente de novo.</string>
+    <string name="m9box_login_error_no_network">Sem conexão. Confira a internet e tente de novo.</string>
+    <string name="m9box_login_error_refused">Não foi possível entrar com a senha. Toque em \"Entrar pelo navegador\".</string>
+    <string name="m9box_login_error_generic">Não foi possível entrar. Tente de novo.</string>
     <string name="file_list_error_headline">Poor connection</string>
     <string name="file_list_error_description">Check your internet connection or try again later</string>
     <string name="file_list_out_of_memory_description">Could not load content</string>

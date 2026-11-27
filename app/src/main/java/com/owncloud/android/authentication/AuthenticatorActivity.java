@@ -63,6 +63,7 @@ import com.nextcloud.client.onboarding.FirstRunActivity;
 import com.nextcloud.client.onboarding.OnboardingService;
 import com.nextcloud.client.preferences.AppPreferences;
 import com.nextcloud.common.PlainClient;
+import com.nextcloud.m9box.login.M9BoxNativeLogin;
 import com.nextcloud.operations.PostMethod;
 import com.nextcloud.utils.extensions.BundleExtensionsKt;
 import com.nextcloud.utils.mdm.MDMConfig;
@@ -71,6 +72,7 @@ import com.owncloud.android.R;
 import com.owncloud.android.authentication.dialog.LoginDialog;
 import com.owncloud.android.databinding.AccountSetupBinding;
 import com.owncloud.android.databinding.AccountSetupWebviewBinding;
+import com.owncloud.android.databinding.M9boxLoginBinding;
 import com.owncloud.android.datamodel.FileDataStorageManager;
 import com.owncloud.android.lib.common.OwnCloudAccount;
 import com.owncloud.android.lib.common.OwnCloudClientManagerFactory;
@@ -205,6 +207,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
     /// Server PRE-Fragment elements
     private AccountSetupBinding accountSetupBinding = null;
     private AccountSetupWebviewBinding accountSetupWebviewBinding;
+    private M9BoxNativeLogin m9BoxNativeLogin;
 
     private String mServerStatusText = EMPTY_STRING;
     private int mServerStatusIcon;
@@ -328,6 +331,17 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
             accountSetupWebviewBinding = AccountSetupWebviewBinding.inflate(getLayoutInflater());
             setContentView(accountSetupWebviewBinding.getRoot());
             anonymouslyPostLoginRequest(webloginUrl);
+        } else if (getResources().getBoolean(R.bool.m9box_native_login) && !directLogin) {
+            // M9 Box: e-mail + password instead of the server URL field
+            if (savedInstanceState != null) {
+                // a check started by the previous instance would come back without the credentials
+                // and open the web flow on its own
+                mWaitingForOpId = Long.MAX_VALUE;
+            }
+            M9boxLoginBinding m9BoxLoginBinding = M9boxLoginBinding.inflate(getLayoutInflater());
+            setContentView(m9BoxLoginBinding.getRoot());
+            m9BoxNativeLogin = new M9BoxNativeLogin(this, m9BoxLoginBinding, viewThemeUtils,
+                                                    mAction == ACTION_UPDATE_EXPIRED_TOKEN ? mAccount : null);
         } else {
             accountSetupBinding = AccountSetupBinding.inflate(getLayoutInflater());
             setContentView(accountSetupBinding.getRoot());
@@ -680,6 +694,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
             mServerStatusIcon = R.drawable.ic_alert;
             mServerStatusText = getString(R.string.qr_could_not_be_read);
             showServerStatus();
+            m9BoxLoginFailed(mServerStatusText);
         }
         checkOcServer();
     }
@@ -829,7 +844,10 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
         /// AsyncTask (User and password)
         if (mAsyncTask != null) {
             mAsyncTask.cancel(true);
-            outState.putBoolean(KEY_ASYNC_TASK_IN_PROGRESS, true);
+            // M9 Box: a cancelled check never calls back and the e-mail screen saves no credentials
+            // to restart it, so free the form now instead of leaving it busy
+            boolean m9BoxInterrupted = m9BoxLoginFailed(getString(R.string.m9box_login_error_generic));
+            outState.putBoolean(KEY_ASYNC_TASK_IN_PROGRESS, !m9BoxInterrupted);
         } else {
             outState.putBoolean(KEY_ASYNC_TASK_IN_PROGRESS, false);
         }
@@ -941,7 +959,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
         if (!bindService(new Intent(this, OperationsService.class),
                          mOperationsServiceConnection,
                          Context.BIND_AUTO_CREATE)) {
-            DisplayUtils.showSnackMessage(accountSetupBinding.scroll, R.string.error_cant_bind_to_operations_service);
+            DisplayUtils.showSnackMessage(this, R.string.error_cant_bind_to_operations_service);
             finish();
         }
 
@@ -1076,7 +1094,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
 
                 } catch (AccountNotFoundException e) {
                     Log_OC.e(TAG, "Account " + mAccount + " was removed!", e);
-                    DisplayUtils.showSnackMessage(accountSetupBinding.scroll, R.string.auth_account_does_not_exist);
+                    DisplayUtils.showSnackMessage(this, R.string.auth_account_does_not_exist);
                     finish();
                 }
             }
@@ -1129,6 +1147,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
         } else {
             updateServerStatusIconAndText(result);
             showServerStatus();
+            m9BoxLoginFailed(mServerStatusText);
         }
 
         // very special case (TODO: move to a common place for all the remote operations)
@@ -1366,7 +1385,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
 
                 } catch (AccountNotFoundException e) {
                     Log_OC.e(TAG, "Account " + mAccount + " was removed!", e);
-                    DisplayUtils.showSnackMessage(accountSetupBinding.scroll, R.string.auth_account_does_not_exist);
+                    DisplayUtils.showSnackMessage(this, R.string.auth_account_does_not_exist);
                     finish();
                 }
             }
@@ -1379,7 +1398,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
             if (success) {
                 accountManager.setCurrentOwnCloudAccount(mAccount.name);
                 getUserCapabilitiesAndFinish();
-            } else {
+            } else if (!m9BoxLoginFailed(mAuthStatusText)) {
                 accountSetupBinding = AccountSetupBinding.inflate(getLayoutInflater());
                 setContentView(accountSetupBinding.getRoot());
                 initOverallUi();
@@ -1396,6 +1415,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
             // update status icon and text
             updateServerStatusIconAndText(result);
             showServerStatus();
+            m9BoxLoginFailed(mServerStatusText);
             mAuthStatusIcon = 0;
             mAuthStatusText = EMPTY_STRING;
 
@@ -1407,7 +1427,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
         } else {    // authorization fail due to client side - probably wrong credentials
             if (accountSetupWebviewBinding != null) {
                 anonymouslyPostLoginRequest(mServerInfo.mBaseUrl + WEB_LOGIN);
-            } else {
+            } else if (!m9BoxLoginFailed(getString(R.string.auth_access_failed, result.getLogMessage(this)))) {
                 DisplayUtils.showSnackMessage(this, R.string.auth_access_failed, result.getLogMessage(this));
 
                 // init webView again
@@ -1724,6 +1744,27 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
         }
     }
     
+    /**
+     * M9 Box: Login Flow v2 for the server derived from the e-mail, the fallback of the e-mail +
+     * password screen. Same path as typing the URL: the server check swaps in the web flow layout.
+     */
+    public void startM9BoxWebLogin(String serverUrl) {
+        mServerInfo.mBaseUrl = AuthenticatorUrlUtils.INSTANCE.normalizeUrlSuffix(serverUrl);
+        webViewUser = null;
+        webViewPassword = null;
+        doOnResumeAndBound();
+        checkOcServer();
+    }
+
+    /** M9 Box: hands a failure to the e-mail + password screen; false when it is not on display. */
+    private boolean m9BoxLoginFailed(String message) {
+        if (m9BoxNativeLogin == null || !m9BoxNativeLogin.isShowing()) {
+            return false;
+        }
+        m9BoxNativeLogin.onLoginFailed(message);
+        return true;
+    }
+
     public void login(LoginUrlInfo loginUrlInfo) {
         mServerInfo.mBaseUrl = AuthenticatorUrlUtils.INSTANCE.normalizeUrlSuffix(loginUrlInfo.getServer());
         webViewUser = loginUrlInfo.getLoginName();

@@ -49,6 +49,9 @@
     <bool name="albums_enabled">false</bool>
     <bool name="show_provider_or_own_installation">false</bool>
     <bool name="show_server_url_input">true</bool>
+    <!-- Login with e-mail and password only: the server is box.<domain of the e-mail> and the
+         password is traded for an app password. "Log in with the browser" keeps the Login Flow v2. -->
+    <bool name="m9box_native_login">true</bool>
 
     <!-- Links. Help and source-code entries are hidden in Settings (SettingsActivity removes
          the preference when its bool is false); the GPL source offer lives on the company site. -->

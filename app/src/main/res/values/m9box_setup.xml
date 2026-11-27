@@ -7,4 +7,6 @@
 <resources>
     <!-- Albums (drawer, bottom navigation, "Add to album") need the server Photos app. -->
     <bool name="albums_enabled">true</bool>
+    <!-- E-mail + password login screen (M9BoxNativeLogin) instead of the server URL field. -->
+    <bool name="m9box_native_login">false</bool>
 </resources>
