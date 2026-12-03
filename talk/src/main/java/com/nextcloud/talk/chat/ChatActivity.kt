@@ -2949,7 +2949,6 @@ class ChatActivity :
         webSocketInstance?.getSignalingMessageReceiver()?.removeListener(localParticipantMessageListener)
         webSocketInstance?.getSignalingMessageReceiver()?.removeListener(conversationMessageListener)
 
-        findViewById<View>(R.id.toolbar)?.setOnClickListener(null)
 
         if (getRoomInfoTimerHandler != null) {
             getRoomInfoTimerHandler?.removeCallbacksAndMessages(null)
@@ -3002,7 +3001,6 @@ class ChatActivity :
         super.onDestroy()
         logConversationInfos("onDestroy")
 
-        findViewById<View>(R.id.toolbar)?.setOnClickListener(null)
 
         if (actionBar != null) {
             actionBar?.setIcon(null)

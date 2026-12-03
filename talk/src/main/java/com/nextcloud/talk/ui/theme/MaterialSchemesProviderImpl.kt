@@ -40,7 +40,8 @@ internal class MaterialSchemesProviderImpl @Inject constructor(
         getMaterialSchemesForUser(userProvider.currentUser.blockingGet())
 
     override fun getMaterialSchemesForCapabilities(capabilities: Capabilities?): MaterialSchemes {
-        val serverTheme = ServerThemeImpl(capabilities?.themingCapability, colorUtil)
+        // M9: the server's theming color is ignored; the app is always the M9 Box blue (talk_colorPrimary).
+        val serverTheme = ServerThemeImpl(null, colorUtil)
         return MaterialSchemes.fromServerTheme(serverTheme)
     }
 
