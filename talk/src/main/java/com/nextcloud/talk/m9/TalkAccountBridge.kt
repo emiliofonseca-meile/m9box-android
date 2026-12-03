@@ -58,6 +58,9 @@ class TalkAccountBridge {
     lateinit var cache: Cache
 
     @Inject
+    lateinit var cookieManager: CookieManager
+
+    @Inject
     lateinit var appPreferences: AppPreferences
 
     init {
@@ -128,6 +131,10 @@ class TalkAccountBridge {
     private fun wipeSharedCaches() {
         val context = NextcloudTalkApplication.sharedApplication!!.applicationContext
         TalkCaches.wipe(context, cache)
+        // M9: the Talk's HTTP client has ONE cookie jar. The server prefers the session cookie of the last account over
+        // the Basic header of the next, so without this the second account's requests run as the first (found on the
+        // AVD: account 1's list was overwritten with account 2's conversations). Upstream cleared it in its account picker.
+        cookieManager.cookieStore.removeAll()
     }
 
     /** Same call the CapabilitiesWorker makes, but now: the list needs the capabilities to draw. */
