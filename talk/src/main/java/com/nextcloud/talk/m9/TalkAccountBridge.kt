@@ -6,6 +6,7 @@ package com.nextcloud.talk.m9
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.pm.ShortcutManagerCompat
 import autodagger.AutoInjector
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.application.NextcloudTalkApplication
@@ -153,6 +154,13 @@ class TalkAccountBridge {
         for (talkUser in all.filter { it.id in stale }) {
             Log.d(TAG, "dropping the Talk data of an account the app no longer has (id=${talkUser.id})")
             NotificationUtils.cancelAllNotificationsForAccount(context, talkUser)
+            // queued sends, read markers and catch-ups of this account must not run after it is gone
+            M9Work.cancelAll(context, talkUser.id!!)
+            val shortcutPrefix = "conversation_${talkUser.id}_"
+            ShortcutManagerCompat.removeLongLivedShortcuts(
+                context,
+                ShortcutManagerCompat.getDynamicShortcuts(context).map { it.id }.filter { it.startsWith(shortcutPrefix) }
+            )
             appPreferences.deleteAllMessageQueuesFor(talkUser.id.toString())
             userManager.deleteUser(talkUser.id!!)
         }

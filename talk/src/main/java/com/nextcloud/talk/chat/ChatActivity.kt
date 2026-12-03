@@ -14,6 +14,7 @@
 
 package com.nextcloud.talk.chat
 
+import com.nextcloud.talk.m9.forAccountOf
 import com.nextcloud.talk.m9.M9Host
 import android.Manifest
 import android.annotation.SuppressLint
@@ -3345,6 +3346,7 @@ class ChatActivity :
         val deleteConversationWorker =
             OneTimeWorkRequest.Builder(DeleteConversationWorker::class.java)
                 .setInputData(data.build())
+                .forAccountOf(data.build())
                 .setExpeditedIfSupported()
                 .build()
         WorkManager.getInstance().enqueue(deleteConversationWorker)
@@ -3747,7 +3749,7 @@ class ChatActivity :
     fun share(message: ChatMessage) {
         val sharedFile = FileUtils.resolveSharedAttachmentFile(applicationContext.cacheDir, message.fileParameters.name)
         if (sharedFile == null) {
-            logger.e(TAG, "Refused to share file with unsafe name: ${message.fileParameters.name}")
+            logger.e(TAG, "Refused to share file with unsafe name")
             Snackbar.make(binding.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
             return
         }
@@ -3770,7 +3772,7 @@ class ChatActivity :
     fun checkIfSharable(message: ChatMessage) {
         val file = FileUtils.resolveSharedAttachmentFile(context.cacheDir, message.fileParameters.name)
         if (file == null) {
-            logger.e(TAG, "Refused to check sharability of file with unsafe name: ${message.fileParameters.name}")
+            logger.e(TAG, "Refused to check sharability of file with unsafe name")
             Snackbar.make(binding.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
             return
         }
@@ -3797,7 +3799,7 @@ class ChatActivity :
     fun checkIfSaveable(message: ChatMessage) {
         val file = FileUtils.resolveSharedAttachmentFile(context.cacheDir, message.fileParameters.name)
         if (file == null) {
-            logger.e(TAG, "Refused to check saveability of file with unsafe name: ${message.fileParameters.name}")
+            logger.e(TAG, "Refused to check saveability of file with unsafe name")
             Snackbar.make(binding.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
             return
         }
@@ -3837,7 +3839,7 @@ class ChatActivity :
                 if (message.hasFileAttachment) {
                     val file = FileUtils.resolveSharedAttachmentFile(context.cacheDir, message.fileParameters.name)
                     if (file == null) {
-                        logger.e(TAG, "Refused to share to notes file with unsafe name: ${message.fileParameters.name}")
+                        logger.e(TAG, "Refused to share to notes file with unsafe name")
                         Snackbar.make(binding.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
                         return@launch
                     }

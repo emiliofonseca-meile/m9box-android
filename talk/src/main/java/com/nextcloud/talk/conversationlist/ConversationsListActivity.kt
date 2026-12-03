@@ -6,6 +6,7 @@
  */
 package com.nextcloud.talk.conversationlist
 
+import com.nextcloud.talk.m9.forAccountOf
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
@@ -1213,6 +1214,7 @@ class ConversationsListActivity : BaseActivity() {
             .build()
         val worker = OneTimeWorkRequest.Builder(LeaveConversationWorker::class.java)
             .setInputData(data)
+            .forAccountOf(data)
             .setExpeditedIfSupported()
             .build()
         WorkManager.getInstance().enqueue(worker)
@@ -1411,6 +1413,7 @@ class ConversationsListActivity : BaseActivity() {
         val deleteConversationWorker =
             OneTimeWorkRequest.Builder(DeleteConversationWorker::class.java)
                 .setInputData(data.build())
+                .forAccountOf(data.build())
                 .setExpeditedIfSupported()
                 .build()
         WorkManager.getInstance().enqueue(deleteConversationWorker)

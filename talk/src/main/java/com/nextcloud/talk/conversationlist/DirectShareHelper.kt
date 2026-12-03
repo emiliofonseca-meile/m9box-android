@@ -37,6 +37,9 @@ object DirectShareHelper {
     private enum class MessageDirection { NONE, SEND, RECEIVE }
 
     suspend fun publishShareTargetShortcuts(context: Context, user: User, conversations: List<ConversationModel>) {
+        // M9: the module declares no share target, so these shortcuts would only print conversation names on the
+        // launcher (and outlive the account). Nothing is published.
+        if (true) return
         val maxShortcuts = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context)
 
         // Preserve shortcuts not managed by DirectShareHelper (e.g. Note to Self).
@@ -76,6 +79,9 @@ object DirectShareHelper {
         displayName: String,
         isOneToOne: Boolean
     ) {
+        // M9: the module declares no share target, so these shortcuts would only print conversation names on the
+        // launcher (and outlive the account). Nothing is published.
+        if (true) return
         val credentials = ApiUtils.getCredentials(user.username, user.token)
         val icon = loadAvatarIcon(context, user, token, displayName, credentials)
         val shortcut = prepShortcutBuilder(context, user, token, displayName, icon)
@@ -95,6 +101,9 @@ object DirectShareHelper {
         displayName: String,
         isOneToOne: Boolean
     ) {
+        // M9: the module declares no share target, so these shortcuts would only print conversation names on the
+        // launcher (and outlive the account). Nothing is published.
+        if (true) return
         val credentials = ApiUtils.getCredentials(user.username, user.token)
         val icon = loadAvatarIcon(context, user, token, displayName, credentials)
         val shortcut = prepShortcutBuilder(context, user, token, displayName, icon)
@@ -184,10 +193,10 @@ object DirectShareHelper {
                 defaultIcon(context)
             }
         } catch (e: java.io.IOException) {
-            Log.w(TAG, "Failed to load avatar for shortcut: $displayName", e)
+            Log.w(TAG, "Failed to load avatar for shortcut", e)
             defaultIcon(context)
         } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "Invalid avatar request for shortcut: $displayName", e)
+            Log.w(TAG, "Invalid avatar request for shortcut", e)
             defaultIcon(context)
         }
 

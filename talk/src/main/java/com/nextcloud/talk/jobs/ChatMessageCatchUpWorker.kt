@@ -113,12 +113,12 @@ class ChatMessageCatchUpWorker(context: Context, workerParams: WorkerParameters)
                 unreadMessages = conversation?.unreadMessages ?: 0
             )
         }.getOrElse { throwable ->
-            Log.e(TAG, "Message catch-up failed for room $roomToken", throwable)
+            Log.e(TAG, "Message catch-up failed", throwable)
             null
         }
 
         return if (outcome == null || outcome.syncFailed) {
-            Log.w(TAG, "Message catch-up for room $roomToken did not complete (attempt ${runAttemptCount + 1})")
+            Log.w(TAG, "Message catch-up did not complete (attempt ${runAttemptCount + 1})")
             retryOrFail()
         } else {
             Result.success()
@@ -147,6 +147,7 @@ class ChatMessageCatchUpWorker(context: Context, workerParams: WorkerParameters)
 
             val catchUpWork = OneTimeWorkRequest.Builder(ChatMessageCatchUpWorker::class.java)
                 .setInputData(data)
+                .addTag(com.nextcloud.talk.m9.M9Work.tag(userId))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, WorkRequest.MIN_BACKOFF_MILLIS, TimeUnit.MILLISECONDS)
                 .setExpeditedIfSupported()

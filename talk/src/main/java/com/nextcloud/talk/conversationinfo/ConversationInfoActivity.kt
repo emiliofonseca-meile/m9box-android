@@ -6,6 +6,7 @@
  */
 package com.nextcloud.talk.conversationinfo
 
+import com.nextcloud.talk.m9.forAccountOf
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
@@ -577,6 +578,7 @@ class ConversationInfoActivity : BaseActivity() {
         val addParticipantsWorker =
             OneTimeWorkRequest.Builder(AddParticipantsToConversationWorker::class.java)
                 .setInputData(data)
+                .forAccountOf(data)
                 .setExpeditedIfSupported()
                 .build()
         WorkManager.getInstance().enqueue(addParticipantsWorker)
@@ -689,6 +691,7 @@ class ConversationInfoActivity : BaseActivity() {
             WorkManager.getInstance(context).enqueue(
                 OneTimeWorkRequest.Builder(DeleteConversationWorker::class.java)
                     .setInputData(it)
+                    .forAccountOf(it)
                     .setExpeditedIfSupported()
                     .build()
             )

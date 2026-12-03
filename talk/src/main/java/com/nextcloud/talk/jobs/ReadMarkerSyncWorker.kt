@@ -88,14 +88,14 @@ class ReadMarkerSyncWorker(context: Context, workerParams: WorkerParameters) :
             )
             chatNetworkDataSource.setChatReadMarker(credentials, url, lastReadMessage).blockingSingle()
         }.onFailure { throwable ->
-            Log.w(TAG, "Read marker $lastReadMessage for room $roomToken could not be sent: $throwable")
+            Log.w(TAG, "Read marker $lastReadMessage could not be sent")
         }.isSuccess
 
         return if (sent) {
             Log.d(TAG, "Read marker $lastReadMessage sent for room $roomToken")
             Result.success()
         } else {
-            Log.w(TAG, "Sending read marker for room $roomToken failed (attempt ${runAttemptCount + 1})")
+            Log.w(TAG, "Sending read marker failed (attempt ${runAttemptCount + 1})")
             retryOrFail(userId, roomToken, lastReadMessage)
         }
     }
@@ -130,6 +130,7 @@ class ReadMarkerSyncWorker(context: Context, workerParams: WorkerParameters) :
 
             val readMarkerWork = OneTimeWorkRequest.Builder(ReadMarkerSyncWorker::class.java)
                 .setInputData(data)
+                .addTag(com.nextcloud.talk.m9.M9Work.tag(userId))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, WorkRequest.MIN_BACKOFF_MILLIS, TimeUnit.MILLISECONDS)
                 .build()

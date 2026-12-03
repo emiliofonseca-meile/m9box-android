@@ -7,6 +7,7 @@
  */
 package com.nextcloud.talk.jobs
 
+import com.nextcloud.talk.m9.forAccountOf
 import android.content.Context
 import android.util.Log
 import androidx.work.Data
@@ -120,6 +121,7 @@ class ShareOperationWorker(context: Context, workerParams: WorkerParameters) : W
                 .build()
             val shareWorker = OneTimeWorkRequest.Builder(ShareOperationWorker::class.java)
                 .setInputData(data)
+                .forAccountOf(data)
                 .setExpeditedIfSupported()
                 .build()
             WorkManager.getInstance().enqueue(shareWorker)

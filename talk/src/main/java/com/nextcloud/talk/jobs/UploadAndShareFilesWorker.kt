@@ -7,6 +7,7 @@
  */
 package com.nextcloud.talk.jobs
 
+import com.nextcloud.talk.m9.forConversation
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -517,6 +518,7 @@ class UploadAndShareFilesWorker(val context: Context, workerParameters: WorkerPa
                 .build()
             val uploadWorker: OneTimeWorkRequest = OneTimeWorkRequest.Builder(UploadAndShareFilesWorker::class.java)
                 .setInputData(data)
+                .forConversation(internalConversationId)
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)

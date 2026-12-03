@@ -52,7 +52,6 @@ import com.nextcloud.talk.m9.M9EntryActivity
 import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.CallActivity
-import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.application.NextcloudTalkApplication.Companion.sharedApplication
@@ -982,7 +981,8 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             personBuilder.setIcon(IconCompat.createWithBitmap(avatarBitmap))
         }
 
-        val intent = Intent(context, ConversationsListActivity::class.java).apply {
+        // M9: through the entry activity (account bridge and plan gate first), like the notification tap
+        val intent = Intent(context, M9EntryActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             putExtra(KEY_ROOM_TOKEN, roomToken)
             putExtra(KEY_INTERNAL_USER_ID, user.id)
