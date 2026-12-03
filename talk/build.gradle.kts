@@ -170,7 +170,6 @@ dependencies {
     implementation("io.coil-kt:coil-gif:$coilVersion")
     implementation("io.coil-kt:coil-svg:$coilVersion")
     implementation("io.coil-kt:coil-compose:$coilVersion")
-    implementation("com.github.natario1:Autocomplete:1.1.0")
 
     implementation("com.afollestad.material-dialogs:core:$materialDialogsVersion")
     implementation("com.afollestad.material-dialogs:datetime:$materialDialogsVersion")

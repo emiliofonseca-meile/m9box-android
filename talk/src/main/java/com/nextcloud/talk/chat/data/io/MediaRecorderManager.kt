@@ -154,7 +154,7 @@ class MediaRecorderManager : LifecycleAwareManager {
             fileNameWithoutSuffix = fileNameWithoutSuffix.substring(0, VOICE_MESSAGE_PREFIX_MAX_LENGTH)
         }
         val fileName = fileNameWithoutSuffix + VOICE_MESSAGE_FILE_SUFFIX
-        currentVoiceRecordFile = "${context.cacheDir.absolutePath}/$fileName"
+        currentVoiceRecordFile = "${com.nextcloud.talk.m9.TalkCaches.tmpDir(context).absolutePath}/$fileName" // M9: one wipeable folder
     }
 
     override fun handleOnPause() {

@@ -22,7 +22,7 @@ import com.nextcloud.talk.ui.theme.ViewThemeUtils;
 import com.nextcloud.talk.utils.DisplayUtils;
 import com.nextcloud.talk.utils.CharPolicy;
 import com.nextcloud.talk.utils.text.Spans;
-import com.otaliastudios.autocomplete.AutocompleteCallback;
+import com.nextcloud.talk.m9.autocomplete.AutocompleteCallback;
 
 import java.util.ArrayList;
 import java.util.Arrays;

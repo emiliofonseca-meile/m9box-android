@@ -24,7 +24,7 @@ import com.nextcloud.talk.ui.theme.ViewThemeUtils;
 import com.nextcloud.talk.users.UserManager;
 import com.nextcloud.talk.utils.ApiUtils;
 import com.nextcloud.talk.utils.database.user.CurrentUserProviderOld;
-import com.otaliastudios.autocomplete.RecyclerViewPresenter;
+import com.nextcloud.talk.m9.autocomplete.RecyclerViewPresenter;
 
 import java.util.ArrayList;
 import java.util.HashMap;

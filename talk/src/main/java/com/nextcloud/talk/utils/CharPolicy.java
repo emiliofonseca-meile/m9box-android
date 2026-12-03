@@ -10,7 +10,7 @@ package com.nextcloud.talk.utils;
 import android.text.Spannable;
 import android.text.Spanned;
 import androidx.annotation.Nullable;
-import com.otaliastudios.autocomplete.AutocompletePolicy;
+import com.nextcloud.talk.m9.autocomplete.AutocompletePolicy;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
