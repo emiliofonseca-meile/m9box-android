@@ -48,3 +48,11 @@
 -keep class org.apache.jackrabbit.webdav.** { *; }
 -keep class org.apache.commons.httpclient.** { *; }
 -keep class org.apache.commons.logging.** { *; }
+
+# M9 Box: the release build keeps no debug, verbose or info line in logcat. The Conversas code logs push tokens, user
+# ids and websocket frames at those levels; warnings and errors stay (they carry no message text, names or tokens).
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

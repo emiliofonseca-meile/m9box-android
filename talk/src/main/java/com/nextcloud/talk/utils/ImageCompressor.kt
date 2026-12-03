@@ -77,7 +77,7 @@ object ImageCompressor {
             requireSoftwareBitmap = true
         )
         if (bitmap == null) {
-            Log.w(TAG, "could not decode ${sourceFile.name} for compression")
+            Log.w(TAG, "could not decode a file for compression")
             return null
         }
         val output = ByteArrayOutputStream()

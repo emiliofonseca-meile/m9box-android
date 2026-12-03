@@ -72,7 +72,7 @@ object VideoCompressor {
                 VideoInfo(width, height, durationMs, sourceFile.length())
             }
         } catch (e: Exception) {
-            Log.w(TAG, "could not read video info for ${sourceFile.name}", e)
+            Log.w(TAG, "could not read video info", e)
             null
         } finally {
             retriever.release()
@@ -190,7 +190,7 @@ object VideoCompressor {
             val timeoutMs = max(MIN_TIMEOUT_MS, durationMs * TIMEOUT_MULTIPLIER)
             val completedInTime = latch.await(timeoutMs, TimeUnit.MILLISECONDS)
             if (!completedInTime) {
-                Log.w(TAG, "video compression timed out for ${sourceFile.name}")
+                Log.w(TAG, "video compression timed out")
                 handler.post { transformerRef.get()?.cancel() }
             }
             return completedInTime && success
