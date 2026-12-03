@@ -8,25 +8,25 @@
 -->
 <resources>
     <style name="FullScreenImageTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:navigationBarColor">@color/transparent</item>
-        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:windowBackground">@color/talk_black</item>
+        <item name="android:navigationBarColor">@color/talk_transparent</item>
+        <item name="android:statusBarColor">@color/talk_transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">true</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="colorSurface">@color/bg_default</item>
+        <item name="colorSurface">@color/talk_bg_default</item>
         <item name="alertDialogTheme">@style/Theme.AppCompat.DayNight.Dialog</item>
         <item name="android:alertDialogTheme">?alertDialogTheme</item>
     </style>
 
     <style name="FullScreenMediaTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:navigationBarColor">@color/transparent</item>
-        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:windowBackground">@color/talk_black</item>
+        <item name="android:navigationBarColor">@color/talk_transparent</item>
+        <item name="android:statusBarColor">@color/talk_transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">true</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="colorSurface">@color/bg_default</item>
+        <item name="colorSurface">@color/talk_bg_default</item>
         <item name="alertDialogTheme">@style/Theme.AppCompat.DayNight.Dialog</item>
         <item name="android:alertDialogTheme">?alertDialogTheme</item>
     </style>

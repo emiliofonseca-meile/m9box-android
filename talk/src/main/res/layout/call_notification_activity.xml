@@ -82,7 +82,7 @@
             android:layout_marginBottom="16dp"
             android:ellipsize="marquee"
             android:textAlignment="center"
-            android:textColor="@color/white"
+            android:textColor="@color/talk_white"
             android:textSize="22sp"
             android:textStyle="bold"
             tools:text="Victor Gregorius Magnus" />
@@ -104,6 +104,6 @@
         android:layout_width="@dimen/avatar_size_big"
         android:layout_height="@dimen/avatar_size_big"
         android:layout_centerInParent="true"
-        android:contentDescription="@string/avatar" />
+        android:contentDescription="@string/talk_avatar" />
 
 </RelativeLayout>

@@ -13,20 +13,20 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/standard_padding"
-    android:paddingTop="@dimen/standard_padding"
-    android:paddingEnd="@dimen/standard_padding"
-    android:paddingBottom="@dimen/standard_padding"
+    android:paddingStart="@dimen/talk_standard_padding"
+    android:paddingTop="@dimen/talk_standard_padding"
+    android:paddingEnd="@dimen/talk_standard_padding"
+    android:paddingBottom="@dimen/talk_standard_padding"
     tools:ignore="UseCompoundDrawables">
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="@dimen/notification_icon_width"
-        android:layout_height="@dimen/notification_icon_height"
+        android:layout_width="@dimen/talk_notification_icon_width"
+        android:layout_height="@dimen/talk_notification_icon_height"
         android:layout_alignParentTop="true"
-        android:layout_marginEnd="@dimen/notification_icon_layout_right_end_margin"
+        android:layout_marginEnd="@dimen/talk_notification_icon_layout_right_end_margin"
         android:contentDescription="@null"
-        android:src="@drawable/ic_email" />
+        android:src="@drawable/talk_ic_email" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -42,7 +42,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:textAppearance="?android:attr/textAppearanceListItem"
-            android:paddingBottom="@dimen/standard_half_padding"
+            android:paddingBottom="@dimen/talk_standard_half_padding"
             tools:text="Ghostbusters" />
 
         <TextView
@@ -51,35 +51,35 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:paddingBottom="@dimen/standard_half_padding"
+            android:paddingBottom="@dimen/talk_standard_half_padding"
             tools:text="from Bill Murray at 127.0.0.123" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/standard_half_margin"
+            android:layout_marginTop="@dimen/talk_standard_half_margin"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/reject_invitation"
-                style="@style/Button.Borderless"
+                style="@style/talk_Button.Borderless"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:text="@string/nc_federation_invitation_reject"
-                android:theme="@style/Button.Primary"
-                app:cornerRadius="@dimen/button_corner_radius" />
+                android:theme="@style/talk_Button.Primary"
+                app:cornerRadius="@dimen/talk_button_corner_radius" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/accept_invitation"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="@dimen/standard_half_margin"
+                android:layout_marginEnd="@dimen/talk_standard_half_margin"
                 android:layout_weight="1"
                 android:text="@string/nc_federation_invitation_accept"
-                android:textColor="@color/high_emphasis_text"
-                android:theme="@style/Button.Primary"
-                app:cornerRadius="@dimen/button_corner_radius" />
+                android:textColor="@color/talk_high_emphasis_text"
+                android:theme="@style/talk_Button.Primary"
+                app:cornerRadius="@dimen/talk_button_corner_radius" />
 
         </LinearLayout>
 

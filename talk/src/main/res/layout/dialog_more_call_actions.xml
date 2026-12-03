@@ -12,7 +12,7 @@
     android:layout_height="wrap_content"
     android:background="@color/bg_call_screen_dialog"
     android:orientation="vertical"
-    android:paddingBottom="@dimen/standard_half_padding">
+    android:paddingBottom="@dimen/talk_standard_half_padding">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:layout_width="match_parent"
@@ -31,8 +31,8 @@
             android:id="@+id/call_emoji_bar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/standard_half_margin"
-            android:layout_marginBottom="@dimen/standard_half_margin"
+            android:layout_marginTop="@dimen/talk_standard_half_margin"
+            android:layout_marginBottom="@dimen/talk_standard_half_margin"
             android:gravity="center_vertical"
             android:orientation="horizontal">
         </LinearLayout>
@@ -46,7 +46,7 @@
         android:gravity="start|center_vertical"
         android:paddingStart="@dimen/standard_dialog_padding"
         android:paddingEnd="@dimen/standard_dialog_padding"
-        android:paddingBottom="@dimen/standard_padding"
+        android:paddingBottom="@dimen/talk_standard_padding"
         android:text="@string/call_more_actions_dialog_headline"
         android:textColor="@color/high_emphasis_text_dark_background"
         android:textSize="@dimen/bottom_sheet_title_size" />
@@ -54,7 +54,7 @@
     <LinearLayout
         android:id="@+id/raise_hand"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -76,18 +76,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/raise_hand"
             android:textAlignment="viewStart"
             android:textColor="@color/high_emphasis_text_dark_background"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/record_call"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -109,18 +109,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/record_start_description"
             android:textAlignment="viewStart"
             android:textColor="@color/high_emphasis_text_dark_background"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/background_blur"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -142,11 +142,11 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/turn_on_background_blur"
             android:textAlignment="viewStart"
             android:textColor="@color/high_emphasis_text_dark_background"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 

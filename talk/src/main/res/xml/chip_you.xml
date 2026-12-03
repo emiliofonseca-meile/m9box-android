@@ -8,7 +8,7 @@
 <chip xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:textAppearance="@style/ChipOutgoingTextAppearance"
-    app:chipBackgroundColor="@color/colorPrimary"
-    app:chipCornerRadius="@dimen/standard_padding"
-    app:chipStrokeWidth="@dimen/zero"
+    app:chipBackgroundColor="@color/talk_colorPrimary"
+    app:chipCornerRadius="@dimen/talk_standard_padding"
+    app:chipStrokeWidth="@dimen/talk_zero"
     app:closeIconEnabled="false" />

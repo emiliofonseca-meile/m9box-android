@@ -86,14 +86,14 @@
     <application
         android:name=".application.NextcloudTalkApplication"
         android:allowBackup="true"
-        android:fullBackupContent="@xml/backup_config"
+        android:fullBackupContent="@xml/talk_backup_config"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/nc_app_name"
         android:largeHeap="true"
-        android:networkSecurityConfig="@xml/network_security_config"
+        android:networkSecurityConfig="@xml/talk_network_security_config"
         android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme.Launcher"
+        android:theme="@style/talk_AppTheme.Launcher"
         android:taskAffinity=""
         tools:ignore="UnusedAttribute"
         tools:replace="label, icon, theme, name, allowBackup">
@@ -140,34 +140,34 @@
 
         <activity
             android:name=".account.ServerSelectionActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".account.BrowserLoginActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity android:name=".contacts.ContactsActivity"
-            android:theme="@style/AppTheme"/>
+            android:theme="@style/talk_AppTheme"/>
 
         <activity android:name=".conversationcreation.ConversationCreationActivity"
-            android:theme="@style/AppTheme"/>
+            android:theme="@style/talk_AppTheme"/>
 
         <activity
             android:name=".account.AccountVerificationActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".account.SwitchAccountActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".chat.ScheduledMessagesActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".conversationlist.ConversationsListActivity"
             android:exported="true"
-            android:theme="@style/AppTheme">
+            android:theme="@style/talk_AppTheme">
 
             <meta-data
                 android:name="android.service.chooser.chooser_target_service"
@@ -193,7 +193,7 @@
 
         <activity
             android:name=".chat.ChatActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".activities.CallActivity"
@@ -203,7 +203,7 @@
             android:showOnLockScreen="true"
             android:supportsPictureInPicture="true"
             android:taskAffinity=".call"
-            android:theme="@style/AppTheme.CallLauncher" />
+            android:theme="@style/talk_AppTheme.CallLauncher" />
 
         <activity
             android:name=".callnotification.CallNotificationActivity"
@@ -213,7 +213,7 @@
             android:showOnLockScreen="true"
             android:supportsPictureInPicture="true"
             android:taskAffinity=".call"
-            android:theme="@style/AppTheme.CallLauncher" />
+            android:theme="@style/talk_AppTheme.CallLauncher" />
 
         <activity
             android:name=".fullscreenfile.FullScreenMediaActivity"
@@ -232,53 +232,53 @@
 
         <activity
             android:name=".shareditems.activities.SharedItemsActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".remotefilebrowser.activities.RemoteFileBrowserActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".messagesearch.MessageSearchActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".location.LocationPickerActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".location.GeocodingActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".translate.ui.TranslateActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".profile.ProfileActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".settings.SettingsActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".diagnosis.DiagnosisActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".errorhandling.ShowErrorActivity"
             android:exported="false"
             android:process=":crash"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".logger.ui.LogsActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".conversationinfo.ConversationInfoActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name="com.github.dhaval2404.imagepicker.ImagePickerActivity"
@@ -292,23 +292,23 @@
 
         <activity
             android:name=".conversationinfoedit.ConversationInfoEditActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".openconversations.ListOpenConversationsActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".invitation.InvitationsActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".lock.LockedActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <activity
             android:name=".threadsoverview.ThreadsOverviewActivity"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/talk_AppTheme" />
 
         <receiver
             android:name=".receivers.PackageReplacedReceiver"

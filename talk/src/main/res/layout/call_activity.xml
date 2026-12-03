@@ -65,7 +65,7 @@
                         android:layout_weight="1"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textColor="@color/white"
+                        android:textColor="@color/talk_white"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         tools:text="Marsellus Wallace" />
@@ -89,7 +89,7 @@
                         android:maxLines="1"
                         android:minWidth="60dp"
                         android:textAlignment="center"
-                        android:textColor="@color/white"
+                        android:textColor="@color/talk_white"
                         android:textSize="16sp"
                         tools:text="01:20:22"/>
                 </LinearLayout>
@@ -128,8 +128,8 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_alignParentBottom="true"
-                                android:layout_marginEnd="@dimen/standard_margin"
-                                android:layout_marginBottom="@dimen/standard_half_margin"
+                                android:layout_marginEnd="@dimen/talk_standard_margin"
+                                android:layout_marginBottom="@dimen/talk_standard_half_margin"
                                 app:alignItems="center"
                                 app:flexDirection="row"
                                 app:justifyContent="flex_end">
@@ -160,7 +160,7 @@
                                     app:fabCustomSize="40dp"
                                     app:shapeAppearance="@style/fab_3_rounded"
                                     app:srcCompat="@drawable/ic_baseline_do_not_touch_24"
-                                    app:tint="@color/white"
+                                    app:tint="@color/talk_white"
                                     tools:visibility = "visible"/>
 
                             </com.google.android.flexbox.FlexboxLayout>
@@ -181,8 +181,8 @@
                     android:gravity="center"
                     android:minHeight="@dimen/call_controls_height"
                     android:orientation="horizontal"
-                    android:paddingStart="@dimen/standard_half_padding"
-                    android:paddingEnd="@dimen/standard_half_padding"
+                    android:paddingStart="@dimen/talk_standard_half_padding"
+                    android:paddingEnd="@dimen/talk_standard_half_padding"
                     app:alignItems="center"
                     app:flexWrap="wrap"
                     app:justifyContent="center">
@@ -191,33 +191,33 @@
                         android:id="@+id/pictureInPictureButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_quarter_margin"
+                        android:layout_margin="@dimen/talk_standard_quarter_margin"
                         android:contentDescription="@string/nc_call_button_content_description_pip"
                         app:backgroundTint="@color/call_buttons_background"
                         app:borderWidth="0dp"
                         app:fabCustomSize="@dimen/fab_small"
                         app:shapeAppearance="@style/fab_3_rounded"
                         app:srcCompat="@drawable/ic_baseline_picture_in_picture_alt_24"
-                        app:tint="@color/white" />
+                        app:tint="@color/talk_white" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/audioOutputButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_quarter_margin"
+                        android:layout_margin="@dimen/talk_standard_quarter_margin"
                         android:contentDescription="@string/nc_call_button_content_description_audio_output"
                         app:backgroundTint="@color/call_buttons_background"
                         app:borderWidth="0dp"
                         app:fabCustomSize="40dp"
                         app:shapeAppearance="@style/fab_3_rounded"
                         app:srcCompat="@drawable/ic_volume_mute_white_24dp"
-                        app:tint="@color/white" />
+                        app:tint="@color/talk_white" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/cameraButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_quarter_margin"
+                        android:layout_margin="@dimen/talk_standard_quarter_margin"
                         android:alpha="0.7"
                         android:contentDescription="@string/nc_call_button_content_description_camera"
                         app:backgroundTint="@color/call_buttons_background"
@@ -225,13 +225,13 @@
                         app:fabCustomSize="40dp"
                         app:shapeAppearance="@style/fab_3_rounded"
                         app:srcCompat="@drawable/ic_videocam_white_24px"
-                        app:tint="@color/white" />
+                        app:tint="@color/talk_white" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/microphoneButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_quarter_margin"
+                        android:layout_margin="@dimen/talk_standard_quarter_margin"
                         android:alpha="0.7"
                         android:contentDescription="@string/nc_call_button_content_description_microphone"
                         app:backgroundTint="@color/call_buttons_background"
@@ -239,33 +239,33 @@
                         app:fabCustomSize="40dp"
                         app:shapeAppearance="@style/fab_3_rounded"
                         app:srcCompat="@drawable/ic_mic_off_white_24px"
-                        app:tint="@color/white" />
+                        app:tint="@color/talk_white" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/more_call_actions"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_quarter_margin"
+                        android:layout_margin="@dimen/talk_standard_quarter_margin"
                         android:contentDescription="@string/nc_common_more_options"
                         app:backgroundTint="@color/call_buttons_background"
                         app:borderWidth="0dp"
                         app:fabCustomSize="40dp"
                         app:shapeAppearance="@style/fab_3_rounded"
                         app:srcCompat="@drawable/ic_dots_horizontal_white"
-                        app:tint="@color/white" />
+                        app:tint="@color/talk_white" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/hangupButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_quarter_margin"
+                        android:layout_margin="@dimen/talk_standard_quarter_margin"
                         android:contentDescription="@string/end_call"
                         app:backgroundTint="@color/nc_darkRed"
                         app:borderWidth="0dp"
                         app:fabCustomSize="40dp"
                         app:shapeAppearance="@style/fab_3_rounded"
                         app:srcCompat="@drawable/ic_call_end_white_24px"
-                        app:tint="@color/white" />
+                        app:tint="@color/talk_white" />
                 </com.google.android.flexbox.FlexboxLayout>
             </LinearLayout>
 
@@ -307,7 +307,7 @@
         android:id="@+id/pipOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/black"
+        android:background="@color/talk_black"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone">
@@ -323,7 +323,7 @@
             android:ellipsize="end"
             android:maxLines="3"
             android:textAlignment="center"
-            android:textColor="@color/white"
+            android:textColor="@color/talk_white"
             android:textSize="16sp"
             tools:text="our group call" />
 

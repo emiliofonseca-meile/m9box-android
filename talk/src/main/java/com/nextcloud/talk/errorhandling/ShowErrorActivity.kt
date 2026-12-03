@@ -101,7 +101,7 @@ private fun CrashScreen(errorText: String, menuItems: List<Pair<String, () -> Un
     Scaffold(
         topBar = {
             StandardAppBar(
-                title = stringResource(R.string.error_crash_title, stringResource(R.string.nc_app_product_name)),
+                title = stringResource(R.string.talk_error_crash_title, stringResource(R.string.nc_app_product_name)),
                 menuItems = menuItems
             )
         }

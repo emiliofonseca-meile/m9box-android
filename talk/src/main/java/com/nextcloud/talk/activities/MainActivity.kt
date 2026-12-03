@@ -84,7 +84,7 @@ class MainActivity :
         }
 
         // Set the default theme to replace the launch screen theme.
-        setTheme(R.style.AppTheme)
+        setTheme(R.style.talk_AppTheme)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

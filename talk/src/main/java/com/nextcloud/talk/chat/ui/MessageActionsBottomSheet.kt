@@ -467,7 +467,7 @@ internal fun MessageActionsSheetContent(
             }
             if (actionsState.showCopy) {
                 MessageActionItem(
-                    iconRes = R.drawable.ic_content_copy,
+                    iconRes = R.drawable.talk_ic_content_copy,
                     text = stringResource(R.string.nc_copy_message),
                     onClick = {
                         onCopy()
@@ -549,7 +549,7 @@ internal fun MessageActionsSheetContent(
             if (actionsState.showShare) {
                 MessageActionItem(
                     iconRes = R.drawable.ic_share_action,
-                    text = stringResource(R.string.share),
+                    text = stringResource(R.string.talk_share),
                     onClick = {
                         onShare()
                         onDismiss()
@@ -578,7 +578,7 @@ internal fun MessageActionsSheetContent(
             }
             if (actionsState.showDelete) {
                 MessageActionItem(
-                    iconRes = R.drawable.ic_delete,
+                    iconRes = R.drawable.talk_ic_delete,
                     text = stringResource(R.string.nc_delete),
                     onClick = { showDeleteConfirmation = true }
                 )
@@ -611,10 +611,10 @@ internal fun EmojiBar(
         emojis = (recents + defaultReactionEmojis).distinct().take(MAX_RECENTS)
     }
 
-    val startPadding = dimensionResource(R.dimen.standard_padding)
+    val startPadding = dimensionResource(R.dimen.talk_standard_padding)
     val emojiButtonSize = dimensionResource(R.dimen.reaction_bottom_sheet_layout_size)
-    val emojiSpacing = dimensionResource(R.dimen.standard_quarter_margin)
-    val moreButtonWidth = dimensionResource(R.dimen.activity_row_layout_height)
+    val emojiSpacing = dimensionResource(R.dimen.talk_standard_quarter_margin)
+    val moreButtonWidth = dimensionResource(R.dimen.talk_activity_row_layout_height)
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         // Slot width per emoji when using Arrangement.spacedBy(emojiSpacing):
@@ -671,8 +671,8 @@ private fun MoreEmojiButton(onClick: () -> Unit) {
         shape = CircleShape,
         color = Color.Transparent,
         modifier = Modifier
-            .width(dimensionResource(R.dimen.activity_row_layout_height))
-            .height(dimensionResource(R.dimen.activity_row_layout_height))
+            .width(dimensionResource(R.dimen.talk_activity_row_layout_height))
+            .height(dimensionResource(R.dimen.talk_activity_row_layout_height))
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -728,7 +728,7 @@ internal fun MessageActionItem(iconRes: Int, text: String, onClick: () -> Unit) 
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.bottom_sheet_item_height)),
+            .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height)),
         shape = RectangleShape,
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
@@ -756,7 +756,7 @@ private fun EditedInfo(editedBy: String, editedAt: String) {
             .padding(
                 start = dimensionResource(R.dimen.standard_dialog_padding),
                 end = dimensionResource(R.dimen.standard_dialog_padding),
-                top = dimensionResource(R.dimen.standard_half_margin)
+                top = dimensionResource(R.dimen.talk_standard_half_margin)
             )
     ) {
         if (editedBy.isNotEmpty()) {

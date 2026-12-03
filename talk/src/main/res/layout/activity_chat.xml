@@ -13,7 +13,7 @@
     android:id="@+id/chat_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_default"
+    android:background="@color/talk_bg_default"
     android:orientation="vertical"
     tools:ignore="Overdraw">
 
@@ -39,9 +39,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"
-            android:layout_marginStart="@dimen/standard_quarter_margin"
-            android:layout_marginEnd="@dimen/standard_quarter_margin"
-            android:layout_marginTop="@dimen/standard_quarter_margin" />
+            android:layout_marginStart="@dimen/talk_standard_quarter_margin"
+            android:layout_marginEnd="@dimen/talk_standard_quarter_margin"
+            android:layout_marginTop="@dimen/talk_standard_quarter_margin" />
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -66,18 +66,18 @@
                 android:id="@+id/upcomingEventComposeView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_quarter_margin"
-                android:layout_marginEnd="@dimen/standard_quarter_margin"
-                android:layout_marginTop="@dimen/standard_quarter_margin" />
+                android:layout_marginStart="@dimen/talk_standard_quarter_margin"
+                android:layout_marginEnd="@dimen/talk_standard_quarter_margin"
+                android:layout_marginTop="@dimen/talk_standard_quarter_margin" />
 
             <LinearLayout
                 android:id="@+id/pinnedMessageContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/standard_quarter_padding"
+                android:padding="@dimen/talk_standard_quarter_padding"
                 android:visibility="gone"
-                android:background="@color/transparent"
+                android:background="@color/talk_transparent"
                 tools:visibility="visible">
 
                 <androidx.compose.ui.platform.ComposeView
@@ -91,16 +91,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@color/bg_default">
+                android:background="@color/talk_bg_default">
 
                 <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/outOfOfficeComposeView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"
-                    android:layout_marginStart="@dimen/standard_quarter_margin"
-                    android:layout_marginEnd="@dimen/standard_quarter_margin"
-                    android:layout_marginTop="@dimen/standard_quarter_margin" />
+                    android:layout_marginStart="@dimen/talk_standard_quarter_margin"
+                    android:layout_marginEnd="@dimen/talk_standard_quarter_margin"
+                    android:layout_marginTop="@dimen/talk_standard_quarter_margin" />
 
             </LinearLayout>
         </LinearLayout>
@@ -111,8 +111,8 @@
             android:layout_height="@dimen/min_size_clickable_area"
             android:layout_alignParentEnd="true"
             android:layout_alignParentBottom="true"
-            android:layout_marginEnd="@dimen/standard_margin"
-            android:layout_marginBottom="@dimen/standard_margin"
+            android:layout_marginEnd="@dimen/talk_standard_margin"
+            android:layout_marginBottom="@dimen/talk_standard_margin"
             android:contentDescription="@string/continuous_voice_message_recording"
             android:visibility="gone"
             app:fabCustomSize="@dimen/min_size_clickable_area"

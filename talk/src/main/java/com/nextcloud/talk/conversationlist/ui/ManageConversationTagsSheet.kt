@@ -85,7 +85,7 @@ fun ManageConversationTagsSheetContent(
                 text = tagErrorMessage(tagActionState.errorType),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = dimensionResource(R.dimen.standard_half_padding)),
+                    .padding(top = dimensionResource(R.dimen.talk_standard_half_padding)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error
             )
@@ -98,7 +98,7 @@ fun ManageConversationTagsSheetContent(
                 text = stringResource(R.string.nc_conversation_tags_empty),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = dimensionResource(R.dimen.standard_half_padding)),
+                    .padding(vertical = dimensionResource(R.dimen.talk_standard_half_padding)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -109,7 +109,7 @@ fun ManageConversationTagsSheetContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = dimensionResource(R.dimen.standard_half_padding)),
+                    .padding(vertical = dimensionResource(R.dimen.talk_standard_half_padding)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (editingTagId == tag.id) {
@@ -169,7 +169,7 @@ fun ManageConversationTagsSheetContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = dimensionResource(R.dimen.standard_half_padding)),
+                .padding(top = dimensionResource(R.dimen.talk_standard_half_padding)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(

@@ -36,7 +36,7 @@ import io.noties.markwon.Markwon
 @Composable
 fun FullScreenTextScreen(title: String, text: String, isMarkdown: Boolean, actions: FullScreenTextActions) {
     val menuItems = buildList {
-        add(stringResource(R.string.share) to actions.onShare)
+        add(stringResource(R.string.talk_share) to actions.onShare)
         add(stringResource(R.string.nc_save_message) to actions.onSave)
         if (actions.onOpenInFilesApp != null) {
             add(stringResource(R.string.open_in_files_app) to actions.onOpenInFilesApp)

@@ -37,7 +37,7 @@ internal fun CaptionInputBar(
     sendEnabled: Boolean,
     onSend: () -> Unit
 ) {
-    val shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius))
+    val shape = RoundedCornerShape(dimensionResource(R.dimen.talk_button_corner_radius))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

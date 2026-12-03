@@ -16,7 +16,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/standard_half_margin"
+        android:layout_marginTop="@dimen/talk_standard_half_margin"
         android:layout_weight="1"
         android:orientation="vertical"
         tools:ignore="RtlSymmetry">
@@ -38,7 +38,7 @@
             android:inputType="textUri"
             android:singleLine="true"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text" />
+            android:textColor="@color/talk_high_emphasis_text" />
 
     </LinearLayout>
 

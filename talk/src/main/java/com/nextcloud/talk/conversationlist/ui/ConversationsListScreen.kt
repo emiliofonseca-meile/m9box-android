@@ -346,7 +346,7 @@ fun ConversationsListScreen(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .padding(
-                                                        vertical = dimensionResource(R.dimen.standard_half_padding)
+                                                        vertical = dimensionResource(R.dimen.talk_standard_half_padding)
                                                     )
                                             )
                                         }

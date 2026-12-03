@@ -116,7 +116,7 @@ private fun ProfileTopBar(state: ProfileUiState, callbacks: ProfileCallbacks) {
                 IconButton(onClick = callbacks.onEditSave) {
                     Icon(
                         painter = painterResource(
-                            if (state.isEditMode) R.drawable.ic_check else R.drawable.ic_edit
+                            if (state.isEditMode) R.drawable.talk_ic_check else R.drawable.talk_ic_edit
                         ),
                         contentDescription = stringResource(
                             if (state.isEditMode) R.string.save else R.string.edit
@@ -170,35 +170,35 @@ private fun PreviewLandscape() {
 private fun PreviewRtlArabic() {
     val arabicItems = listOf(
         ProfileActivity.UserInfoDetailsItem(
-            R.drawable.ic_user,
+            R.drawable.talk_ic_user,
             "جون دو",
             "الاسم الكامل",
             ProfileActivity.Field.DISPLAYNAME,
             Scope.PRIVATE
         ),
         ProfileActivity.UserInfoDetailsItem(
-            R.drawable.ic_email,
+            R.drawable.talk_ic_email,
             "john@example.com",
             "بريد إلكتروني",
             ProfileActivity.Field.EMAIL,
             Scope.LOCAL
         ),
         ProfileActivity.UserInfoDetailsItem(
-            R.drawable.ic_phone,
+            R.drawable.talk_ic_phone,
             "٠١٢٣ ٤٥٦ ٧٨٩ ١٢",
             "هاتف",
             ProfileActivity.Field.PHONE,
             Scope.FEDERATED
         ),
         ProfileActivity.UserInfoDetailsItem(
-            R.drawable.ic_map_marker,
+            R.drawable.talk_ic_map_marker,
             "برلين، ألمانيا",
             "العنوان",
             ProfileActivity.Field.ADDRESS,
             Scope.PUBLISHED
         ),
         ProfileActivity.UserInfoDetailsItem(
-            R.drawable.ic_web,
+            R.drawable.talk_ic_web,
             "nextcloud.com",
             "الموقع الإلكتروني",
             ProfileActivity.Field.WEBSITE,
@@ -262,7 +262,7 @@ private fun PreviewEmptyState() {
                     contentState = ProfileContentState.Empty(
                         headline = "No info set",
                         message = "You have not filled in any profile information yet.",
-                        iconRes = R.drawable.ic_user
+                        iconRes = R.drawable.talk_ic_user
                     )
                 ),
                 callbacks = previewCallbacks
@@ -272,35 +272,35 @@ private fun PreviewEmptyState() {
 }
 private val sampleItems = listOf(
     ProfileActivity.UserInfoDetailsItem(
-        R.drawable.ic_user,
+        R.drawable.talk_ic_user,
         "John Doe",
         "Display name",
         ProfileActivity.Field.DISPLAYNAME,
         Scope.PRIVATE
     ),
     ProfileActivity.UserInfoDetailsItem(
-        R.drawable.ic_email,
+        R.drawable.talk_ic_email,
         "john@example.com",
         "Email",
         ProfileActivity.Field.EMAIL,
         Scope.LOCAL
     ),
     ProfileActivity.UserInfoDetailsItem(
-        R.drawable.ic_phone,
+        R.drawable.talk_ic_phone,
         "+49 123 456 789 12",
         "Phone",
         ProfileActivity.Field.PHONE,
         Scope.FEDERATED
     ),
     ProfileActivity.UserInfoDetailsItem(
-        R.drawable.ic_map_marker,
+        R.drawable.talk_ic_map_marker,
         "Berlin, Germany",
         "Address",
         ProfileActivity.Field.ADDRESS,
         Scope.PUBLISHED
     ),
     ProfileActivity.UserInfoDetailsItem(
-        R.drawable.ic_web,
+        R.drawable.talk_ic_web,
         "nextcloud.com",
         "Website",
         ProfileActivity.Field.WEBSITE,

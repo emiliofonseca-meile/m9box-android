@@ -142,7 +142,7 @@ private fun ConversationInfoEditTopBar(uiState: ConversationInfoEditUiState, cal
             if (uiState.showSaveButton) {
                 IconButton(onClick = callbacks.onSaveClick) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_check),
+                        imageVector = ImageVector.vectorResource(R.drawable.talk_ic_check),
                         contentDescription = stringResource(R.string.save)
                     )
                 }
@@ -320,7 +320,7 @@ private fun ConversationAvatarImage(uiState: ConversationInfoEditUiState, modifi
     if (conversation == null || uiState.conversationUser == null) {
         Image(
             painter = painterResource(R.drawable.account_circle_96dp),
-            contentDescription = stringResource(R.string.avatar),
+            contentDescription = stringResource(R.string.talk_avatar),
             modifier = modifier
         )
         return
@@ -350,7 +350,7 @@ private fun ConversationAvatarImage(uiState: ConversationInfoEditUiState, modifi
         else ->
             Image(
                 painter = painterResource(R.drawable.account_circle_96dp),
-                contentDescription = stringResource(R.string.avatar),
+                contentDescription = stringResource(R.string.talk_avatar),
                 modifier = modifier
             )
     }
@@ -377,7 +377,7 @@ private fun OneToOneAvatarImage(params: AvatarImageParams, modifier: Modifier = 
     var lastPainter by remember { mutableStateOf<Painter?>(null) }
     AsyncImage(
         model = request,
-        contentDescription = stringResource(R.string.avatar),
+        contentDescription = stringResource(R.string.talk_avatar),
         contentScale = ContentScale.Crop,
         placeholder = lastPainter ?: painterResource(R.drawable.account_circle_96dp),
         error = painterResource(R.drawable.account_circle_96dp),
@@ -400,7 +400,7 @@ private fun GroupAvatarImage(params: AvatarImageParams, modifier: Modifier = Mod
     var lastPainter by remember { mutableStateOf<Painter?>(null) }
     AsyncImage(
         model = request,
-        contentDescription = stringResource(R.string.avatar),
+        contentDescription = stringResource(R.string.talk_avatar),
         contentScale = ContentScale.Crop,
         placeholder = lastPainter ?: painterResource(R.drawable.ic_circular_group),
         error = painterResource(R.drawable.ic_circular_group),
@@ -413,8 +413,8 @@ private fun GroupAvatarImage(params: AvatarImageParams, modifier: Modifier = Mod
 private fun SystemAvatarImage(isInPreview: Boolean, modifier: Modifier = Modifier) {
     if (isInPreview) {
         Icon(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = stringResource(R.string.avatar),
+            painter = painterResource(R.drawable.talk_ic_launcher_foreground),
+            contentDescription = stringResource(R.string.talk_avatar),
             modifier = modifier
         )
     } else {

@@ -64,7 +64,7 @@ fun AssignConversationTagsSheetContent(
                 .fillMaxWidth()
                 .padding(
                     horizontal = dimensionResource(R.dimen.standard_dialog_padding),
-                    vertical = dimensionResource(R.dimen.standard_half_padding)
+                    vertical = dimensionResource(R.dimen.talk_standard_half_padding)
                 ),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface
@@ -76,7 +76,7 @@ fun AssignConversationTagsSheetContent(
                     .fillMaxWidth()
                     .padding(
                         horizontal = dimensionResource(R.dimen.standard_dialog_padding),
-                        vertical = dimensionResource(R.dimen.standard_half_padding)
+                        vertical = dimensionResource(R.dimen.talk_standard_half_padding)
                     ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -100,7 +100,7 @@ private fun AssignableTagRow(tag: ConversationTag, isAssigned: Boolean, onToggle
         onClick = { onToggleTag(tag.id) },
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.bottom_sheet_item_height)),
+            .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height)),
         shape = RectangleShape,
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
@@ -127,7 +127,7 @@ private fun ManageTagsRow(onManageTagsClick: () -> Unit) {
         onClick = onManageTagsClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.bottom_sheet_item_height)),
+            .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height)),
         shape = RectangleShape,
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)

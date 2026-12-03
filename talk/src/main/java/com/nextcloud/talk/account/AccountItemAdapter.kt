@@ -15,13 +15,13 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.nextcloud.talk.adapters.items.AdvancedUserItem
-import com.nextcloud.talk.databinding.AccountItemBinding
+import com.nextcloud.talk.databinding.TalkAccountItemBinding
 import com.nextcloud.talk.extensions.loadUserAvatar
 
 class AccountItemAdapter(private val onClick: (AdvancedUserItem) -> Unit) :
     ListAdapter<AdvancedUserItem, AccountItemAdapter.ViewHolder>(DiffCallback) {
 
-    inner class ViewHolder(val binding: AccountItemBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class ViewHolder(val binding: TalkAccountItemBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: AdvancedUserItem) {
             itemView.setOnClickListener { onClick(item) }
             binding.userName.text = item.model.displayName
@@ -39,7 +39,7 @@ class AccountItemAdapter(private val onClick: (AdvancedUserItem) -> Unit) :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-        ViewHolder(AccountItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        ViewHolder(TalkAccountItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position))

@@ -75,43 +75,43 @@ fun OnlineStatusSheetContent(
             .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
     ) {
         Text(
-            text = stringResource(R.string.online_status),
+            text = stringResource(R.string.talk_online_status),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 16.dp)
         )
         OnlineStatusRow(
             iconRes = R.drawable.online_status,
-            headline = stringResource(R.string.online),
+            headline = stringResource(R.string.talk_online),
             subtitle = null,
             selected = currentStatusType == StatusType.ONLINE,
             onClick = { onStatusSelected(StatusType.ONLINE) }
         )
         OnlineStatusRow(
-            iconRes = R.drawable.ic_user_status_away,
-            headline = stringResource(R.string.away),
+            iconRes = R.drawable.talk_ic_user_status_away,
+            headline = stringResource(R.string.talk_away),
             subtitle = null,
             selected = currentStatusType == StatusType.AWAY,
             onClick = { onStatusSelected(StatusType.AWAY) }
         )
         OnlineStatusRow(
-            iconRes = R.drawable.ic_user_status_busy,
-            headline = stringResource(R.string.busy),
+            iconRes = R.drawable.talk_ic_user_status_busy,
+            headline = stringResource(R.string.talk_busy),
             subtitle = null,
             selected = currentStatusType == StatusType.BUSY,
             onClick = { onStatusSelected(StatusType.BUSY) }
         )
         OnlineStatusRow(
-            iconRes = R.drawable.ic_user_status_dnd,
-            headline = stringResource(R.string.dnd),
-            subtitle = stringResource(R.string.mute_all_notifications),
+            iconRes = R.drawable.talk_ic_user_status_dnd,
+            headline = stringResource(R.string.talk_dnd),
+            subtitle = stringResource(R.string.talk_mute_all_notifications),
             selected = currentStatusType == StatusType.DND,
             onClick = { onStatusSelected(StatusType.DND) }
         )
         OnlineStatusRow(
-            iconRes = R.drawable.ic_user_status_invisible,
-            headline = stringResource(R.string.invisible),
-            subtitle = stringResource(R.string.appear_offline),
+            iconRes = R.drawable.talk_ic_user_status_invisible,
+            headline = stringResource(R.string.talk_invisible),
+            subtitle = stringResource(R.string.talk_appear_offline),
             selected = currentStatusType == StatusType.INVISIBLE,
             onClick = { onStatusSelected(StatusType.INVISIBLE) }
         )
@@ -134,13 +134,13 @@ private fun OnlineStatusRow(iconRes: Int, headline: String, subtitle: String?, s
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = dimensionResource(R.dimen.standard_half_padding)),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.status_corner_radius)),
+            .padding(bottom = dimensionResource(R.dimen.talk_standard_half_padding)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.talk_status_corner_radius)),
         colors = CardDefaults.cardColors(containerColor = backgroundColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.standard_padding), vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.talk_standard_padding), vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -149,7 +149,7 @@ private fun OnlineStatusRow(iconRes: Int, headline: String, subtitle: String?, s
                 modifier = Modifier.size(24.dp),
                 tint = Color.Unspecified
             )
-            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.standard_margin)))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.talk_standard_margin)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = headline,

@@ -132,7 +132,7 @@ How to translate with transifex:
     <string name="nc_settings_server_notification_app_not_installed_title">Server notifications app not installed</string>
     <string name="nc_settings_contact_admin_of">Please contact the administrator of</string>
     <string name="nc_confirm">Confirm</string>
-    <string name="battery_optimization_title">Battery settings</string>
+    <string name="talk_battery_optimization_title">Battery settings</string>
     <string name="battery_optimization_not_ignored">Battery optimization is enabled which might cause issues. You should disable battery optimization!</string>
     <string name="battery_optimization_ignored">Battery optimization is ignored, all fine</string>
     <string name="notification_permission">Notification permissions</string>
@@ -205,8 +205,8 @@ How to translate with transifex:
     <string name="nc_account_chooser_active_user">Active user</string>
 
     <string name="ecosystem_apps_files">Files</string>
-    <string name="ecosystem_apps_notes">Notes</string>
-    <string name="ecosystem_apps_more">More</string>
+    <string name="talk_ecosystem_apps_notes">Notes</string>
+    <string name="talk_ecosystem_apps_more">More</string>
 
     <string name="nc_profile_personal_info_title">Personal Info</string>
 
@@ -223,7 +223,7 @@ How to translate with transifex:
     <string name="nc_settings_share_report_subtitle">Share the logs and diagnosis info</string>
 
     <!-- Error / crash screen -->
-    <string name="error_crash_title">%1$s crashed</string>
+    <string name="talk_error_crash_title">%1$s crashed</string>
     <string name="error_crash_mail_subject" translatable="false">%1$s crashed</string>
     <string name="error_crash_description">The app crashed unexpectedly. Please help us fix it by sending the crash report via the menu.</string>
     <string name="nc_logs_advanced_logging_privacy_warning">If you had advanced logging activated, please do not share the report in public.</string>
@@ -483,29 +483,29 @@ How to translate with transifex:
     <string name="nc_attendee_pin">Pin: %1$s</string>
 
     <!-- User Status -->
-    <string name="online_status">Online status</string>
-    <string name="status_message">Status message</string>
-    <string name="whats_your_status">What is your status?</string>
+    <string name="talk_online_status">Online status</string>
+    <string name="talk_status_message">Status message</string>
+    <string name="talk_whats_your_status">What is your status?</string>
     <string name="clear_status_message_after">Clear status message after</string>
     <string name="clear_status_message">Clear status message</string>
     <string name="set_status_message">Set status message</string>
-    <string name="online">Online</string>
-    <string name="dnd">Do not disturb</string>
-    <string name="away">Away</string>
-    <string name="busy">Busy</string>
-    <string name="invisible">Invisible</string>
-    <string name="divider" translatable="false">—</string>
-    <string name="mute_all_notifications">Mute all notifications</string>
-    <string name="appear_offline">Appear offline</string>
-    <string name="default_emoji" translatable="false">😃</string>
+    <string name="talk_online">Online</string>
+    <string name="talk_dnd">Do not disturb</string>
+    <string name="talk_away">Away</string>
+    <string name="talk_busy">Busy</string>
+    <string name="talk_invisible">Invisible</string>
+    <string name="talk_divider" translatable="false">—</string>
+    <string name="talk_mute_all_notifications">Mute all notifications</string>
+    <string name="talk_appear_offline">Appear offline</string>
+    <string name="talk_default_emoji" translatable="false">😃</string>
     <string name="emoji_more">More emojis</string>
-    <string name="dontClear">Don\'t clear</string>
-    <string name="today">Today</string>
-    <string name="fifteenMinutes">15 minutes</string>
-    <string name="thirtyMinutes">30 minutes</string>
-    <string name="oneHour">1 hour</string>
-    <string name="fourHours">4 hours</string>
-    <string name="thisWeek">This week</string>
+    <string name="talk_dontClear">Don\'t clear</string>
+    <string name="talk_today">Today</string>
+    <string name="talk_fifteenMinutes">15 minutes</string>
+    <string name="talk_thirtyMinutes">30 minutes</string>
+    <string name="talk_oneHour">1 hour</string>
+    <string name="talk_fourHours">4 hours</string>
+    <string name="talk_thisWeek">This week</string>
     <string name="secondsAgo">seconds ago</string>
     <string name="reset_status">Reset status</string>
 
@@ -612,12 +612,12 @@ How to translate with transifex:
     <string name="nc_sort_by">Sort by</string>
     <string name="nc_file_browser_sort_by_key" translatable="false">file_browser_sort_by</string>
     <string name="nc_file_browser_sort_by_default" translatable="false">sort_a_to_z</string>
-    <string name="menu_item_sort_by_name_a_z">A - Z</string>
-    <string name="menu_item_sort_by_name_z_a">Z - A</string>
-    <string name="menu_item_sort_by_date_newest_first">Newest first</string>
-    <string name="menu_item_sort_by_date_oldest_first">Oldest first</string>
-    <string name="menu_item_sort_by_size_biggest_first">Biggest first</string>
-    <string name="menu_item_sort_by_size_smallest_first">Smallest first</string>
+    <string name="talk_menu_item_sort_by_name_a_z">A - Z</string>
+    <string name="talk_menu_item_sort_by_name_z_a">Z - A</string>
+    <string name="talk_menu_item_sort_by_date_newest_first">Newest first</string>
+    <string name="talk_menu_item_sort_by_date_oldest_first">Oldest first</string>
+    <string name="talk_menu_item_sort_by_size_biggest_first">Biggest first</string>
+    <string name="talk_menu_item_sort_by_size_smallest_first">Smallest first</string>
 
     <!-- Lobby -->
     <string name="nc_webinar">Webinar</string>
@@ -648,7 +648,7 @@ How to translate with transifex:
     <string name="nc_last_moderator_leaving_room_warning">You need to promote a new moderator before you can leave the conversation</string>
     <string name="nc_room_retention">Room is retained successfully</string>
 
-    <string name="share">Share</string>
+    <string name="talk_share">Share</string>
     <string name="send_to">Send to</string>
     <string name="send_to_three_dots">Send to …</string>
     <string name="read_storage_no_permission">Sharing files from storage is not possible without permissions</string>
@@ -766,17 +766,17 @@ How to translate with transifex:
 
     <string name="starred">Favorite</string>
     <string name="user_status">Status</string>
-    <string name="encrypted">Encrypted</string>
+    <string name="talk_encrypted">Encrypted</string>
 
-    <string name="avatar">Avatar</string>
-    <string name="userinfo_no_info_headline">No personal info set</string>
-    <string name="userinfo_no_info_text">Add name, picture and contact details on your profile page.</string>
+    <string name="talk_avatar">Avatar</string>
+    <string name="talk_userinfo_no_info_headline">No personal info set</string>
+    <string name="talk_userinfo_no_info_text">Add name, picture and contact details on your profile page.</string>
     <string name="userinfo_error_text">Failed to retrieve personal user information.</string>
-    <string name="user_info_phone">Phone number</string>
-    <string name="user_info_email">Email</string>
-    <string name="user_info_address">Address</string>
-    <string name="user_info_website">Website</string>
-    <string name="user_info_twitter">Twitter</string>
+    <string name="talk_user_info_phone">Phone number</string>
+    <string name="talk_user_info_email">Email</string>
+    <string name="talk_user_info_address">Address</string>
+    <string name="talk_user_info_website">Website</string>
+    <string name="talk_user_info_twitter">Twitter</string>
     <string name="user_info_displayname">Full name</string>
     <string name="user_info_biography">Biography</string>
     <string name="user_info_fediverse">Fediverse</string>
@@ -786,8 +786,8 @@ How to translate with transifex:
     <string name="user_info_pronouns">Pronouns</string>
     <string name="user_info_role">Role</string>
     <string name="user_info_bluesky">Bluesky</string>
-    <string name="file_list_folder">folder</string>
-    <string name="file_list_loading">Loading …</string>
+    <string name="talk_file_list_folder">folder</string>
+    <string name="talk_file_list_loading">Loading …</string>
     <string name="edit">Edit</string>
     <string name="save">Save</string>
     <string name="upload_new_avatar_from_device">Upload new avatar from device</string>
@@ -808,7 +808,7 @@ How to translate with transifex:
     <string name="scope_toggle_description">Change privacy level of %1$s</string>
 
     <!-- App Bar -->
-    <string name="appbar_search_in">Search in %s</string>
+    <string name="talk_appbar_search_in">Search in %s</string>
 
     <!-- Non-translatable strings -->
     <string name="tooManyUnreadMessages" translatable="false">999+</string>
@@ -876,7 +876,7 @@ How to translate with transifex:
 
     <!-- Message search -->
     <string name="messages">Messages</string>
-    <string name="load_more_results">Load more results</string>
+    <string name="talk_load_more_results">Load more results</string>
     <string name="message_search_hint">Search …</string>
     <string name="message_search_begin_typing">Start typing to search …</string>
     <string name="message_search_begin_empty">No search results</string>
@@ -992,7 +992,7 @@ How to translate with transifex:
     <string name="later_today">Later today</string>
     <string name="custom">Custom</string>
     <string name="set">Set</string>
-    <string name="calendar">Calendar</string>
+    <string name="talk_calendar">Calendar</string>
     <string name="join_call">Join call</string>
     <string name="video_call">Video call</string>
     <string name="audio_call">Audio call</string>

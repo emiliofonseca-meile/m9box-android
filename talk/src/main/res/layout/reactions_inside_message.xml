@@ -8,7 +8,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/standard_eighth_margin"
+    android:layout_marginBottom="@dimen/talk_standard_eighth_margin"
     android:orientation="horizontal">
 
     <androidx.compose.ui.platform.ComposeView

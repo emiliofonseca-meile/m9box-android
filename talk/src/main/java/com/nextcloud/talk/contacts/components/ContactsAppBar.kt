@@ -66,7 +66,7 @@ fun ContactsAppBar(isAddParticipants: Boolean, autocompleteUsers: List<Autocompl
             VerticallyCenteredRow {
                 IconButton(onClick = onStartSearch) {
                     Icon(
-                        ImageVector.vectorResource(R.drawable.ic_search_grey),
+                        ImageVector.vectorResource(R.drawable.talk_ic_search_grey),
                         contentDescription = stringResource(R.string.search_icon)
                     )
                 }

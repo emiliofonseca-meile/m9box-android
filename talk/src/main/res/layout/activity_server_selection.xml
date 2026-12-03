@@ -13,7 +13,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_gravity="center"
-    android:background="@color/colorPrimary"
+    android:background="@color/talk_colorPrimary"
     android:fillViewport="true"
     android:orientation="vertical">
 
@@ -22,13 +22,13 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="@dimen/standard_padding">
+        android:padding="@dimen/talk_standard_padding">
 
         <ImageView
             android:id="@+id/image_logo"
             android:layout_width="match_parent"
             android:layout_height="96dp"
-            android:layout_marginBottom="@dimen/standard_margin"
+            android:layout_marginBottom="@dimen/talk_standard_margin"
             android:contentDescription="@string/nc_app_product_name"
             android:scaleType="centerInside"
             app:srcCompat="@drawable/ic_logo" />
@@ -37,22 +37,22 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:maxWidth="@dimen/default_login_width"
-            android:minWidth="@dimen/default_login_width"
+            android:maxWidth="@dimen/talk_default_login_width"
+            android:minWidth="@dimen/talk_default_login_width"
             android:orientation="vertical"
-            android:padding="@dimen/standard_half_padding">
+            android:padding="@dimen/talk_standard_half_padding">
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/serverEntryTextInputLayout"
-                style="@style/Widget.App.Login.TextInputLayout"
+                style="@style/talk_Widget.App.Login.TextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/nc_server_url"
-                android:theme="@style/TextInputLayoutLogin"
+                android:theme="@style/talk_TextInputLayoutLogin"
                 app:endIconContentDescription="@string/nc_server_connect"
                 app:endIconDrawable="@drawable/ic_arrow_forward_white_24px"
                 app:endIconMode="custom"
-                app:endIconTint="@color/white">
+                app:endIconTint="@color/talk_white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/serverEntryTextInputEditText"
@@ -66,7 +66,7 @@
                     android:paddingStart="16dp"
                     android:paddingEnd="55dp"
                     android:scrollbars="vertical"
-                    android:textColor="@color/white"
+                    android:textColor="@color/talk_white"
                     android:textColorHint="#80FFFFFF">
 
                     <requestFocus />
@@ -102,7 +102,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="end|center_vertical"
-                    android:indeterminateTint="@color/white" />
+                    android:indeterminateTint="@color/talk_white" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -115,7 +115,7 @@
                     android:paddingEnd="8dp"
                     android:text="@string/nc_server_testing_connection"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/talk_white" />
 
             </LinearLayout>
 
@@ -148,7 +148,7 @@
                     android:paddingStart="5dp"
                     android:paddingEnd="8dp"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/white"
+                    android:textColor="@color/talk_white"
                     tools:text="@string/nc_server_unsupported" />
             </LinearLayout>
 
@@ -181,7 +181,7 @@
                     android:paddingStart="5dp"
                     android:paddingEnd="8dp"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/white"
+                    android:textColor="@color/talk_white"
                     android:text="@string/connection_lost" />
             </LinearLayout>
 
@@ -190,10 +190,10 @@
                 android:layout_width="@dimen/avatar_size"
                 android:layout_height="@dimen/avatar_size"
                 android:scaleType="fitXY"
-                android:background="@color/transparent"
+                android:background="@color/talk_transparent"
                 android:contentDescription="@string/scan_qr_code"
                 android:src="@drawable/outline_qr_code_24"
-                app:tint="@color/white" />
+                app:tint="@color/talk_white" />
 
             <TextView
                 android:id="@+id/import_or_choose_provider_text"
@@ -203,7 +203,7 @@
                 android:lineSpacingMultiplier="1.2"
                 android:lines="2"
                 android:minHeight="@dimen/min_size_clickable_area"
-                android:padding="@dimen/standard_padding"
+                android:padding="@dimen/talk_standard_padding"
                 android:text="@string/nc_get_from_provider"
                 android:textAlignment="center"
                 android:textColor="@color/nc_login_text_color" />
@@ -212,11 +212,11 @@
                 android:id="@+id/cert_text_view"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/standard_margin"
+                android:layout_marginTop="@dimen/talk_standard_margin"
                 android:lineSpacingMultiplier="1.2"
                 android:lines="2"
                 android:minHeight="@dimen/min_size_clickable_area"
-                android:padding="@dimen/standard_padding"
+                android:padding="@dimen/talk_standard_padding"
                 android:text="@string/nc_configure_cert_auth"
                 android:textAlignment="center"
                 android:textColor="@color/nc_login_text_color" />

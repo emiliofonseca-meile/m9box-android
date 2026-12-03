@@ -226,7 +226,7 @@ fun MediaViewerScreen(
             )
             val menuItems = buildList {
                 if (currentItem != null && currentLocalPath != null) {
-                    add(stringResource(R.string.share) to { onShare(currentItem, currentLocalPath) })
+                    add(stringResource(R.string.talk_share) to { onShare(currentItem, currentLocalPath) })
                     add(stringResource(R.string.nc_save_message) to { onSave(currentItem, currentLocalPath) })
                 }
             }

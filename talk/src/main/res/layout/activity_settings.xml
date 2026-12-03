@@ -26,12 +26,12 @@
             android:id="@+id/settings_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/appbar"
+            android:background="@color/talk_appbar"
             android:theme="?attr/actionBarPopupTheme"
             app:layout_scrollFlags="scroll|enterAlways"
-            app:navigationIconTint="@color/fontAppbar"
+            app:navigationIconTint="@color/talk_fontAppbar"
             app:popupTheme="@style/appActionBarPopupMenu"
-            app:titleTextColor="@color/fontAppbar"
+            app:titleTextColor="@color/talk_fontAppbar"
             tools:title="@string/nc_app_product_name" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -57,9 +57,9 @@
                 android:id="@+id/settings_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_margin"
-                android:layout_marginTop="@dimen/standard_quarter_margin"
-                android:layout_marginEnd="@dimen/standard_margin"
+                android:layout_marginStart="@dimen/talk_standard_margin"
+                android:layout_marginTop="@dimen/talk_standard_quarter_margin"
+                android:layout_marginEnd="@dimen/talk_standard_margin"
                 android:animateLayoutChanges="true"
                 android:background="?android:attr/selectableItemBackground"
                 android:visibility="gone"
@@ -70,8 +70,8 @@
                     android:layout_width="@dimen/avatar_size_big"
                     android:layout_height="@dimen/avatar_size_big"
                     android:layout_centerHorizontal="true"
-                    android:layout_marginTop="@dimen/standard_margin"
-                    android:contentDescription="@string/avatar"
+                    android:layout_marginTop="@dimen/talk_standard_margin"
+                    android:contentDescription="@string/talk_avatar"
                     tools:src="@drawable/account_circle_48dp" />
 
                 <androidx.emoji2.widget.EmojiTextView
@@ -100,7 +100,7 @@
                 android:id="@+id/server_age_warning_text_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/standard_margin"
+                android:layout_margin="@dimen/talk_standard_margin"
                 app:cardCornerRadius="8dp"
                 app:cardElevation="2dp"
                 app:strokeWidth="0dp">
@@ -108,7 +108,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <ImageView
                         android:id="@+id/server_age_warning_icon"
@@ -125,7 +125,7 @@
                         android:layout_height="wrap_content"
                         android:layout_centerHorizontal="true"
                         android:layout_toEndOf="@id/server_age_warning_icon"
-                        android:paddingStart="@dimen/standard_padding"
+                        android:paddingStart="@dimen/talk_standard_padding"
                         android:paddingEnd="0dp"
                         android:textAlignment="viewStart"
                         android:textColor="@color/nc_darkRed"
@@ -144,7 +144,7 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/standard_margin"
+                    android:layout_margin="@dimen/talk_standard_margin"
                     android:text="@string/nc_settings_remove_account"
                     android:textColor="@color/design_default_color_error"
                     android:textSize="@dimen/headline_text_size" />
@@ -161,7 +161,7 @@
                     android:id="@+id/settings_appearance_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/standard_margin"
+                    android:layout_margin="@dimen/talk_standard_margin"
                     android:text="@string/nc_settings_appearance"
                     android:textSize="@dimen/headline_text_size"
                     android:textStyle="bold" />
@@ -171,9 +171,9 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/standard_margin"
-                    android:layout_marginTop="@dimen/standard_half_margin"
-                    android:layout_marginBottom="@dimen/standard_half_margin"
+                    android:layout_marginHorizontal="@dimen/talk_standard_margin"
+                    android:layout_marginTop="@dimen/talk_standard_half_margin"
+                    android:layout_marginBottom="@dimen/talk_standard_half_margin"
                     android:hint="@string/nc_settings_theme_title">
 
                     <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -182,7 +182,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="none"
                         android:lines="1"
-                        android:popupTheme="@style/ThemeOverlay.AppTheme.PopupMenu"
+                        android:popupTheme="@style/talk_ThemeOverlay.AppTheme.PopupMenu"
                         android:text=""
                         tools:ignore="SpeakableTextPresentCheck" />
 
@@ -194,7 +194,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -235,7 +235,7 @@
                     android:id="@+id/settings_notifications_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/standard_margin"
+                    android:layout_margin="@dimen/talk_standard_margin"
                     android:text="@string/nc_settings_notification_sounds_post_oreo"
                     android:textSize="@dimen/headline_text_size"
                     android:textStyle="bold" />
@@ -245,7 +245,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding"
+                    android:padding="@dimen/talk_standard_padding"
                     android:background="?android:attr/selectableItemBackground">
 
                     <LinearLayout
@@ -280,7 +280,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding"
+                    android:padding="@dimen/talk_standard_padding"
                     android:background="?android:attr/selectableItemBackground">
 
                     <LinearLayout
@@ -315,7 +315,7 @@
                         android:layout_height="wrap_content"
                         android:background="?android:attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:padding="@dimen/standard_padding">
+                        android:padding="@dimen/talk_standard_padding">
 
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="wrap_content"
@@ -338,7 +338,7 @@
                         android:layout_height="wrap_content"
                         android:background="?android:attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:padding="@dimen/standard_padding">
+                        android:padding="@dimen/talk_standard_padding">
 
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="wrap_content"
@@ -358,12 +358,12 @@
                         android:layout_height="wrap_content"
                         android:background="?android:attr/selectableItemBackground"
                         android:orientation="vertical"
-                        android:padding="@dimen/standard_padding">
+                        android:padding="@dimen/talk_standard_padding">
 
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/battery_optimization_title"
+                            android:text="@string/talk_battery_optimization_title"
                             android:textSize="@dimen/headline_text_size" />
 
                         <com.google.android.material.textview.MaterialTextView
@@ -380,7 +380,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding"
+                    android:padding="@dimen/talk_standard_padding"
                     android:visibility="gone"
                     tools:visibility="visible">
 
@@ -394,7 +394,7 @@
                     android:id="@+id/settings_push_not_available"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/standard_padding"
+                    android:padding="@dimen/talk_standard_padding"
                     android:visibility="gone"
                     android:orientation="vertical"
                     tools:visibility="visible">
@@ -411,7 +411,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:layout_width="wrap_content"
@@ -432,7 +432,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:layout_width="wrap_content"
@@ -454,7 +454,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:layout_width="wrap_content"
@@ -476,7 +476,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -515,7 +515,7 @@
                     android:id="@+id/settings_privacy_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/standard_margin"
+                    android:layout_margin="@dimen/talk_standard_margin"
                     android:text="@string/nc_settings_privacy"
                     android:textSize="@dimen/headline_text_size"
                     android:textStyle="bold" />
@@ -526,7 +526,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -566,8 +566,8 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/standard_margin"
-                        android:layout_marginTop="@dimen/standard_half_margin"
+                        android:layout_marginHorizontal="@dimen/talk_standard_margin"
+                        android:layout_marginTop="@dimen/talk_standard_half_margin"
                         android:hint="@string/nc_settings_screen_lock_timeout_title">
 
                         <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -576,7 +576,7 @@
                             android:layout_height="wrap_content"
                             android:inputType="none"
                             android:lines="1"
-                            android:popupTheme="@style/ThemeOverlay.AppTheme.PopupMenu"
+                            android:popupTheme="@style/talk_ThemeOverlay.AppTheme.PopupMenu"
                             android:text="" />
 
 
@@ -590,7 +590,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -624,7 +624,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -658,7 +658,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -692,7 +692,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -726,7 +726,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -749,7 +749,7 @@
                             android:id="@+id/settings_typing_status_only_with_hpb"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/standard_half_margin"
+                            android:layout_marginTop="@dimen/talk_standard_half_margin"
                             android:text="@string/nc_settings_typing_status_hpb_description" />
                     </LinearLayout>
 
@@ -772,7 +772,7 @@
                     android:id="@+id/settings_diagnosis_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/standard_margin"
+                    android:layout_margin="@dimen/talk_standard_margin"
                     android:text="@string/nc_settings_diagnosis_logs_section_title"
                     android:textSize="@dimen/headline_text_size"
                     android:textStyle="bold" />
@@ -783,7 +783,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/diagnosis_title"
@@ -805,7 +805,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/logs_title"
@@ -829,7 +829,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/share_report_title"
@@ -857,7 +857,7 @@
                     android:id="@+id/settings_advanced_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/standard_margin"
+                    android:layout_margin="@dimen/talk_standard_margin"
                     android:text="@string/nc_settings_advanced_title"
                     android:textSize="@dimen/headline_text_size"
                     android:textStyle="bold" />
@@ -868,7 +868,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="vertical"
-                    android:padding="@dimen/standard_padding">
+                    android:padding="@dimen/talk_standard_padding">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:layout_width="wrap_content"
@@ -894,7 +894,7 @@
                         android:id="@+id/settings_client_cert_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_margin"
+                        android:layout_margin="@dimen/talk_standard_margin"
                         android:text="@string/nc_client_cert_setup"
                         android:textSize="@dimen/headline_text_size" />
 
@@ -910,7 +910,7 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/standard_margin"
+                        android:layout_marginHorizontal="@dimen/talk_standard_margin"
                         android:hint="@string/nc_settings_proxy_type_title">
 
                         <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -919,7 +919,7 @@
                             android:layout_height="wrap_content"
                             android:inputType="none"
                             android:lines="1"
-                            android:popupTheme="@style/ThemeOverlay.AppTheme.PopupMenu"
+                            android:popupTheme="@style/talk_ThemeOverlay.AppTheme.PopupMenu"
                             android:text="" />
 
                     </com.google.android.material.textfield.TextInputLayout>
@@ -929,7 +929,7 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/standard_margin">
+                        android:layout_marginHorizontal="@dimen/talk_standard_margin">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/settings_proxy_host_edit"
@@ -946,7 +946,7 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/standard_margin">
+                        android:layout_marginHorizontal="@dimen/talk_standard_margin">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/settings_proxy_port_edit"
@@ -963,7 +963,7 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/standard_margin">
+                        android:layout_marginHorizontal="@dimen/talk_standard_margin">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/settings_proxy_username_edit"
@@ -979,7 +979,7 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/standard_margin">
+                        android:layout_marginHorizontal="@dimen/talk_standard_margin">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/settings_proxy_password_edit"
@@ -996,12 +996,12 @@
                         android:layout_height="wrap_content"
                         android:background="?android:attr/selectableItemBackground"
                         android:orientation="horizontal"
-                        android:padding="@dimen/standard_half_padding">
+                        android:padding="@dimen/talk_standard_half_padding">
 
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/standard_half_margin"
+                            android:layout_marginStart="@dimen/talk_standard_half_margin"
                             android:layout_weight="1"
                             android:text="@string/nc_settings_use_credentials_title"
                             android:textSize="@dimen/headline_text_size" />
@@ -1020,14 +1020,14 @@
                 android:id="@+id/settings_about_category"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/standard_margin"
+                android:layout_marginTop="@dimen/talk_standard_margin"
                 android:orientation="vertical">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/settings_about_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/standard_margin"
+                    android:layout_margin="@dimen/talk_standard_margin"
                     android:text="@string/nc_about"
                     android:textSize="@dimen/headline_text_size"
                     android:textStyle="bold" />
@@ -1042,7 +1042,7 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_margin"
+                        android:layout_margin="@dimen/talk_standard_margin"
                         android:text="@string/nc_settings_privacy"
                         android:textSize="@dimen/headline_text_size" />
 
@@ -1058,7 +1058,7 @@
                     <com.google.android.material.textview.MaterialTextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/standard_margin"
+                        android:layout_margin="@dimen/talk_standard_margin"
                         android:text="@string/nc_get_source_code"
                         android:textSize="@dimen/headline_text_size" />
 
@@ -1080,14 +1080,14 @@
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_margin="@dimen/standard_margin"
+                            android:layout_margin="@dimen/talk_standard_margin"
                             android:text="@string/nc_license_title"
                             android:textSize="@dimen/headline_text_size" />
 
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/standard_margin"
+                            android:layout_marginStart="@dimen/talk_standard_margin"
                             android:hint="@string/nc_license_summary"
                             android:textSize="@dimen/supporting_text_text_size" />
 
@@ -1100,7 +1100,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:orientation="horizontal"
-                    android:paddingBottom="@dimen/standard_double_padding">
+                    android:paddingBottom="@dimen/talk_standard_double_padding">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -1111,7 +1111,7 @@
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_margin="@dimen/standard_margin"
+                            android:layout_margin="@dimen/talk_standard_margin"
                             android:text="@string/nc_app_product_name"
                             android:textSize="@dimen/headline_text_size" />
 
@@ -1119,7 +1119,7 @@
                             android:id="@+id/settings_version_summary"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/standard_margin"
+                            android:layout_marginStart="@dimen/talk_standard_margin"
                             android:textSize="@dimen/supporting_text_text_size" />
 
                     </LinearLayout>

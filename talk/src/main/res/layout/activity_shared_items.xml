@@ -12,7 +12,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_default"
+    android:background="@color/talk_bg_default"
     tools:context=".shareditems.activities.SharedItemsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -24,19 +24,19 @@
             android:id="@+id/shared_items_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/appbar"
+            android:background="@color/talk_appbar"
             android:theme="?attr/actionBarPopupTheme"
             app:layout_scrollFlags="scroll|enterAlways"
-            app:navigationIconTint="@color/fontAppbar"
+            app:navigationIconTint="@color/talk_fontAppbar"
             app:popupTheme="@style/appActionBarPopupMenu"
-            app:titleTextColor="@color/fontAppbar"
+            app:titleTextColor="@color/talk_fontAppbar"
             tools:title="@string/nc_app_product_name" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/shared_items_tabs"
             android:layout_width="match_parent"
             android:layout_height="@dimen/min_size_clickable_area"
-            android:background="@color/appbar"
+            android:background="@color/talk_appbar"
             app:tabGravity="fill"
             app:tabMode="scrollable"
             app:tabMaxWidth="0dp"
@@ -51,7 +51,7 @@
 
     <include
         android:id="@+id/emptyContainer"
-        layout="@layout/empty_list"
+        layout="@layout/talk_empty_list"
         android:visibility="gone"
         tools:visibility="visible" />
 

@@ -325,7 +325,7 @@ class ScheduleMessageCompose(
                         modifier = Modifier
                             .scale(scale),
                         colors = DatePickerDefaults.colors(
-                            containerColor = colorResource(R.color.bg_default)
+                            containerColor = colorResource(R.color.talk_bg_default)
                         )
                     )
                 }

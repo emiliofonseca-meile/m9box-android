@@ -17,8 +17,8 @@
         android:id="@+id/fragment_call_started"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/standard_half_margin"
-        android:layout_marginVertical="@dimen/standard_margin"
+        android:layout_marginHorizontal="@dimen/talk_standard_half_margin"
+        android:layout_marginVertical="@dimen/talk_standard_margin"
         android:visibility="gone"
         tools:visibility="visible" />
 
@@ -26,12 +26,12 @@
         android:id="@+id/messageInputContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/standard_half_margin"
-        android:layout_marginBottom="@dimen/standard_half_margin"
+        android:layout_marginHorizontal="@dimen/talk_standard_half_margin"
+        android:layout_marginBottom="@dimen/talk_standard_half_margin"
         app:cardBackgroundColor="@color/bg_message_list_incoming_bubble"
-        app:cardCornerRadius="@dimen/button_corner_radius"
-        app:cardElevation="@dimen/zero"
-        app:strokeWidth="@dimen/zero">
+        app:cardCornerRadius="@dimen/talk_button_corner_radius"
+        app:cardElevation="@dimen/talk_zero"
+        app:strokeWidth="@dimen/talk_zero">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -45,7 +45,7 @@
                 android:background="@color/hwSecurityRed"
                 android:gravity="center"
                 android:text="@string/connection_lost_sent_messages_are_queued"
-                android:textColor="@color/white"
+                android:textColor="@color/talk_white"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -75,7 +75,7 @@
                 android:id="@+id/reactionOnlyAffordance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/standard_margin"
+                android:padding="@dimen/talk_standard_margin"
                 android:gravity="center"
                 android:text="@string/nc_channel_only_moderators_can_post"
                 android:textColor="@color/medium_emphasis_text"

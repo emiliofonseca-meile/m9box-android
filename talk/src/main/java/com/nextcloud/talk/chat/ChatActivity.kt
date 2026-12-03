@@ -4205,7 +4205,7 @@ class ChatActivity :
             putExtra(Intent.EXTRA_TEXT, message)
             type = "text/plain"
         }
-        val shareIntent = Intent.createChooser(sendIntent, getString(R.string.share))
+        val shareIntent = Intent.createChooser(sendIntent, getString(R.string.talk_share))
         startActivity(shareIntent)
     }
 

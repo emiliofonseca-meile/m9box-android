@@ -226,8 +226,8 @@ fun ImageView.loadThumbnail(url: String, user: User): io.reactivex.disposables.D
         .transformations(CircleCropTransformation())
 
     val layers = arrayOfNulls<Drawable>(2)
-    layers[0] = ContextCompat.getDrawable(context, R.drawable.ic_launcher_background)
-    layers[1] = ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground)
+    layers[0] = ContextCompat.getDrawable(context, R.drawable.talk_ic_launcher_background)
+    layers[1] = ContextCompat.getDrawable(context, R.drawable.talk_ic_launcher_foreground)
     requestBuilder.placeholder(LayerDrawable(layers))
 
     if (url.startsWith(user.baseUrl!!) &&
@@ -288,8 +288,8 @@ fun ImageView.loadUserAvatar(any: Any?): io.reactivex.disposables.Disposable =
 
 fun ImageView.loadSystemAvatar(): io.reactivex.disposables.Disposable {
     val layers = arrayOfNulls<Drawable>(2)
-    layers[0] = ContextCompat.getDrawable(context, R.drawable.ic_launcher_background)
-    layers[1] = ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground)
+    layers[0] = ContextCompat.getDrawable(context, R.drawable.talk_ic_launcher_background)
+    layers[1] = ContextCompat.getDrawable(context, R.drawable.talk_ic_launcher_foreground)
     val layerDrawable = LayerDrawable(layers)
     val data: Any = layerDrawable
 
@@ -302,7 +302,7 @@ fun ImageView.loadSystemAvatar(): io.reactivex.disposables.Disposable {
 
 fun ImageView.loadNoteToSelfAvatar() {
     val layers = arrayOfNulls<Drawable>(2)
-    layers[0] = ContextCompat.getDrawable(context, R.drawable.ic_launcher_background)
+    layers[0] = ContextCompat.getDrawable(context, R.drawable.talk_ic_launcher_background)
     layers[1] = ContextCompat.getDrawable(context, R.drawable.ic_note_to_self)
     val layerDrawable = LayerDrawable(layers)
     setImageDrawable(CircularDrawable(layerDrawable))

@@ -296,7 +296,7 @@ private fun PortraitSheetContent(
 @Composable
 private fun StatusMessageTitle() {
     Text(
-        text = stringResource(R.string.status_message),
+        text = stringResource(R.string.talk_status_message),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,

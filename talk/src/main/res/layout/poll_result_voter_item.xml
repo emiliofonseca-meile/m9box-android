@@ -10,7 +10,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="4dp"
-    tools:background="@color/white"
+    tools:background="@color/talk_white"
     tools:ignore="UseCompoundDrawables">
 
     <ImageView
@@ -19,7 +19,7 @@
         android:layout_height="32dp"
         android:layout_marginEnd="8dp"
         android:layout_gravity="center"
-        android:contentDescription="@string/avatar"/>
+        android:contentDescription="@string/talk_avatar"/>
 
     <TextView
         android:id="@+id/poll_voter_name"

@@ -170,7 +170,7 @@ class InvitationsActivity : BaseActivity() {
         }
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
-        supportActionBar?.setIcon(resources!!.getColor(R.color.transparent, null).toDrawable())
+        supportActionBar?.setIcon(resources!!.getColor(R.color.talk_transparent, null).toDrawable())
         viewThemeUtils.material.themeToolbar(binding.invitationsToolbar)
     }
 

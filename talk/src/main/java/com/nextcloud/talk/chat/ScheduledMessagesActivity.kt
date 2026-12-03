@@ -824,7 +824,7 @@ class ScheduledMessagesActivity : BaseActivity() {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_edit),
+                        imageVector = ImageVector.vectorResource(R.drawable.talk_ic_edit),
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
@@ -895,7 +895,7 @@ class ScheduledMessagesActivity : BaseActivity() {
                         enabled = canSend
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_check),
+                            imageVector = ImageVector.vectorResource(R.drawable.talk_ic_check),
                             contentDescription = null,
                             tint = if (canSend) {
                                 MaterialTheme.colorScheme.primary
@@ -941,7 +941,7 @@ class ScheduledMessagesActivity : BaseActivity() {
                 )
             }
             ActionRow(
-                iconRes = R.drawable.ic_content_copy,
+                iconRes = R.drawable.talk_ic_content_copy,
                 text = stringResource(R.string.nc_copy_message),
                 onClick = onCopy
             )
@@ -968,7 +968,7 @@ class ScheduledMessagesActivity : BaseActivity() {
                 )
             }
             ActionRow(
-                iconRes = R.drawable.ic_edit,
+                iconRes = R.drawable.talk_ic_edit,
                 text = stringResource(R.string.nc_edit),
                 onClick = onEdit
             )
@@ -1004,7 +1004,7 @@ class ScheduledMessagesActivity : BaseActivity() {
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimensionResource(R.dimen.bottom_sheet_item_height)),
+                .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height)),
             shape = RectangleShape,
             contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
@@ -1034,7 +1034,7 @@ class ScheduledMessagesActivity : BaseActivity() {
     private fun PreviewActionRow() {
         val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
         MaterialTheme(colorScheme = colorScheme) {
-            ActionRow(iconRes = R.drawable.ic_edit, text = "Edit", onClick = {})
+            ActionRow(iconRes = R.drawable.talk_ic_edit, text = "Edit", onClick = {})
         }
     }
 

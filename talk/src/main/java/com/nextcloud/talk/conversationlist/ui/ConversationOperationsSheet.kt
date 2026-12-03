@@ -103,7 +103,7 @@ fun ConversationOperationsContent(
                 .fillMaxWidth()
                 .padding(
                     horizontal = dimensionResource(R.dimen.standard_dialog_padding),
-                    vertical = dimensionResource(R.dimen.standard_half_padding)
+                    vertical = dimensionResource(R.dimen.talk_standard_half_padding)
                 ),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface
@@ -181,7 +181,7 @@ private fun ConversationOpsManageGroup(
     ConversationOpsMenuItem(archiveIcon, archiveLabel) { onAction(ConversationOpsAction.ToggleArchive) }
     if (visibility.showAddToHomeScreen) {
         ConversationOpsMenuItem(
-            R.drawable.ic_home,
+            R.drawable.talk_ic_home,
             stringResource(R.string.nc_add_to_home_screen)
         ) { onAction(ConversationOpsAction.AddToHomeScreen) }
     }
@@ -227,7 +227,7 @@ private fun ConversationOpsMenuItem(label: String, onClick: () -> Unit, icon: @C
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.bottom_sheet_item_height)),
+            .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height)),
         shape = RectangleShape,
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)

@@ -128,10 +128,10 @@ public class StatusDrawable extends Drawable {
     }
 
     private enum StatusDrawableType {
-        DND(R.drawable.ic_user_status_dnd),
+        DND(R.drawable.talk_ic_user_status_dnd),
         ONLINE(R.drawable.online_status),
-        BUSY(R.drawable.ic_user_status_busy),
-        AWAY(R.drawable.ic_user_status_away),
+        BUSY(R.drawable.talk_ic_user_status_busy),
+        AWAY(R.drawable.talk_ic_user_status_away),
         UNDEFINED(-1);
 
         @DrawableRes

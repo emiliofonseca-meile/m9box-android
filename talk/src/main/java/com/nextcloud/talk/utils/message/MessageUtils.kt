@@ -75,7 +75,7 @@ class MessageUtils(val context: Context) {
             if (cached != null && cachedContextRef?.get() === context && cachedTextColor == textColor) {
                 return cached
             }
-            val drawable = TaskListDrawable(textColor, textColor, context.getColor(R.color.bg_default))
+            val drawable = TaskListDrawable(textColor, textColor, context.getColor(R.color.talk_bg_default))
             val markwon = Markwon.builder(context)
                 .usePlugin(object : AbstractMarkwonPlugin() {
                     override fun configureTheme(builder: MarkwonTheme.Builder) {

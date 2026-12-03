@@ -63,7 +63,7 @@ internal fun EmojiAndMessageRow(
             value = message,
             onValueChange = onMessageChanged,
             modifier = Modifier.weight(1f),
-            label = { Text(stringResource(R.string.whats_your_status)) },
+            label = { Text(stringResource(R.string.talk_whats_your_status)) },
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
         )
@@ -72,7 +72,7 @@ internal fun EmojiAndMessageRow(
 
 @Composable
 private fun EmojiButton(emoji: String, onClick: () -> Unit) {
-    val displayEmoji = emoji.ifEmpty { stringResource(R.string.default_emoji) }
+    val displayEmoji = emoji.ifEmpty { stringResource(R.string.talk_default_emoji) }
 
     Card(
         shape = CircleShape,
@@ -95,13 +95,13 @@ private fun EmojiButton(emoji: String, onClick: () -> Unit) {
 @Composable
 internal fun ClearAfterDropdown(selectedPosition: Int, onPositionSelected: (Int) -> Unit) {
     val options = listOf(
-        stringResource(R.string.dontClear),
-        stringResource(R.string.fifteenMinutes),
-        stringResource(R.string.thirtyMinutes),
-        stringResource(R.string.oneHour),
-        stringResource(R.string.fourHours),
-        stringResource(R.string.today),
-        stringResource(R.string.thisWeek)
+        stringResource(R.string.talk_dontClear),
+        stringResource(R.string.talk_fifteenMinutes),
+        stringResource(R.string.talk_thirtyMinutes),
+        stringResource(R.string.talk_oneHour),
+        stringResource(R.string.talk_fourHours),
+        stringResource(R.string.talk_today),
+        stringResource(R.string.talk_thisWeek)
     )
     var expanded by remember { mutableStateOf(false) }
 

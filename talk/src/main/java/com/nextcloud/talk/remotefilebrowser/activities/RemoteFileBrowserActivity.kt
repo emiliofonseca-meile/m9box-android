@@ -90,7 +90,7 @@ class RemoteFileBrowserActivity :
 
         DisplayUtils.applyColorToNavigationBar(
             this.window,
-            ResourcesCompat.getColor(resources, R.color.bg_default, null)
+            ResourcesCompat.getColor(resources, R.color.talk_bg_default, null)
         )
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -231,7 +231,7 @@ class RemoteFileBrowserActivity :
     }
 
     private fun showLoading() {
-        binding.emptyContainer.emptyListViewHeadline.text = getString(R.string.file_list_loading)
+        binding.emptyContainer.emptyListViewHeadline.text = getString(R.string.talk_file_list_loading)
         binding.emptyContainer.emptyListView.visibility = View.VISIBLE
         binding.recyclerView.visibility = View.GONE
     }

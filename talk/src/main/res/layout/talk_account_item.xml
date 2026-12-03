@@ -13,9 +13,9 @@
     android:layout_height="72dp"
     android:layout_margin="4dp"
     android:orientation="horizontal"
-    app:cardBackgroundColor="@color/transparent"
+    app:cardBackgroundColor="@color/talk_transparent"
     app:cardElevation="0dp"
-    app:strokeWidth="@dimen/zero">
+    app:strokeWidth="@dimen/talk_zero">
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -39,7 +39,7 @@
                 android:layout_marginTop="1dp"
                 android:layout_marginEnd="1dp"
                 android:layout_marginBottom="1dp"
-                android:contentDescription="@string/avatar"
+                android:contentDescription="@string/talk_avatar"
                 android:src="@drawable/account_circle_48dp" />
         </FrameLayout>
 
@@ -58,23 +58,23 @@
                 android:id="@+id/user_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_half_margin"
+                android:layout_marginStart="@dimen/talk_standard_half_margin"
                 android:layout_marginTop="4dp"
-                android:layout_marginEnd="@dimen/standard_double_margin"
+                android:layout_marginEnd="@dimen/talk_standard_double_margin"
                 android:ellipsize="end"
                 android:gravity="start|bottom"
                 android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textColor="@color/conversation_item_header"
-                android:textSize="@dimen/two_line_primary_text_size"
+                android:textSize="@dimen/talk_two_line_primary_text_size"
                 tools:text="Firstname Lastname" />
 
             <TextView
                 android:id="@+id/account"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_half_margin"
-                android:layout_marginEnd="@dimen/standard_double_margin"
+                android:layout_marginStart="@dimen/talk_standard_half_margin"
+                android:layout_marginEnd="@dimen/talk_standard_double_margin"
                 android:layout_marginBottom="4dp"
                 android:ellipsize="end"
                 android:gravity="start|top"
@@ -95,8 +95,8 @@
             android:clickable="true"
             android:contentDescription="@null"
             android:focusable="true"
-            android:padding="@dimen/standard_padding"
-            android:src="@drawable/accent_circle"
+            android:padding="@dimen/talk_standard_padding"
+            android:src="@drawable/talk_accent_circle"
             app:tint="@color/badge_color" />
 
     </RelativeLayout>

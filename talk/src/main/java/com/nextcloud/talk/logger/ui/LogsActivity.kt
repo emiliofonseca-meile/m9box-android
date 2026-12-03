@@ -211,7 +211,7 @@ private fun LogsContent(
     }
     Column(
         modifier = Modifier
-            .background(colorResource(R.color.bg_default))
+            .background(colorResource(R.color.talk_bg_default))
             .padding(paddingValues)
             .fillMaxSize()
     ) {

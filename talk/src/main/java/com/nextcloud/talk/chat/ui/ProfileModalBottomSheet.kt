@@ -64,9 +64,9 @@ private val allowedAppIds = listOf("profile", "spreed", "email", "timezone")
 @DrawableRes
 private fun iconResForAppId(appId: String?): Int? =
     when (appId) {
-        "profile" -> R.drawable.ic_user
-        "email" -> R.drawable.ic_email
-        "spreed" -> R.drawable.ic_talk
+        "profile" -> R.drawable.talk_ic_user
+        "email" -> R.drawable.talk_ic_email
+        "spreed" -> R.drawable.talk_ic_talk
         "timezone" -> R.drawable.baseline_schedule_24
         else -> null
     }
@@ -140,7 +140,7 @@ internal fun ProfileSheetLayout(
                     .fillMaxWidth()
                     .padding(
                         horizontal = dimensionResource(R.dimen.standard_dialog_padding),
-                        vertical = dimensionResource(R.dimen.standard_half_padding)
+                        vertical = dimensionResource(R.dimen.talk_standard_half_padding)
                     )
             ) {
                 if (displayName.isNotEmpty()) {
@@ -158,7 +158,7 @@ internal fun ProfileSheetLayout(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.standard_half_padding)))
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.talk_standard_half_padding)))
                         Text(
                             text = timezone,
                             style = MaterialTheme.typography.bodyMedium,
@@ -181,7 +181,7 @@ private fun ProfileActionItem(action: HoverCardAction, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.bottom_sheet_item_height)),
+            .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height)),
         shape = RectangleShape,
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)

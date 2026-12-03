@@ -157,7 +157,7 @@ class MentionAutocompleteAdapter(
                 item.status,
                 NO_ICON,
                 size,
-                context.resources.getColor(R.color.bg_default),
+                context.resources.getColor(R.color.talk_bg_default),
                 context
             )
         )

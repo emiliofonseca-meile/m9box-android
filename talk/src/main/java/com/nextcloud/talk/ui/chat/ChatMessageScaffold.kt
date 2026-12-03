@@ -631,7 +631,7 @@ private fun MessageReactionChip(
         themedColors.surface
     }
     val targetTextColor = if (incoming || reaction.isSelfReaction) {
-        colorResource(R.color.high_emphasis_text)
+        colorResource(R.color.talk_high_emphasis_text)
     } else {
         themedColors.onSurfaceVariant
     }
@@ -1005,7 +1005,7 @@ fun ReadStatus(message: ChatMessageUi, color: Color = colorScheme.onSurfaceVaria
         MessageStatusIcon.FAILED -> painterResource(R.drawable.baseline_error_outline_24)
         MessageStatusIcon.SENDING -> painterResource(R.drawable.baseline_schedule_24)
         MessageStatusIcon.READ -> painterResource(R.drawable.ic_check_all)
-        MessageStatusIcon.SENT -> painterResource(R.drawable.ic_check)
+        MessageStatusIcon.SENT -> painterResource(R.drawable.talk_ic_check)
         MessageStatusIcon.SCHEDULED -> painterResource(R.drawable.outline_schedule_24)
     }
 

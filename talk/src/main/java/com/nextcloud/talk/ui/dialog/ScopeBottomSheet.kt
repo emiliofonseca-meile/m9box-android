@@ -83,7 +83,7 @@ fun ScopeBottomSheetContent(
             onClick = { onScopeSelected(Scope.FEDERATED) }
         )
         ScopeOption(
-            iconRes = R.drawable.ic_link,
+            iconRes = R.drawable.talk_ic_link,
             title = stringResource(R.string.scope_published_title),
             description = stringResource(R.string.scope_published_description),
             onClick = { onScopeSelected(Scope.PUBLISHED) }

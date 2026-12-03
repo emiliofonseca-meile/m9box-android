@@ -57,7 +57,7 @@ fun CallStartedBanner(viewThemeUtils: ViewThemeUtils, onJoinVideoCall: () -> Uni
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_phone),
+                    imageVector = ImageVector.vectorResource(R.drawable.talk_ic_phone),
                     contentDescription = null,
                     modifier = Modifier.size(24.dp)
                 )
@@ -81,7 +81,7 @@ fun CallStartedBanner(viewThemeUtils: ViewThemeUtils, onJoinVideoCall: () -> Uni
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 CallStartedActionButton(
-                    icon = R.drawable.ic_phone,
+                    icon = R.drawable.talk_ic_phone,
                     text = stringResource(R.string.audio_call),
                     onClick = onJoinAudioCall
                 )

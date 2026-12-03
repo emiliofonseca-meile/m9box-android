@@ -50,8 +50,8 @@ fun ConversationTagsRow(
 ) {
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_padding)),
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.standard_half_padding))
+        contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.talk_standard_padding)),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.talk_standard_half_padding))
     ) {
         item {
             TagFilterChip(

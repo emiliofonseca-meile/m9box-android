@@ -131,7 +131,7 @@ private fun RowScope.StandardStatusContent(message: String, clearAtLabel: String
         )
         if (clearAtLabel.isNotEmpty()) {
             Text(
-                text = stringResource(R.string.divider),
+                text = stringResource(R.string.talk_divider),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -146,19 +146,19 @@ private fun RowScope.StandardStatusContent(message: String, clearAtLabel: String
 }
 
 private fun resolveClearAtLabel(status: PredefinedStatus, context: android.content.Context): String {
-    val clearAt = status.clearAt ?: return context.getString(R.string.dontClear)
+    val clearAt = status.clearAt ?: return context.getString(R.string.talk_dontClear)
     return when (clearAt.type) {
         "period" -> when (clearAt.time) {
-            "900" -> context.getString(R.string.fifteenMinutes)
-            "1800" -> context.getString(R.string.thirtyMinutes)
-            "3600" -> context.getString(R.string.oneHour)
-            "14400" -> context.getString(R.string.fourHours)
+            "900" -> context.getString(R.string.talk_fifteenMinutes)
+            "1800" -> context.getString(R.string.talk_thirtyMinutes)
+            "3600" -> context.getString(R.string.talk_oneHour)
+            "14400" -> context.getString(R.string.talk_fourHours)
             else -> ""
         }
         "end-of" -> if (clearAt.time == "day") {
-            context.getString(R.string.today)
+            context.getString(R.string.talk_today)
         } else {
-            context.getString(R.string.thisWeek)
+            context.getString(R.string.talk_thisWeek)
         }
         else -> ""
     }

@@ -191,7 +191,7 @@ open class BaseActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.systemBars() or
                         WindowInsetsCompat.Type.displayCutout()
                 )
-                val color = ResourcesCompat.getColor(resources, R.color.bg_default, context.theme)
+                val color = ResourcesCompat.getColor(resources, R.color.talk_bg_default, context.theme)
                 view.setBackgroundColor(color)
                 view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             } else {
@@ -217,7 +217,7 @@ open class BaseActivity : AppCompatActivity() {
         if (resources != null) {
             DisplayUtils.applyColorToNavigationBar(
                 this.window,
-                ResourcesCompat.getColor(resources, R.color.bg_default, null)
+                ResourcesCompat.getColor(resources, R.color.talk_bg_default, null)
             )
         }
     }

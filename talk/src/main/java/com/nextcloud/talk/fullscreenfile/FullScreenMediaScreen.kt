@@ -165,7 +165,7 @@ private fun BottomGradient(modifier: Modifier = Modifier) {
 @Composable
 private fun ToolbarOverlay(title: String, toolbarColors: TopAppBarColors, actions: FullScreenMediaActions) {
     val menuItems = buildList {
-        add(stringResource(R.string.share) to actions.onShare)
+        add(stringResource(R.string.talk_share) to actions.onShare)
         add(stringResource(R.string.nc_save_message) to actions.onSave)
     }
     Box {

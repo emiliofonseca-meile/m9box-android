@@ -272,7 +272,7 @@ private fun ConversationAvatarImage(model: ConversationModel, currentUser: User,
                 AsyncImage(
                     model = request,
                     imageLoader = imageLoader,
-                    contentDescription = stringResource(R.string.avatar),
+                    contentDescription = stringResource(R.string.talk_avatar),
                     contentScale = ContentScale.Crop,
                     placeholder = lastShownAvatar,
                     error = lastShownAvatar ?: painterResource(R.drawable.account_circle_96dp),
@@ -287,7 +287,7 @@ private fun ConversationAvatarImage(model: ConversationModel, currentUser: User,
             } else {
                 AsyncImage(
                     model = avatarContent.resId,
-                    contentDescription = stringResource(R.string.avatar),
+                    contentDescription = stringResource(R.string.talk_avatar),
                     contentScale = ContentScale.Crop,
                     modifier = modifier
                 )
@@ -301,7 +301,7 @@ private fun ConversationAvatarImage(model: ConversationModel, currentUser: User,
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        painter = painterResource(R.drawable.talk_ic_launcher_foreground),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(32.dp)
@@ -376,9 +376,9 @@ private fun StatusOverlay(model: ConversationModel, modifier: Modifier = Modifie
         } else {
             val drawableRes = when (model.status) {
                 "online" -> R.drawable.online_status
-                "away" -> R.drawable.ic_user_status_away
-                "busy" -> R.drawable.ic_user_status_busy
-                "dnd" -> R.drawable.ic_user_status_dnd
+                "away" -> R.drawable.talk_ic_user_status_away
+                "busy" -> R.drawable.talk_ic_user_status_busy
+                "dnd" -> R.drawable.talk_ic_user_status_dnd
                 else -> null
             }
             if (drawableRes != null) {

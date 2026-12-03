@@ -43,7 +43,7 @@ fun GeocodingResultItem(displayName: String, onClick: () -> Unit) {
         Text(
             text = displayName,
             fontSize = 18.sp,
-            color = colorResource(R.color.high_emphasis_text),
+            color = colorResource(R.color.talk_high_emphasis_text),
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 16.dp)

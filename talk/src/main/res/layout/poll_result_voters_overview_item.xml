@@ -12,5 +12,5 @@
     android:layout_height="wrap_content"
     android:paddingBottom="4dp"
     android:orientation="horizontal"
-    tools:background="@color/white">
+    tools:background="@color/talk_white">
 </RelativeLayout>

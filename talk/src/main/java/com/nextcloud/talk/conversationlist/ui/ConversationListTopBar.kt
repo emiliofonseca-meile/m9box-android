@@ -190,7 +190,7 @@ private fun IdleSearchBarCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Text(
-                text = stringResource(R.string.appbar_search_in, stringResource(R.string.nc_app_product_name)),
+                text = stringResource(R.string.talk_appbar_search_in, stringResource(R.string.nc_app_product_name)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.CenterStart)
@@ -337,7 +337,7 @@ private fun SearchTextField(
                 if (query.isEmpty()) {
                     Text(
                         text = stringResource(
-                            R.string.appbar_search_in,
+                            R.string.talk_appbar_search_in,
                             stringResource(R.string.nc_app_product_name)
                         ),
                         style = MaterialTheme.typography.bodyLarge,
@@ -380,8 +380,8 @@ private fun TopBarTitleContent(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape),
-                        placeholder = painterResource(R.drawable.ic_user),
-                        error = painterResource(R.drawable.ic_user)
+                        placeholder = painterResource(R.drawable.talk_ic_user),
+                        error = painterResource(R.drawable.talk_ic_user)
                     )
                 }
             }
@@ -412,8 +412,8 @@ private fun AvatarButton(avatarUrl: String?, credentials: String, showBadge: Boo
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape),
-                placeholder = painterResource(R.drawable.ic_user),
-                error = painterResource(R.drawable.ic_user)
+                placeholder = painterResource(R.drawable.talk_ic_user),
+                error = painterResource(R.drawable.talk_ic_user)
             )
         }
     }
@@ -427,8 +427,8 @@ private fun buildAvatarImageRequest(url: String?, credentials: String): ImageReq
         .addHeader("Authorization", credentials)
         .crossfade(true)
         .transformations(CircleCropTransformation())
-        .placeholder(R.drawable.ic_user)
-        .error(R.drawable.ic_user)
+        .placeholder(R.drawable.talk_ic_user)
+        .error(R.drawable.talk_ic_user)
         .build()
 }
 

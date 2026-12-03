@@ -85,7 +85,7 @@ internal fun TempMessageActionsContent(
             )
         }
         MessageActionItem(
-            iconRes = R.drawable.ic_content_copy,
+            iconRes = R.drawable.talk_ic_content_copy,
             text = stringResource(R.string.nc_copy_message),
             onClick = {
                 onCopy()
@@ -104,7 +104,7 @@ internal fun TempMessageActionsContent(
         }
         if (showDelete) {
             MessageActionItem(
-                iconRes = R.drawable.ic_delete,
+                iconRes = R.drawable.talk_ic_delete,
                 text = stringResource(R.string.nc_delete_message),
                 onClick = {
                     onDelete()

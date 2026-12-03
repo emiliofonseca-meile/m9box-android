@@ -21,7 +21,7 @@ internal class ServerThemeImpl(themingCapability: ThemingCapability?, colorUtil:
     override val colorText: Int
 
     init {
-        primaryColor = colorUtil.getNullSafeColorWithFallbackRes(themingCapability?.color, R.color.colorPrimary)
+        primaryColor = colorUtil.getNullSafeColorWithFallbackRes(themingCapability?.color, R.color.talk_colorPrimary)
         colorElement = colorUtil.getNullSafeColor(themingCapability?.colorElement, primaryColor)
         colorElementBright = colorUtil.getNullSafeColor(themingCapability?.colorElementBright, primaryColor)
         colorElementDark = colorUtil.getNullSafeColor(themingCapability?.colorElementDark, primaryColor)

@@ -90,8 +90,8 @@ class LocationPickerActivity : BaseActivity() {
                 moveToCurrentLocation = moveToCurrentLocation,
                 mapCenterLat = mapCenterLat,
                 mapCenterLon = mapCenterLon,
-                geocoderBaseUrl = getString(R.string.osm_geocoder_url),
-                geocoderEmail = getString(R.string.osm_geocoder_contact)
+                geocoderBaseUrl = getString(R.string.talk_osm_geocoder_url),
+                geocoderEmail = getString(R.string.talk_osm_geocoder_contact)
             )
         )
 

@@ -228,7 +228,7 @@ fun ConversationCreationScreen(
         content = { paddingValues ->
             Column(
                 modifier = Modifier
-                    .background(colorResource(id = R.color.bg_default))
+                    .background(colorResource(id = R.color.talk_bg_default))
                     .padding(0.dp, paddingValues.calculateTopPadding(), 0.dp, paddingValues.calculateBottomPadding())
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
@@ -472,7 +472,7 @@ fun AddParticipants(
         ) {
             if (participants.isEmpty()) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_account_plus),
+                    painter = painterResource(id = R.drawable.talk_ic_account_plus),
                     contentDescription = null,
                     modifier = Modifier.size(24.dp)
                 )
@@ -545,7 +545,7 @@ fun RoomCreationOptions(conversationCreationViewModel: ConversationCreationViewM
 
     if (isGuestsAllowed && isPasswordSet) {
         ConversationOption(
-            icon = R.drawable.ic_content_copy,
+            icon = R.drawable.talk_ic_content_copy,
             text = R.string.nc_copy_password,
             onClick = {
                 copyPasswordToClipboard(
@@ -660,7 +660,7 @@ fun ShowChangePassword(onDismiss: () -> Unit, conversationCreationViewModel: Con
                 .wrapContentHeight()
                 .padding(32.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(color = colorResource(id = R.color.appbar))
+                .background(color = colorResource(id = R.color.talk_appbar))
                 .verticalScroll(rememberScrollState())
         ) {
             Column(

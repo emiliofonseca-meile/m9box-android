@@ -678,8 +678,8 @@ private fun MessageResultListItem(result: SearchMessageEntry, credentials: Strin
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape),
-            placeholder = painterResource(R.drawable.ic_user),
-            error = painterResource(R.drawable.ic_user)
+            placeholder = painterResource(R.drawable.talk_ic_user),
+            error = painterResource(R.drawable.talk_ic_user)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -753,8 +753,8 @@ private fun ContactResultListItem(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape),
-            placeholder = painterResource(R.drawable.ic_user),
-            error = painterResource(R.drawable.ic_user)
+            placeholder = painterResource(R.drawable.talk_ic_user),
+            error = painterResource(R.drawable.talk_ic_user)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
@@ -778,7 +778,7 @@ private fun LoadMoreListItem(onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = stringResource(R.string.load_more_results),
+            text = stringResource(R.string.talk_load_more_results),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
         )

@@ -366,7 +366,7 @@ private fun OpenConversationItem(
     ) {
         AsyncImage(
             model = imageRequest,
-            contentDescription = stringResource(R.string.avatar),
+            contentDescription = stringResource(R.string.talk_avatar),
             modifier = Modifier.size(48.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))

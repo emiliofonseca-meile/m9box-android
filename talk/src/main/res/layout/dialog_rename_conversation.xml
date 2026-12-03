@@ -11,9 +11,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="@dimen/standard_padding"
-    android:paddingTop="@dimen/standard_padding"
-    android:paddingEnd="@dimen/standard_half_padding">
+    android:paddingStart="@dimen/talk_standard_padding"
+    android:paddingTop="@dimen/talk_standard_padding"
+    android:paddingEnd="@dimen/talk_standard_half_padding">
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/text_input_layout"
@@ -22,9 +22,9 @@
         android:layout_height="wrap_content"
         android:hint="@string/nc_call_name"
         app:errorTextAppearance="@style/ErrorAppearance"
-        app:passwordToggleTint="@color/grey_600"
-        app:boxStrokeColor="@color/colorPrimary"
-        app:hintTextColor="@color/colorPrimary">
+        app:passwordToggleTint="@color/talk_grey_600"
+        app:boxStrokeColor="@color/talk_colorPrimary"
+        app:hintTextColor="@color/talk_colorPrimary">
 
         <com.nextcloud.talk.utils.EmojiTextInputEditText
             android:id="@+id/text_edit"
@@ -34,7 +34,7 @@
             android:inputType="textUri"
             android:singleLine="true"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text" />
+            android:textColor="@color/talk_high_emphasis_text" />
 
     </com.google.android.material.textfield.TextInputLayout>
 

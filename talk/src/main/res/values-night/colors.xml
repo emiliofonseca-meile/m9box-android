@@ -8,28 +8,28 @@
   ~ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
-    <color name="colorPrimary">#0082C9</color>
-    <color name="colorPrimaryDark">#006AA3</color>
-    <color name="colorAccent">@color/colorPrimary</color>
-    <color name="disabled_text">#ff6F6F6F</color>
+    <color name="talk_colorPrimary">#0082C9</color>
+    <color name="talk_colorPrimaryDark">#006AA3</color>
+    <color name="talk_colorAccent">@color/talk_colorPrimary</color>
+    <color name="talk_disabled_text">#ff6F6F6F</color>
 
     <!-- App bar -->
-    <color name="appbar">#1E1E1E</color>
-    <color name="fontAppbar">#FFFFFF</color>
+    <color name="talk_appbar">#1E1E1E</color>
+    <color name="talk_fontAppbar">#FFFFFF</color>
 
     <!-- general text colors -->
     <color name="no_emphasis_text">#ffffff</color>
-    <color name="high_emphasis_text">#deffffff</color>
+    <color name="talk_high_emphasis_text">#deffffff</color>
     <color name="medium_emphasis_text">#99ffffff</color>
     <color name="low_emphasis_text">#61ffffff</color>
 
     <!-- bottom sheet specific icon default color -->
-    <color name="high_emphasis_menu_icon">@color/high_emphasis_text</color>
+    <color name="high_emphasis_menu_icon">@color/talk_high_emphasis_text</color>
 
-    <color name="bg_default">#121212</color>
+    <color name="talk_bg_default">#121212</color>
 
     <color name="fg_default">#FFFFFF</color>
-    <color name="fg_inverse">#121212</color>
+    <color name="talk_fg_inverse">#121212</color>
 
     <color name="conversation_unread_bubble">#373737</color>
     <color name="conversation_unread_bubble_text">#D8D8D8</color>

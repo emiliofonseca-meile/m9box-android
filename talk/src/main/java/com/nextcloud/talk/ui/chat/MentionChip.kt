@@ -229,7 +229,7 @@ fun MentionChip(
     val context = LocalContext.current
     val viewThemeUtils = LocalViewThemeUtils.current
     val density = LocalDensity.current
-    val chipCornerRadius = dimensionResource(R.dimen.standard_padding)
+    val chipCornerRadius = dimensionResource(R.dimen.talk_standard_padding)
     val chipTextSize = with(density) {
         if (textStyle.fontSize.isSpecified) {
             textStyle.fontSize

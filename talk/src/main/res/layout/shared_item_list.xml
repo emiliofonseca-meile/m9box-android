@@ -11,9 +11,9 @@
     android:id="@+id/file_item"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="@dimen/standard_margin"
-    android:layout_marginEnd="@dimen/standard_margin"
-    android:layout_marginBottom="@dimen/standard_half_margin"
+    android:layout_marginStart="@dimen/talk_standard_margin"
+    android:layout_marginEnd="@dimen/talk_standard_margin"
+    android:layout_marginBottom="@dimen/talk_standard_half_margin"
     android:orientation="vertical">
 
     <FrameLayout
@@ -21,7 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="2dp"
-        android:layout_marginEnd="@dimen/standard_margin"
+        android:layout_marginEnd="@dimen/talk_standard_margin"
         android:adjustViewBounds="true"
         app:layout_alignSelf="flex_start"
         app:layout_flexGrow="1"
@@ -59,7 +59,7 @@
             android:lines="1"
             android:textAlignment="viewStart"
             android:textAppearance="@style/ListItem"
-            android:textSize="@dimen/two_line_primary_text_size"
+            android:textSize="@dimen/talk_two_line_primary_text_size"
             tools:text="Filename.md" />
 
         <LinearLayout
@@ -80,7 +80,7 @@
                 android:id="@+id/separator_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_quarter_margin"
+                android:layout_marginStart="@dimen/talk_standard_quarter_margin"
                 android:text="|"
                 android:textColor="@color/textColorMaxContrast"
                 android:textSize="14sp"
@@ -90,7 +90,7 @@
                 android:id="@+id/file_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_quarter_margin"
+                android:layout_marginStart="@dimen/talk_standard_quarter_margin"
                 android:textColor="@color/textColorMaxContrast"
                 android:textSize="14sp"
                 tools:text="04-05-2022 21:16" />
@@ -99,7 +99,7 @@
                 android:id="@+id/separator_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_quarter_margin"
+                android:layout_marginStart="@dimen/talk_standard_quarter_margin"
                 android:text="|"
                 android:textColor="@color/textColorMaxContrast"
                 android:textSize="14sp"
@@ -109,7 +109,7 @@
                 android:id="@+id/actor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_quarter_margin"
+                android:layout_marginStart="@dimen/talk_standard_quarter_margin"
                 android:textColor="@color/textColorMaxContrast"
                 android:textSize="14sp"
                 tools:text="Actor" />

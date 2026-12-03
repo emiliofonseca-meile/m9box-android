@@ -171,7 +171,7 @@ private fun DiagnosisScreen(
     onCopyClick: (String) -> Unit,
     onShareReportClick: () -> Unit
 ) {
-    val backgroundColor = colorResource(id = R.color.bg_default)
+    val backgroundColor = colorResource(id = R.color.talk_bg_default)
 
     val menuItems = listOf(
         stringResource(R.string.nc_common_copy) to { onCopyClick(diagnosisData.toMarkdown()) },

@@ -14,6 +14,6 @@
         android:bottomRightRadius="@dimen/corner_radius"
         android:topLeftRadius="@dimen/corner_radius" />
 
-    <solid android:color="@color/bg_default" />
+    <solid android:color="@color/talk_bg_default" />
 
 </shape>

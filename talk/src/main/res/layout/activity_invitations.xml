@@ -20,13 +20,13 @@
             android:id="@+id/invitations_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/appbar"
+            android:background="@color/talk_appbar"
             android:theme="?attr/actionBarPopupTheme"
             app:title="@string/nc_invitations"
             app:layout_scrollFlags="scroll|enterAlways"
-            app:navigationIconTint="@color/fontAppbar"
+            app:navigationIconTint="@color/talk_fontAppbar"
             app:popupTheme="@style/appActionBarPopupMenu"
-            app:titleTextColor="@color/fontAppbar" />
+            app:titleTextColor="@color/talk_fontAppbar" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -50,6 +50,6 @@
 
     <include
         android:id="@+id/emptyList"
-        layout="@layout/empty_list" />
+        layout="@layout/talk_empty_list" />
 
 </LinearLayout>

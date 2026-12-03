@@ -11,10 +11,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="@dimen/standard_margin"
-    android:layout_marginTop="@dimen/standard_half_margin"
-    android:layout_marginEnd="@dimen/standard_margin"
-    android:layout_marginBottom="@dimen/standard_half_margin"
+    android:layout_marginStart="@dimen/talk_standard_margin"
+    android:layout_marginTop="@dimen/talk_standard_half_margin"
+    android:layout_marginEnd="@dimen/talk_standard_margin"
+    android:layout_marginBottom="@dimen/talk_standard_half_margin"
     android:orientation="vertical">
 
     <ImageView
@@ -23,10 +23,10 @@
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
-        android:layout_marginStart="@dimen/standard_margin"
+        android:layout_marginStart="@dimen/talk_standard_margin"
         android:contentDescription="@string/selected_list_item"
         android:src="@drawable/ic_check_black_24dp"
-        app:tint="@color/colorPrimary" />
+        app:tint="@color/talk_colorPrimary" />
 
     <androidx.emoji2.widget.EmojiTextView
         android:id="@+id/name_text"
@@ -46,7 +46,7 @@
         android:layout_width="@dimen/avatar_size"
         android:layout_height="@dimen/avatar_size"
         android:layout_centerVertical="true"
-        android:layout_marginEnd="@dimen/standard_margin"
-        android:contentDescription="@string/avatar" />
+        android:layout_marginEnd="@dimen/talk_standard_margin"
+        android:contentDescription="@string/talk_avatar" />
 
 </RelativeLayout>

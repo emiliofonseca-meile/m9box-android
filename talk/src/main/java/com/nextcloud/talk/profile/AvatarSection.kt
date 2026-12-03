@@ -63,7 +63,7 @@ private fun AvatarImage(state: ProfileUiState, avatarSize: Dp) {
     AvatarCacheEffect(state, isDark)
     AsyncImage(
         model = model,
-        contentDescription = stringResource(R.string.avatar),
+        contentDescription = stringResource(R.string.talk_avatar),
         contentScale = ContentScale.Crop,
         placeholder = painterResource(R.drawable.account_circle_96dp),
         error = painterResource(R.drawable.account_circle_96dp),

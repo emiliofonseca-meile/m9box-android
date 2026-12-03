@@ -11,7 +11,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:background="@color/white">
+    tools:background="@color/talk_white">
 
     <ScrollView
         android:id="@+id/vote_options_wrapper"
@@ -42,7 +42,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/standard_margin"
+        android:layout_marginTop="@dimen/talk_standard_margin"
         android:layout_marginEnd="4dp"
         android:orientation="vertical"
         android:gravity="end">
@@ -54,29 +54,29 @@
             android:minHeight="@dimen/min_size_clickable_area"
             android:minWidth="@dimen/poll_buttons_min_width"
             android:text="@string/polls_submit_vote"
-            app:cornerRadius="@dimen/button_corner_radius" />
+            app:cornerRadius="@dimen/talk_button_corner_radius" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/poll_vote_edit_dismiss"
-            style="@style/OutlinedButton"
+            style="@style/talk_OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/min_size_clickable_area"
             android:minWidth="@dimen/poll_buttons_min_width"
             android:text="@string/nc_common_dismiss"
             android:visibility="gone"
-            app:cornerRadius="@dimen/button_corner_radius"
+            app:cornerRadius="@dimen/talk_button_corner_radius"
             tools:visibility="visible" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/poll_vote_end_poll_button"
-            style="@style/OutlinedButton"
+            style="@style/talk_OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/min_size_clickable_area"
             android:minWidth="@dimen/poll_buttons_min_width"
             android:text="@string/polls_end_poll"
-            app:cornerRadius="@dimen/button_corner_radius" />
+            app:cornerRadius="@dimen/talk_button_corner_radius" />
     </LinearLayout>
 
 </LinearLayout>

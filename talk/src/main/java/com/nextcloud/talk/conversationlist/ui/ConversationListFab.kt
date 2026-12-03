@@ -75,14 +75,14 @@ fun UnreadMentionBubble(visible: Boolean, onClick: () -> Unit, modifier: Modifie
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary
             ),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.button_corner_radius))
+            shape = RoundedCornerShape(dimensionResource(R.dimen.talk_button_corner_radius))
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_baseline_arrow_downward_24px),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary
             )
-            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.standard_half_padding)))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.talk_standard_half_padding)))
             Text(
                 text = stringResource(R.string.nc_new_mention),
                 color = MaterialTheme.colorScheme.onPrimary,

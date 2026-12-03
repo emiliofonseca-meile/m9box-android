@@ -220,9 +220,9 @@ class ProfileActivity : BaseActivity() {
 
                 override fun onError(e: Throwable) {
                     setErrorState(
-                        getString(R.string.userinfo_no_info_headline),
+                        getString(R.string.talk_userinfo_no_info_headline),
                         getString(R.string.userinfo_error_text),
-                        R.drawable.ic_list_empty_error
+                        R.drawable.talk_ic_list_empty_error
                     )
                 }
 
@@ -258,9 +258,9 @@ class ProfileActivity : BaseActivity() {
                     ProfileContentState.ShowList
                 } else {
                     ProfileContentState.Empty(
-                        headline = getString(R.string.userinfo_no_info_headline),
-                        message = getString(R.string.userinfo_no_info_text),
-                        iconRes = R.drawable.ic_user
+                        headline = getString(R.string.talk_userinfo_no_info_headline),
+                        message = getString(R.string.talk_userinfo_no_info_text),
+                        iconRes = R.drawable.talk_ic_user
                     )
                 }
             )
@@ -331,9 +331,9 @@ class ProfileActivity : BaseActivity() {
                 hasContent -> ProfileContentState.ShowList
                 showEditControls -> ProfileContentState.ShowList
                 else -> ProfileContentState.Empty(
-                    headline = getString(R.string.userinfo_no_info_headline),
-                    message = getString(R.string.userinfo_no_info_text),
-                    iconRes = R.drawable.ic_user
+                    headline = getString(R.string.talk_userinfo_no_info_headline),
+                    message = getString(R.string.talk_userinfo_no_info_text),
+                    iconRes = R.drawable.talk_ic_user
                 )
             }
         )
@@ -377,7 +377,7 @@ class ProfileActivity : BaseActivity() {
     private fun createIdentityItems(userInfo: UserProfileData): List<UserInfoDetailsItem> =
         listOf(
             UserInfoDetailsItem(
-                R.drawable.ic_user,
+                R.drawable.talk_ic_user,
                 userInfo.displayName,
                 resources!!.getString(R.string.user_info_displayname),
                 Field.DISPLAYNAME,
@@ -395,30 +395,30 @@ class ProfileActivity : BaseActivity() {
     private fun createContactItems(userInfo: UserProfileData): List<UserInfoDetailsItem> =
         listOf(
             UserInfoDetailsItem(
-                R.drawable.ic_email,
+                R.drawable.talk_ic_email,
                 userInfo.email,
-                resources!!.getString(R.string.user_info_email),
+                resources!!.getString(R.string.talk_user_info_email),
                 Field.EMAIL,
                 userInfo.emailScope
             ),
             UserInfoDetailsItem(
-                R.drawable.ic_phone,
+                R.drawable.talk_ic_phone,
                 userInfo.phone,
-                resources!!.getString(R.string.user_info_phone),
+                resources!!.getString(R.string.talk_user_info_phone),
                 Field.PHONE,
                 userInfo.phoneScope
             ),
             UserInfoDetailsItem(
-                R.drawable.ic_map_marker,
+                R.drawable.talk_ic_map_marker,
                 userInfo.address,
-                resources!!.getString(R.string.user_info_address),
+                resources!!.getString(R.string.talk_user_info_address),
                 Field.ADDRESS,
                 userInfo.addressScope
             ),
             UserInfoDetailsItem(
-                R.drawable.ic_web,
+                R.drawable.talk_ic_web,
                 userInfo.website,
-                resources!!.getString(R.string.user_info_website),
+                resources!!.getString(R.string.talk_user_info_website),
                 Field.WEBSITE,
                 userInfo.websiteScope
             )
@@ -427,9 +427,9 @@ class ProfileActivity : BaseActivity() {
     private fun createSocialItems(userInfo: UserProfileData): List<UserInfoDetailsItem> =
         listOf(
             UserInfoDetailsItem(
-                R.drawable.ic_twitter,
+                R.drawable.talk_ic_twitter,
                 userInfo.twitter,
-                resources!!.getString(R.string.user_info_twitter),
+                resources!!.getString(R.string.talk_user_info_twitter),
                 Field.TWITTER,
                 userInfo.twitterScope
             ),

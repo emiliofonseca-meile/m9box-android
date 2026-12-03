@@ -11,16 +11,16 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="@dimen/standard_half_padding">
+    android:padding="@dimen/talk_standard_half_padding">
 
     <ImageView
         android:id="@+id/upcoming_event_icon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/standard_half_margin"
+        android:layout_marginEnd="@dimen/talk_standard_half_margin"
         android:contentDescription="@null"
         app:srcCompat="@drawable/ic_event_24px"
-        app:tint="@color/high_emphasis_text" />
+        app:tint="@color/talk_high_emphasis_text" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="middle"
             android:maxLines="3"
-            android:textColor="@color/high_emphasis_text"
+            android:textColor="@color/talk_high_emphasis_text"
             android:textSize="@dimen/supporting_text_text_size"
             android:textStyle="bold"
             tools:text="Mgmt Coordination Call" />
@@ -43,10 +43,10 @@
             android:id="@+id/upcoming_event_time"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/standard_quarter_margin"
-            android:layout_marginEnd="@dimen/standard_half_margin"
+            android:layout_marginTop="@dimen/talk_standard_quarter_margin"
+            android:layout_marginEnd="@dimen/talk_standard_half_margin"
             android:maxLines="1"
-            android:textColor="@color/high_emphasis_text"
+            android:textColor="@color/talk_high_emphasis_text"
             android:textSize="@dimen/supporting_text_text_size"
             tools:text="Feb 18, 2026 3:00 PM" />
 

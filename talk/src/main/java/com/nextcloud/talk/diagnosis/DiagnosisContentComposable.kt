@@ -94,13 +94,13 @@ fun DiagnosisContentComposable(
                 is DiagnosisElement.DiagnosisEntry -> {
                     Text(
                         text = element.key,
-                        color = colorResource(R.color.high_emphasis_text),
+                        color = colorResource(R.color.talk_high_emphasis_text),
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         modifier = Modifier.padding(bottom = 16.dp),
                         text = element.value,
-                        color = colorResource(R.color.high_emphasis_text)
+                        color = colorResource(R.color.talk_high_emphasis_text)
                     )
                 }
             }
@@ -216,7 +216,7 @@ fun ShowNotificationData(
                             if (viewState is NotificationUiState.Success) {
                                 Text(
                                     text = stringResource(R.string.nc_push_notification_message),
-                                    color = colorResource(R.color.colorPrimary)
+                                    color = colorResource(R.color.talk_colorPrimary)
                                 )
                             }
                             Text(

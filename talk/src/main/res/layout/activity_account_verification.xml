@@ -9,7 +9,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_default"
+    android:background="@color/talk_bg_default"
     android:keepScreenOn="true">
 
     <ProgressBar
@@ -17,12 +17,12 @@
         android:layout_width="@dimen/item_height"
         android:layout_height="@dimen/item_height"
         android:layout_centerInParent="true"
-        android:layout_marginStart="@dimen/activity_horizontal_margin"
-        android:layout_marginLeft="@dimen/activity_horizontal_margin"
-        android:layout_marginEnd="@dimen/activity_horizontal_margin"
-        android:layout_marginRight="@dimen/activity_horizontal_margin"
+        android:layout_marginStart="@dimen/talk_activity_horizontal_margin"
+        android:layout_marginLeft="@dimen/talk_activity_horizontal_margin"
+        android:layout_marginEnd="@dimen/talk_activity_horizontal_margin"
+        android:layout_marginRight="@dimen/talk_activity_horizontal_margin"
         android:indeterminate="true"
-        android:indeterminateTint="@color/colorPrimary"
+        android:indeterminateTint="@color/talk_colorPrimary"
         android:indeterminateTintMode="src_in"
         android:keepScreenOn="true" />
 
@@ -33,11 +33,11 @@
         android:layout_below="@+id/progress_bar"
         android:layout_centerHorizontal="true"
         android:layout_centerVertical="true"
-        android:layout_marginStart="@dimen/activity_horizontal_margin"
-        android:layout_marginLeft="@dimen/activity_horizontal_margin"
+        android:layout_marginStart="@dimen/talk_activity_horizontal_margin"
+        android:layout_marginLeft="@dimen/talk_activity_horizontal_margin"
         android:layout_marginTop="@dimen/margin_between_elements"
-        android:layout_marginEnd="@dimen/activity_horizontal_margin"
-        android:layout_marginRight="@dimen/activity_horizontal_margin"
+        android:layout_marginEnd="@dimen/talk_activity_horizontal_margin"
+        android:layout_marginRight="@dimen/talk_activity_horizontal_margin"
         android:textAlignment="center"
         android:textSize="18sp"
         android:textColor="@color/fg_default"

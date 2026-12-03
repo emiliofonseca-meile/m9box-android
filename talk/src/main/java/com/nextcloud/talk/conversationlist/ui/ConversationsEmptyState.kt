@@ -70,7 +70,7 @@ fun EmptyConversationsView(showLogo: Boolean, onCreateNewConversation: () -> Uni
                     .fillMaxWidth()
                     .height(72.dp),
                 contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(colorResource(R.color.grey_600), BlendMode.SrcIn)
+                colorFilter = ColorFilter.tint(colorResource(R.color.talk_grey_600), BlendMode.SrcIn)
             )
         }
 
@@ -113,7 +113,7 @@ fun NoArchivedConversationsView() {
                 .fillMaxWidth()
                 .height(72.dp),
             contentScale = ContentScale.Fit,
-            colorFilter = ColorFilter.tint(colorResource(R.color.grey_600), BlendMode.SrcIn)
+            colorFilter = ColorFilter.tint(colorResource(R.color.talk_grey_600), BlendMode.SrcIn)
         )
 
         Text(
@@ -121,7 +121,7 @@ fun NoArchivedConversationsView() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp, bottom = 8.dp),
-            color = colorResource(R.color.high_emphasis_text),
+            color = colorResource(R.color.talk_high_emphasis_text),
             fontSize = 22.sp,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -145,7 +145,7 @@ fun SearchNoResultsView() {
                 .fillMaxWidth()
                 .height(72.dp),
             contentScale = ContentScale.Fit,
-            colorFilter = ColorFilter.tint(colorResource(R.color.grey_600), BlendMode.SrcIn)
+            colorFilter = ColorFilter.tint(colorResource(R.color.talk_grey_600), BlendMode.SrcIn)
         )
 
         Text(

@@ -217,7 +217,7 @@ private fun ParticipantOpsHeader(model: ParticipantModel) {
             .fillMaxWidth()
             .padding(
                 horizontal = dimensionResource(R.dimen.standard_dialog_padding),
-                vertical = dimensionResource(R.dimen.standard_half_padding)
+                vertical = dimensionResource(R.dimen.talk_standard_half_padding)
             )
     ) {
         Text(
@@ -244,7 +244,7 @@ private fun ParticipantOpsInfoRow(@DrawableRes iconRes: Int, label: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.bottom_sheet_item_height))
+            .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height))
             .padding(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -270,7 +270,7 @@ private fun ParticipantOpsMenuItem(@DrawableRes iconRes: Int, label: String, onC
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.bottom_sheet_item_height)),
+            .height(dimensionResource(R.dimen.talk_bottom_sheet_item_height)),
         shape = RectangleShape,
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.standard_dialog_padding)),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)

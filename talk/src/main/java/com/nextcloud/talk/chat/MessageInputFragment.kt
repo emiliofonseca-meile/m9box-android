@@ -747,7 +747,7 @@ class MessageInputFragment : Fragment() {
     private fun setupMentionAutocomplete() {
         val elevation = MENTION_AUTO_COMPLETE_ELEVATION
         resources.let {
-            val backgroundDrawable = it.getColor(R.color.bg_default, null).toDrawable()
+            val backgroundDrawable = it.getColor(R.color.talk_bg_default, null).toDrawable()
             val presenter = MentionAutocompletePresenter(
                 requireContext(),
                 chatActivity.roomToken,

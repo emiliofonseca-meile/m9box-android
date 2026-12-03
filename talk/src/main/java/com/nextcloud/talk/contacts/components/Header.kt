@@ -26,7 +26,7 @@ fun Header(header: String) {
         text = header,
         modifier = Modifier
             .fillMaxSize()
-            .background(colorResource(id = R.color.bg_default))
+            .background(colorResource(id = R.color.talk_bg_default))
             .padding(start = 60.dp),
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold

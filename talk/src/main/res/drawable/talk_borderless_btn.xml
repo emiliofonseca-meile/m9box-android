@@ -7,8 +7,8 @@
 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item android:color="@color/disabled_text" android:state_enabled="false" />
+    <item android:color="@color/talk_disabled_text" android:state_enabled="false" />
 
-    <item android:color="@color/colorAccent" />
+    <item android:color="@color/talk_colorAccent" />
 
 </selector>

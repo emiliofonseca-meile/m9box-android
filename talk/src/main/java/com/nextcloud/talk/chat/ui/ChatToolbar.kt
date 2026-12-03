@@ -391,7 +391,7 @@ private fun ConversationAvatar(
             ChatToolbarAvatarType.SYSTEM -> {
                 if (LocalInspectionMode.current) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        painter = painterResource(R.drawable.talk_ic_launcher_foreground),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -436,9 +436,9 @@ private fun ConversationAvatar(
 private fun UserStatusBadge(status: String, modifier: Modifier = Modifier) {
     val iconRes = when (status) {
         "online" -> R.drawable.online_status
-        "away" -> R.drawable.ic_user_status_away
-        "busy" -> R.drawable.ic_user_status_busy
-        "dnd" -> R.drawable.ic_user_status_dnd
+        "away" -> R.drawable.talk_ic_user_status_away
+        "busy" -> R.drawable.talk_ic_user_status_busy
+        "dnd" -> R.drawable.talk_ic_user_status_dnd
         else -> null
     }
     if (iconRes != null) {

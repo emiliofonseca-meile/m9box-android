@@ -23,12 +23,12 @@
             android:id="@+id/translation_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/appbar"
+            android:background="@color/talk_appbar"
             android:theme="?attr/actionBarPopupTheme"
             app:layout_scrollFlags="scroll|enterAlways"
-            app:navigationIconTint="@color/fontAppbar"
+            app:navigationIconTint="@color/talk_fontAppbar"
             app:popupTheme="@style/appActionBarPopupMenu"
-            app:titleTextColor="@color/fontAppbar"
+            app:titleTextColor="@color/talk_fontAppbar"
             tools:title="@string/translation" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:orientation="vertical"
-        android:padding="@dimen/standard_padding">
+        android:padding="@dimen/talk_standard_padding">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/fromLanguageInputLayout"
@@ -55,14 +55,14 @@
                 android:ellipsize="middle"
                 android:inputType="none"
                 android:lines="1"
-                android:popupTheme="@style/ThemeOverlay.AppTheme.PopupMenu" />
+                android:popupTheme="@style/talk_ThemeOverlay.AppTheme.PopupMenu" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/toLanguageInputLayout"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-            android:paddingTop="@dimen/standard_padding"
+            android:paddingTop="@dimen/talk_standard_padding"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -75,7 +75,7 @@
                 android:ellipsize="middle"
                 android:inputType="none"
                 android:lines="1"
-                android:popupTheme="@style/ThemeOverlay.AppTheme.PopupMenu" />
+                android:popupTheme="@style/talk_ThemeOverlay.AppTheme.PopupMenu" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -84,7 +84,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="@dimen/standard_quarter_margin">
+        android:layout_marginTop="@dimen/talk_standard_quarter_margin">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -95,11 +95,11 @@
                 android:id="@+id/original_message_textview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_margin"
-                android:layout_marginEnd="@dimen/standard_margin"
-                android:layout_marginBottom="@dimen/standard_margin"
+                android:layout_marginStart="@dimen/talk_standard_margin"
+                android:layout_marginEnd="@dimen/talk_standard_margin"
+                android:layout_marginBottom="@dimen/talk_standard_margin"
                 android:background="@drawable/shape_grouped_incoming_message"
-                android:padding="@dimen/dialog_padding"
+                android:padding="@dimen/talk_dialog_padding"
                 android:scrollbars="vertical"
                 tools:text="This is the last message\nof an incredibly long two line conversation text"
                 android:textColor="@color/nc_incoming_text_default"
@@ -109,8 +109,8 @@
                 android:id="@+id/translated_message_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/standard_margin"
-                android:layout_marginEnd="@dimen/standard_margin"
+                android:layout_marginStart="@dimen/talk_standard_margin"
+                android:layout_marginEnd="@dimen/talk_standard_margin"
                 android:orientation="vertical"
                 android:visibility="visible">
 
@@ -118,9 +118,9 @@
                     android:id="@+id/translated_message_textview"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/standard_half_margin"
+                    android:layout_marginBottom="@dimen/talk_standard_half_margin"
                     android:background="@drawable/shape_grouped_incoming_message"
-                    android:padding="@dimen/dialog_padding"
+                    android:padding="@dimen/talk_dialog_padding"
                     android:scrollbars="vertical"
                     tools:text="This is the last message\nof an incredibly long two line conversation text"
                     android:textColor="@color/nc_incoming_text_default"
@@ -132,7 +132,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
                     android:text="@string/translation_copy_translated_text"
-                    app:icon="@drawable/ic_content_copy" />
+                    app:icon="@drawable/talk_ic_content_copy" />
 
             </LinearLayout>
 

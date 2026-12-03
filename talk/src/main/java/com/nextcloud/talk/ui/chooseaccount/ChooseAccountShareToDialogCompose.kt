@@ -90,7 +90,7 @@ private fun CurrentAccountRow(user: User, onClick: () -> Unit) {
                 context,
                 R.drawable.account_circle_48dp
             ),
-            contentDescription = stringResource(R.string.avatar),
+            contentDescription = stringResource(R.string.talk_avatar),
             modifier = Modifier
                 .padding(start = 12.dp)
                 .size(48.dp)
@@ -115,7 +115,7 @@ private fun CurrentAccountRow(user: User, onClick: () -> Unit) {
             )
         }
         Icon(
-            painter = painterResource(R.drawable.ic_check_circle),
+            painter = painterResource(R.drawable.talk_ic_check_circle),
             contentDescription = stringResource(R.string.nc_account_chooser_active_user),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
@@ -147,7 +147,7 @@ private fun OtherAccountRow(user: User, onClick: () -> Unit) {
                 context,
                 R.drawable.account_circle_48dp
             ),
-            contentDescription = stringResource(R.string.avatar),
+            contentDescription = stringResource(R.string.talk_avatar),
             modifier = Modifier
                 .padding(start = 12.dp)
                 .size(48.dp)

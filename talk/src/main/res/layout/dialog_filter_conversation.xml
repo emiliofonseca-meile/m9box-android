@@ -11,13 +11,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:background="@color/white"
+    tools:background="@color/talk_white"
     tools:visibility="visible">
 
     <com.google.android.material.textview.MaterialTextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/standard_margin"
+        android:layout_margin="@dimen/talk_standard_margin"
         android:text="@string/nc_filter"
         android:textSize="@dimen/md_title_textsize" />
 
@@ -28,11 +28,11 @@
     <com.google.android.material.chip.ChipGroup
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/standard_margin"
-        android:layout_marginTop="@dimen/standard_half_margin"
-        android:layout_marginEnd="@dimen/standard_margin"
-        android:layout_marginBottom="@dimen/standard_half_margin"
-        app:chipSpacingHorizontal="@dimen/standard_half_margin">
+        android:layout_marginStart="@dimen/talk_standard_margin"
+        android:layout_marginTop="@dimen/talk_standard_half_margin"
+        android:layout_marginEnd="@dimen/talk_standard_margin"
+        android:layout_marginBottom="@dimen/talk_standard_half_margin"
+        app:chipSpacingHorizontal="@dimen/talk_standard_half_margin">
 
         <com.google.android.material.chip.Chip
             android:id="@+id/unread_filter_chip"
@@ -64,16 +64,16 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/standard_half_margin"
+        android:layout_marginTop="@dimen/talk_standard_half_margin"
         android:gravity="end"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/dialog_padding"
-        android:paddingEnd="@dimen/dialog_padding"
+        android:paddingStart="@dimen/talk_dialog_padding"
+        android:paddingEnd="@dimen/talk_dialog_padding"
         android:paddingBottom="@dimen/dialog_padding_top_bottom">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_close"
-            style="@style/Button.Borderless"
+            style="@style/talk_Button.Borderless"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/min_size_clickable_area"

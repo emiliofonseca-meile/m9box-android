@@ -80,7 +80,7 @@ class SwitchAccountActivity : BaseActivity() {
         }
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
-        supportActionBar?.setIcon(resources!!.getColor(R.color.transparent, null).toDrawable())
+        supportActionBar?.setIcon(resources!!.getColor(R.color.talk_transparent, null).toDrawable())
         supportActionBar?.title = resources!!.getString(R.string.nc_select_an_account)
     }
 

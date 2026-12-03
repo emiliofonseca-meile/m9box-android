@@ -76,7 +76,7 @@ fun StandardAppBar(
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
-                        modifier = Modifier.background(color = colorResource(id = R.color.bg_default))
+                        modifier = Modifier.background(color = colorResource(id = R.color.talk_bg_default))
                     ) {
                         menuItems?.forEach { (label, action) ->
                             DropdownMenuItem(

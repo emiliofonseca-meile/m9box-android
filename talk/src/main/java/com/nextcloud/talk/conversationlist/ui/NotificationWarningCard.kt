@@ -46,8 +46,8 @@ fun NotificationWarningCard(visible: Boolean, onNotNow: () -> Unit, onShowSettin
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = dimensionResource(R.dimen.standard_margin),
-                    vertical = dimensionResource(R.dimen.standard_half_margin)
+                    horizontal = dimensionResource(R.dimen.talk_standard_margin),
+                    vertical = dimensionResource(R.dimen.talk_standard_half_margin)
                 )
         ) {
             Column(
@@ -57,17 +57,17 @@ fun NotificationWarningCard(visible: Boolean, onNotNow: () -> Unit, onShowSettin
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            horizontal = dimensionResource(R.dimen.standard_half_margin),
-                            vertical = dimensionResource(R.dimen.standard_half_margin)
+                            horizontal = dimensionResource(R.dimen.talk_standard_half_margin),
+                            vertical = dimensionResource(R.dimen.talk_standard_half_margin)
                         ),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_notification_settings_24px),
                         contentDescription = null,
-                        modifier = Modifier.size(dimensionResource(R.dimen.iconized_single_line_item_icon_size))
+                        modifier = Modifier.size(dimensionResource(R.dimen.talk_iconized_single_line_item_icon_size))
                     )
-                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.standard_half_margin)))
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.talk_standard_half_margin)))
                     Text(
                         text = stringResource(R.string.nc_notification_warning),
                         style = MaterialTheme.typography.titleMedium

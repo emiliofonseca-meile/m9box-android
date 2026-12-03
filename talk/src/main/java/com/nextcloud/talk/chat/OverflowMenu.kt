@@ -51,7 +51,7 @@ fun OverflowMenu(anchor: View?, expanded: Boolean, items: List<MenuItemData>, on
             modifier = Modifier
                 .width(IntrinsicSize.Max)
                 .background(
-                    color = colorResource(id = R.color.bg_default),
+                    color = colorResource(id = R.color.talk_bg_default),
                     shape = RoundedCornerShape(1.dp)
                 )
                 .shadow(

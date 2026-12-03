@@ -656,7 +656,7 @@ private fun LocationPickerSharePanel(
                     Text(
                         text = descriptionText,
                         fontSize = 16.sp,
-                        color = colorResource(R.color.high_emphasis_text)
+                        color = colorResource(R.color.talk_high_emphasis_text)
                     )
                     if (uiState.placeName.isNotEmpty()) {
                         Text(

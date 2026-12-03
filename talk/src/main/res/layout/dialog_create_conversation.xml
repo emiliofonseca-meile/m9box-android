@@ -10,22 +10,22 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="@dimen/standard_padding"
-    android:paddingTop="@dimen/standard_padding"
-    android:paddingEnd="@dimen/standard_half_padding">
+    android:paddingStart="@dimen/talk_standard_padding"
+    android:paddingTop="@dimen/talk_standard_padding"
+    android:paddingEnd="@dimen/talk_standard_half_padding">
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/text_input_layout"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/standard_half_margin"
+        android:layout_marginEnd="@dimen/talk_standard_half_margin"
         android:layout_toStartOf="@id/smileyButton"
         android:hint="@string/nc_call_name"
         app:errorTextAppearance="@style/ErrorAppearance"
-        app:passwordToggleTint="@color/grey_600"
-        app:boxStrokeColor="@color/colorPrimary"
-        app:hintTextColor="@color/colorPrimary">
+        app:passwordToggleTint="@color/talk_grey_600"
+        app:boxStrokeColor="@color/talk_colorPrimary"
+        app:hintTextColor="@color/talk_colorPrimary">
 
         <com.nextcloud.talk.utils.EmojiTextInputEditText
             android:id="@+id/text_edit"
@@ -35,7 +35,7 @@
             android:inputType="textUri"
             android:singleLine="true"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text" />
+            android:textColor="@color/talk_high_emphasis_text" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -46,7 +46,7 @@
         android:layout_alignBottom="@id/text_input_layout"
         android:layout_alignParentEnd="true"
         android:layout_marginStart="-4dp"
-        android:background="@color/transparent"
+        android:background="@color/talk_transparent"
         android:contentDescription="@string/nc_add_emojis"
         android:src="@drawable/ic_insert_emoticon_black_24dp"
         app:tint="@color/medium_emphasis_text"

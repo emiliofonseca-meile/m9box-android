@@ -50,7 +50,7 @@ fun ChatEmptyState(type: ChatEmptyStateType, modifier: Modifier = Modifier) {
             text = stringResource(R.string.no_offline_messages_saved)
         }
         ChatEmptyStateType.NoMessages -> {
-            iconRes = R.drawable.ic_comment
+            iconRes = R.drawable.talk_ic_comment
             text = stringResource(R.string.nc_chat_no_messages)
         }
     }
@@ -68,12 +68,12 @@ fun ChatEmptyState(type: ChatEmptyStateType, modifier: Modifier = Modifier) {
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
                 contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(colorResource(R.color.grey_600), BlendMode.SrcIn)
+                colorFilter = ColorFilter.tint(colorResource(R.color.talk_grey_600), BlendMode.SrcIn)
             )
             Text(
                 text = text,
                 modifier = Modifier.padding(top = 16.dp),
-                color = colorResource(R.color.grey_600),
+                color = colorResource(R.color.talk_grey_600),
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center
             )

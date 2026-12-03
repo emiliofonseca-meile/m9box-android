@@ -23,12 +23,12 @@
             android:id="@+id/translation_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/appbar"
+            android:background="@color/talk_appbar"
             android:theme="?attr/actionBarPopupTheme"
             app:layout_scrollFlags="scroll|enterAlways"
-            app:navigationIconTint="@color/fontAppbar"
+            app:navigationIconTint="@color/talk_fontAppbar"
             app:popupTheme="@style/appActionBarPopupMenu"
-            app:titleTextColor="@color/fontAppbar"
+            app:titleTextColor="@color/talk_fontAppbar"
             tools:title="@string/translation" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:orientation="horizontal"
-        android:padding="@dimen/standard_padding">
+        android:padding="@dimen/talk_standard_padding">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/fromLanguageInputLayout"
@@ -57,7 +57,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <ImageView
-            android:layout_width="@dimen/standard_double_margin"
+            android:layout_width="@dimen/talk_standard_double_margin"
             android:layout_height="match_parent"
             android:contentDescription="@null"
             android:src="@drawable/ic_chevron_right" />
@@ -93,17 +93,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:paddingBottom="@dimen/standard_padding">
+                android:paddingBottom="@dimen/talk_standard_padding">
 
                 <TextView
                     android:id="@+id/original_message_textview"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/standard_margin"
-                    android:layout_marginEnd="@dimen/standard_margin"
+                    android:layout_marginStart="@dimen/talk_standard_margin"
+                    android:layout_marginEnd="@dimen/talk_standard_margin"
                     android:layout_weight="1"
                     android:background="@drawable/shape_grouped_incoming_message"
-                    android:padding="@dimen/dialog_padding"
+                    android:padding="@dimen/talk_dialog_padding"
                     android:scrollbars="vertical"
                     android:textColor="@color/nc_incoming_text_default"
                     android:textSize="@dimen/message_text_size"
@@ -113,8 +113,8 @@
                     android:id="@+id/translated_message_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/standard_margin"
-                    android:layout_marginEnd="@dimen/standard_margin"
+                    android:layout_marginStart="@dimen/talk_standard_margin"
+                    android:layout_marginEnd="@dimen/talk_standard_margin"
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:visibility="visible">
@@ -124,7 +124,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/shape_grouped_incoming_message"
-                        android:padding="@dimen/dialog_padding"
+                        android:padding="@dimen/talk_dialog_padding"
                         android:scrollbars="vertical"
                         android:textColor="@color/nc_incoming_text_default"
                         android:textSize="@dimen/message_text_size"
@@ -135,9 +135,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
-                        android:layout_marginTop="@dimen/standard_half_margin"
+                        android:layout_marginTop="@dimen/talk_standard_half_margin"
                         android:text="@string/translation_copy_translated_text"
-                        app:icon="@drawable/ic_content_copy" />
+                        app:icon="@drawable/talk_ic_content_copy" />
 
                 </LinearLayout>
 

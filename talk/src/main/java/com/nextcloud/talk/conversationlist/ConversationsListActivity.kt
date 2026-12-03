@@ -249,7 +249,7 @@ class ConversationsListActivity : BaseActivity() {
             credentials = credentials ?: "",
             showLogo = BrandingUtils.isOriginalNextcloudClient(applicationContext),
             viewThemeUtils = viewThemeUtils,
-            isShowEcosystem = appPreferences.isShowEcosystem && !resources.getBoolean(R.bool.is_branded_client),
+            isShowEcosystem = appPreferences.isShowEcosystem && !resources.getBoolean(R.bool.talk_is_branded_client),
             snackbarHostState = snackbarHostState,
             isMaintenanceModeFlow = isMaintenanceModeState,
             isOnlineFlow = networkMonitor.isOnline,
@@ -320,7 +320,7 @@ class ConversationsListActivity : BaseActivity() {
             },
             onThreadsClick = { openFollowedThreadsOverview() },
             onAvatarClick = {
-                if (resources.getBoolean(R.bool.multiaccount_support)) {
+                if (resources.getBoolean(R.bool.talk_multiaccount_support)) {
                     showChooseAccountDialog()
                 } else {
                     startActivity(Intent(context, SettingsActivity::class.java))
@@ -709,13 +709,13 @@ class ConversationsListActivity : BaseActivity() {
             .setCancelable(false)
             .setNegativeButton(R.string.close, null)
 
-        if (resources!!.getBoolean(R.bool.multiaccount_support) && userManager.users.blockingGet().size > 1) {
+        if (resources!!.getBoolean(R.bool.talk_multiaccount_support) && userManager.users.blockingGet().size > 1) {
             dialogBuilder.setPositiveButton(R.string.nc_switch_account) { _, _ ->
                 showChooseAccountDialog()
             }
         }
 
-        if (resources!!.getBoolean(R.bool.multiaccount_support)) {
+        if (resources!!.getBoolean(R.bool.talk_multiaccount_support)) {
             dialogBuilder.setNeutralButton(R.string.nc_account_chooser_add_account) { _, _ ->
                 val intent = Intent(this, ServerSelectionActivity::class.java)
                 intent.putExtra(ADD_ADDITIONAL_ACCOUNT, true)
@@ -1442,13 +1442,13 @@ class ConversationsListActivity : BaseActivity() {
                 }
             }
 
-        if (resources!!.getBoolean(R.bool.multiaccount_support) && userManager.users.blockingGet().size > 1) {
+        if (resources!!.getBoolean(R.bool.talk_multiaccount_support) && userManager.users.blockingGet().size > 1) {
             dialogBuilder.setNegativeButton(R.string.nc_switch_account) { _, _ ->
                 showChooseAccountDialog()
             }
         }
 
-        if (resources!!.getBoolean(R.bool.multiaccount_support)) {
+        if (resources!!.getBoolean(R.bool.talk_multiaccount_support)) {
             dialogBuilder.setNeutralButton(R.string.nc_account_chooser_add_account) { _, _ ->
                 val intent = Intent(this, ServerSelectionActivity::class.java)
                 intent.putExtra(ADD_ADDITIONAL_ACCOUNT, true)
@@ -1483,13 +1483,13 @@ class ConversationsListActivity : BaseActivity() {
                 deleteUserAndRestartApp()
             }
 
-        if (resources!!.getBoolean(R.bool.multiaccount_support) && userManager.users.blockingGet().size > 1) {
+        if (resources!!.getBoolean(R.bool.talk_multiaccount_support) && userManager.users.blockingGet().size > 1) {
             dialogBuilder.setNegativeButton(R.string.nc_switch_account) { _, _ ->
                 showChooseAccountDialog()
             }
         }
 
-        if (resources!!.getBoolean(R.bool.multiaccount_support)) {
+        if (resources!!.getBoolean(R.bool.talk_multiaccount_support)) {
             dialogBuilder.setNeutralButton(R.string.nc_account_chooser_add_account) { _, _ ->
                 val intent = Intent(this, ServerSelectionActivity::class.java)
                 intent.putExtra(ADD_ADDITIONAL_ACCOUNT, true)

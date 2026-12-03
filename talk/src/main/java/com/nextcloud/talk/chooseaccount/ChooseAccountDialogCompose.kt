@@ -481,7 +481,7 @@ private fun CurrentUserSection(
         )
         Spacer(modifier = Modifier.padding(end = 8.dp))
         Icon(
-            painterResource(id = R.drawable.ic_check_circle),
+            painterResource(id = R.drawable.talk_ic_check_circle),
             contentDescription = null,
             modifier = Modifier.size(32.dp),
             tint = colorScheme.primary
@@ -551,15 +551,15 @@ private fun EcosystemAppsSection(onFilesClick: () -> Unit, onNotesClick: () -> U
             onClick = onFilesClick
         )
         EcosystemAppItem(
-            iconRes = R.drawable.ic_notes,
-            label = stringResource(R.string.ecosystem_apps_notes),
-            contentDescription = stringResource(R.string.ecosystem_apps_notes),
+            iconRes = R.drawable.talk_ic_notes,
+            label = stringResource(R.string.talk_ecosystem_apps_notes),
+            contentDescription = stringResource(R.string.talk_ecosystem_apps_notes),
             onClick = onNotesClick
         )
         EcosystemAppItem(
-            iconRes = R.drawable.ic_more_apps,
-            label = stringResource(R.string.ecosystem_apps_more),
-            contentDescription = stringResource(R.string.ecosystem_apps_more),
+            iconRes = R.drawable.talk_ic_more_apps,
+            label = stringResource(R.string.talk_ecosystem_apps_more),
+            contentDescription = stringResource(R.string.talk_ecosystem_apps_more),
             onClick = onMoreClick
         )
     }
@@ -606,12 +606,12 @@ private fun StatusActionButtons(onSetOnlineStatusClick: () -> Unit, onSetStatusM
             Icon(
                 painter = painterResource(R.drawable.ic_check_circle_outlined),
                 contentDescription = null,
-                tint = colorResource(id = R.color.high_emphasis_text)
+                tint = colorResource(id = R.color.talk_high_emphasis_text)
             )
             Spacer(modifier = Modifier.padding(end = 8.dp))
             Text(
-                text = stringResource(R.string.online_status),
-                color = colorResource(id = R.color.high_emphasis_text),
+                text = stringResource(R.string.talk_online_status),
+                color = colorResource(id = R.color.talk_high_emphasis_text),
                 fontWeight = FontWeight.Bold
             )
         }
@@ -620,12 +620,12 @@ private fun StatusActionButtons(onSetOnlineStatusClick: () -> Unit, onSetStatusM
             Icon(
                 painter = painterResource(R.drawable.baseline_chat_bubble_outline_24),
                 contentDescription = null,
-                tint = colorResource(id = R.color.high_emphasis_text)
+                tint = colorResource(id = R.color.talk_high_emphasis_text)
             )
             Spacer(modifier = Modifier.padding(end = 8.dp))
             Text(
-                text = stringResource(R.string.status_message),
-                color = colorResource(id = R.color.high_emphasis_text),
+                text = stringResource(R.string.talk_status_message),
+                color = colorResource(id = R.color.talk_high_emphasis_text),
                 fontWeight = FontWeight.Bold
             )
         }
@@ -643,14 +643,14 @@ private fun OnlineActions(onAddAccountClick: () -> Unit, onOpenSettingsClick: ()
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    painterResource(R.drawable.ic_account_plus),
+                    painterResource(R.drawable.talk_ic_account_plus),
                     contentDescription = null,
-                    tint = colorResource(id = R.color.high_emphasis_text)
+                    tint = colorResource(id = R.color.talk_high_emphasis_text)
                 )
                 Spacer(Modifier.size(16.dp))
                 Text(
                     stringResource(R.string.nc_account_chooser_add_account),
-                    color = colorResource(id = R.color.high_emphasis_text),
+                    color = colorResource(id = R.color.talk_high_emphasis_text),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -665,14 +665,14 @@ private fun OnlineActions(onAddAccountClick: () -> Unit, onOpenSettingsClick: ()
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                painterResource(R.drawable.ic_settings),
+                painterResource(R.drawable.talk_ic_settings),
                 contentDescription = null,
-                tint = colorResource(id = R.color.high_emphasis_text)
+                tint = colorResource(id = R.color.talk_high_emphasis_text)
             )
             Spacer(Modifier.size(16.dp))
             Text(
                 stringResource(R.string.nc_settings),
-                color = colorResource(id = R.color.high_emphasis_text),
+                color = colorResource(id = R.color.talk_high_emphasis_text),
                 fontWeight = FontWeight.Bold
             )
         }

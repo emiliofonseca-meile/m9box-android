@@ -20,9 +20,9 @@ enum class StatusType(val string: String) {
     companion object {
         fun getDescription(value: String?, context: Context): String =
             when (value) {
-                DND.string -> context.getString(R.string.dnd)
-                BUSY.string -> context.getString(R.string.busy)
-                AWAY.string -> context.getString(R.string.away)
+                DND.string -> context.getString(R.string.talk_dnd)
+                BUSY.string -> context.getString(R.string.talk_busy)
+                AWAY.string -> context.getString(R.string.talk_away)
                 else -> ""
             }
     }

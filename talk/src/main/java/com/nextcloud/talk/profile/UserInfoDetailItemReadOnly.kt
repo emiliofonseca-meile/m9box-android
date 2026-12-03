@@ -107,7 +107,7 @@ private fun ScopeIcon(scope: Scope, hint: String) {
         Scope.PRIVATE -> R.drawable.ic_cellphone
         Scope.LOCAL -> R.drawable.ic_password
         Scope.FEDERATED -> R.drawable.ic_contacts
-        Scope.PUBLISHED -> R.drawable.ic_link
+        Scope.PUBLISHED -> R.drawable.talk_ic_link
     }
     Spacer(modifier = Modifier.width(16.dp))
     Icon(
@@ -127,7 +127,7 @@ private fun PreviewViewOnly() {
             Column {
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_user,
+                        R.drawable.talk_ic_user,
                         "John Doe",
                         stringResource(R.string.user_info_displayname),
                         Scope.PRIVATE
@@ -136,36 +136,36 @@ private fun PreviewViewOnly() {
                 )
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_phone,
+                        R.drawable.talk_ic_phone,
                         "+49 123 456 789 12",
-                        stringResource(R.string.user_info_phone),
+                        stringResource(R.string.talk_user_info_phone),
                         Scope.LOCAL
                     ),
                     position = UserInfoDetailItemPosition.MIDDLE
                 )
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_email,
+                        R.drawable.talk_ic_email,
                         "john@example.com",
-                        stringResource(R.string.user_info_email),
+                        stringResource(R.string.talk_user_info_email),
                         Scope.FEDERATED
                     ),
                     position = UserInfoDetailItemPosition.MIDDLE
                 )
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_map_marker,
+                        R.drawable.talk_ic_map_marker,
                         "Berlin, Germany",
-                        stringResource(R.string.user_info_address),
+                        stringResource(R.string.talk_user_info_address),
                         Scope.PUBLISHED
                     ),
                     position = UserInfoDetailItemPosition.MIDDLE
                 )
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_web,
+                        R.drawable.talk_ic_web,
                         "nextcloud.com",
-                        stringResource(R.string.user_info_website),
+                        stringResource(R.string.talk_user_info_website),
                         Scope.PRIVATE
                     ),
                     position = UserInfoDetailItemPosition.LAST
@@ -182,16 +182,16 @@ private fun PreviewRtl() {
         Surface {
             Column {
                 UserInfoDetailItemViewOnly(
-                    userInfo = UserInfoDetailItemData(R.drawable.ic_user, "جون دو", "الاسم الكامل", Scope.PRIVATE),
+                    userInfo = UserInfoDetailItemData(R.drawable.talk_ic_user, "جون دو", "الاسم الكامل", Scope.PRIVATE),
                     position = UserInfoDetailItemPosition.FIRST
                 )
                 UserInfoDetailItemViewOnly(
-                    userInfo = UserInfoDetailItemData(R.drawable.ic_phone, "٠١٢٣ ٤٥٦ ٧٨٩", "هاتف", Scope.LOCAL),
+                    userInfo = UserInfoDetailItemData(R.drawable.talk_ic_phone, "٠١٢٣ ٤٥٦ ٧٨٩", "هاتف", Scope.LOCAL),
                     position = UserInfoDetailItemPosition.MIDDLE
                 )
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_email,
+                        R.drawable.talk_ic_email,
                         "linda.de.long.family.name.to.render@example-length.com",
                         "بريد إلكتروني",
                         Scope.FEDERATED
@@ -201,7 +201,7 @@ private fun PreviewRtl() {
                 )
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_map_marker,
+                        R.drawable.talk_ic_map_marker,
                         "برلين، ألمانيا",
                         "العنوان",
                         Scope.PUBLISHED
@@ -210,7 +210,7 @@ private fun PreviewRtl() {
                 )
                 UserInfoDetailItemViewOnly(
                     userInfo = UserInfoDetailItemData(
-                        R.drawable.ic_web,
+                        R.drawable.talk_ic_web,
                         "nextcloud.com",
                         "الموقع الإلكتروني",
                         Scope.PRIVATE
@@ -218,7 +218,7 @@ private fun PreviewRtl() {
                     position = UserInfoDetailItemPosition.MIDDLE
                 )
                 UserInfoDetailItemViewOnly(
-                    userInfo = UserInfoDetailItemData(R.drawable.ic_twitter, "@nextcloud", "تويتر", Scope.LOCAL),
+                    userInfo = UserInfoDetailItemData(R.drawable.talk_ic_twitter, "@nextcloud", "تويتر", Scope.LOCAL),
                     position = UserInfoDetailItemPosition.LAST
                 )
             }

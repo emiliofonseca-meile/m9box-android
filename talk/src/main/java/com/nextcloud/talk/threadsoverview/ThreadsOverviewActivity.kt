@@ -86,7 +86,7 @@ class ThreadsOverviewActivity : BaseActivity() {
         appbarTitle = extras?.getString(KEY_APPBAR_TITLE).orEmpty()
 
         setContent {
-            val backgroundColor = colorResource(id = R.color.bg_default)
+            val backgroundColor = colorResource(id = R.color.talk_bg_default)
 
             MaterialTheme(
                 colorScheme = colorScheme

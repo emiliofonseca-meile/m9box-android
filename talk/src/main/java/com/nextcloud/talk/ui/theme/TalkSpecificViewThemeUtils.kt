@@ -94,7 +94,7 @@ class TalkSpecificViewThemeUtils @Inject constructor(
         }
         val bubbleDrawable = DisplayUtils.getMessageSelector(
             bgBubbleColor,
-            resources.getColor(R.color.transparent, null),
+            resources.getColor(R.color.talk_transparent, null),
             bgBubbleColor,
             bubbleResource
         )
@@ -118,7 +118,7 @@ class TalkSpecificViewThemeUtils @Inject constructor(
             }
             val bubbleDrawable = DisplayUtils.getMessageSelector(
                 bgBubbleColor,
-                ResourcesCompat.getColor(bubble.resources, R.color.transparent, null),
+                ResourcesCompat.getColor(bubble.resources, R.color.talk_transparent, null),
                 bgBubbleColor,
                 layout
             )
@@ -444,7 +444,7 @@ class TalkSpecificViewThemeUtils @Inject constructor(
     fun getTextColor(isOutgoingMessage: Boolean, isSelfReaction: Boolean, binding: ReactionsInsideMessageBinding): Int {
         return withScheme(binding.root) { scheme ->
             return@withScheme if (!isOutgoingMessage || isSelfReaction) {
-                ContextCompat.getColor(binding.root.context, R.color.high_emphasis_text)
+                ContextCompat.getColor(binding.root.context, R.color.talk_high_emphasis_text)
             } else {
                 dynamicColor.onSurfaceVariant().getArgb(scheme)
             }

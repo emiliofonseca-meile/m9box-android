@@ -9,13 +9,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:background="@color/white"
+    tools:background="@color/talk_white"
     tools:visibility="visible">
 
     <com.google.android.material.textview.MaterialTextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/standard_margin"
+        android:layout_margin="@dimen/talk_standard_margin"
         android:text="@string/ban_participant"
         android:textSize="@dimen/md_title_textsize" />
 
@@ -27,9 +27,9 @@
         android:id="@+id/ban_participant_profile"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/standard_margin"
-        android:layout_marginTop="@dimen/standard_quarter_margin"
-        android:layout_marginEnd="@dimen/standard_margin"
+        android:layout_marginStart="@dimen/talk_standard_margin"
+        android:layout_marginTop="@dimen/talk_standard_quarter_margin"
+        android:layout_marginEnd="@dimen/talk_standard_margin"
         android:animateLayoutChanges="true"
         tools:visibility="visible">
 
@@ -38,8 +38,8 @@
             android:layout_width="@dimen/avatar_size_big"
             android:layout_height="@dimen/avatar_size_big"
             android:layout_centerHorizontal="true"
-            android:layout_marginTop="@dimen/standard_margin"
-            android:contentDescription="@string/avatar"
+            android:layout_marginTop="@dimen/talk_standard_margin"
+            android:contentDescription="@string/talk_avatar"
             tools:src="@drawable/account_circle_48dp" />
 
         <androidx.emoji2.widget.EmojiTextView
@@ -59,7 +59,7 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/standard_margin"
+        android:layout_margin="@dimen/talk_standard_margin"
         android:hint="@string/internal_note">
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:inputType="textShortMessage"
             android:lines="1"
-            android:padding="@dimen/standard_half_padding" />
+            android:padding="@dimen/talk_standard_half_padding" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -79,16 +79,16 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/standard_half_margin"
+        android:layout_marginTop="@dimen/talk_standard_half_margin"
         android:gravity="end"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/dialog_padding"
-        android:paddingEnd="@dimen/dialog_padding"
+        android:paddingStart="@dimen/talk_dialog_padding"
+        android:paddingEnd="@dimen/talk_dialog_padding"
         android:paddingBottom="@dimen/dialog_padding_top_bottom">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_close"
-            style="@style/Button.Borderless"
+            style="@style/talk_Button.Borderless"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/min_size_clickable_area"
@@ -96,7 +96,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_ban"
-            style="@style/Button.Primary"
+            style="@style/talk_Button.Primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/min_size_clickable_area"

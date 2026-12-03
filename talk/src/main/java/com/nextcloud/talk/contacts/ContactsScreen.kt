@@ -66,7 +66,7 @@ fun ContactsScreen(contactsViewModel: ContactsViewModel, uiState: ContactsViewMo
         content = { paddingValues ->
             Column(
                 Modifier
-                    .background(colorResource(id = R.color.bg_default))
+                    .background(colorResource(id = R.color.talk_bg_default))
                     .padding(0.dp, paddingValues.calculateTopPadding(), 0.dp, paddingValues.calculateBottomPadding())
             ) {
                 if (!isAddParticipants) {

@@ -288,7 +288,7 @@ class SettingsActivity :
     }
 
     private fun setupEcosystemSetting() {
-        if (getResources().getBoolean(R.bool.is_branded_client)) {
+        if (getResources().getBoolean(R.bool.talk_is_branded_client)) {
             binding.settingsShowEcosystem.visibility = View.GONE
         } else {
             binding.settingsShowEcosystem.visibility = View.VISIBLE
@@ -435,7 +435,7 @@ class SettingsActivity :
                 binding.batteryOptimizationIgnored.text =
                     resources!!.getString(R.string.battery_optimization_ignored)
                 binding.batteryOptimizationIgnored.setTextColor(
-                    resources.getColor(R.color.high_emphasis_text, null)
+                    resources.getColor(R.color.talk_high_emphasis_text, null)
                 )
             } else {
                 binding.batteryOptimizationIgnored.text =
@@ -476,7 +476,7 @@ class SettingsActivity :
                     binding.ncDiagnosisNotificationPermissionSubtitle.text =
                         resources.getString(R.string.nc_settings_notifications_granted)
                     binding.ncDiagnosisNotificationPermissionSubtitle.setTextColor(
-                        resources.getColor(R.color.high_emphasis_text, null)
+                        resources.getColor(R.color.talk_high_emphasis_text, null)
                     )
                     binding.settingsCallSound.isEnabled = true
                     binding.settingsCallSound.alpha = ENABLED_ALPHA
@@ -530,7 +530,7 @@ class SettingsActivity :
                 binding.fullScreenIntentPermissionSubtitle.text =
                     resources.getString(R.string.full_screen_intent_permission_granted)
                 binding.fullScreenIntentPermissionSubtitle.setTextColor(
-                    resources.getColor(R.color.high_emphasis_text, null)
+                    resources.getColor(R.color.talk_high_emphasis_text, null)
                 )
             } else {
                 binding.fullScreenIntentPermissionSubtitle.text =
@@ -558,7 +558,7 @@ class SettingsActivity :
         if (NotificationUtils.isCallsNotificationChannelEnabled(this)) {
             val callRingtoneUri = getCallRingtoneUri(context, (appPreferences))
 
-            binding.callsRingtone.setTextColor(resources.getColor(R.color.high_emphasis_text, null))
+            binding.callsRingtone.setTextColor(resources.getColor(R.color.talk_high_emphasis_text, null))
             binding.callsRingtone.text = getRingtoneName(context, callRingtoneUri)
         } else {
             binding.callsRingtone.setTextColor(
@@ -573,7 +573,7 @@ class SettingsActivity :
 
         if (NotificationUtils.isMessagesNotificationChannelEnabled(this)) {
             val messageRingtoneUri = getMessageRingtoneUri(context, (appPreferences))
-            binding.messagesRingtone.setTextColor(resources.getColor(R.color.high_emphasis_text, null))
+            binding.messagesRingtone.setTextColor(resources.getColor(R.color.talk_high_emphasis_text, null))
             binding.messagesRingtone.text = getRingtoneName(context, messageRingtoneUri)
         } else {
             binding.messagesRingtone.setTextColor(

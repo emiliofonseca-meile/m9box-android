@@ -52,22 +52,22 @@ fun FederationInvitationHintCard(visible: Boolean, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = dimensionResource(R.dimen.standard_margin),
-                    vertical = dimensionResource(R.dimen.standard_half_margin)
+                    horizontal = dimensionResource(R.dimen.talk_standard_margin),
+                    vertical = dimensionResource(R.dimen.talk_standard_half_margin)
                 )
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(dimensionResource(R.dimen.standard_padding)),
+                    .padding(dimensionResource(R.dimen.talk_standard_padding)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_info_24px),
                     contentDescription = null,
-                    modifier = Modifier.size(dimensionResource(R.dimen.iconized_single_line_item_icon_size))
+                    modifier = Modifier.size(dimensionResource(R.dimen.talk_iconized_single_line_item_icon_size))
                 )
-                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.standard_half_margin)))
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.talk_standard_half_margin)))
                 Text(
                     text = stringResource(R.string.nc_federation_pending_invitation_hint),
                     style = MaterialTheme.typography.bodyMedium,

@@ -197,7 +197,7 @@ class SharedItemsActivity : BaseActivity() {
     }
 
     private fun showLoading() {
-        binding.emptyContainer.emptyListViewHeadline.text = getString(R.string.file_list_loading)
+        binding.emptyContainer.emptyListViewHeadline.text = getString(R.string.talk_file_list_loading)
         binding.emptyContainer.emptyListView.visibility = View.VISIBLE
     }
 

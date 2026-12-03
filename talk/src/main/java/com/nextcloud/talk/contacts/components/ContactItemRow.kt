@@ -89,7 +89,7 @@ fun ContactItemRow(contact: AutocompleteUser, contactsViewModel: ContactsViewMod
             if (isSelected) {
                 Spacer(modifier = Modifier.weight(1f))
                 Icon(
-                    imageVector = ImageVector.vectorResource(id = R.drawable.ic_check_circle),
+                    imageVector = ImageVector.vectorResource(id = R.drawable.talk_ic_check_circle),
                     contentDescription = stringResource(R.string.selected_list_item),
                     tint = Color.Blue,
                     modifier = Modifier.padding(end = 8.dp)

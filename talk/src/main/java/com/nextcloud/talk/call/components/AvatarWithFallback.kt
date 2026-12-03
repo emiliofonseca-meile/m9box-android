@@ -53,7 +53,7 @@ fun AvatarWithFallback(participant: ParticipantUiState, displayName: String, mod
             if (avatarUrl.isNotEmpty()) {
                 AsyncImage(
                     model = avatarUrl,
-                    contentDescription = stringResource(R.string.avatar),
+                    contentDescription = stringResource(R.string.talk_avatar),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()

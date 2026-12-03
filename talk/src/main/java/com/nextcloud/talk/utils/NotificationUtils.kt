@@ -89,7 +89,7 @@ object NotificationUtils {
 
             channel.description = notificationChannel.description
             channel.enableLights(true)
-            channel.lightColor = R.color.colorPrimary
+            channel.lightColor = R.color.talk_colorPrimary
             channel.setSound(sound, audioAttributes)
             channel.setBypassDnd(false)
 

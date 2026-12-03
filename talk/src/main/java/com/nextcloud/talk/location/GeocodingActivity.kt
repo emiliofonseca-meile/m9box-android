@@ -53,8 +53,8 @@ class GeocodingActivity : BaseActivity() {
             viewModel.setQuery(query)
         }
 
-        val baseUrl = getString(R.string.osm_geocoder_url)
-        val email = context.getString(R.string.osm_geocoder_contact)
+        val baseUrl = getString(R.string.talk_osm_geocoder_url)
+        val email = context.getString(R.string.talk_osm_geocoder_contact)
         TalkJsonNominatimClient(baseUrl, okHttpClient, email)
 
         setContent {

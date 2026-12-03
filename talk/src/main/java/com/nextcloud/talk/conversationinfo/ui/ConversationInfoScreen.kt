@@ -299,7 +299,7 @@ private fun HeaderAvatar(avatarUrl: String?) {
         ) {
             Icon(
                 painter = painterResource(R.drawable.account_circle_48dp),
-                contentDescription = stringResource(R.string.avatar),
+                contentDescription = stringResource(R.string.talk_avatar),
                 modifier = Modifier.size(80.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -315,7 +315,7 @@ private fun HeaderAvatar(avatarUrl: String?) {
         var lastPainter by remember { mutableStateOf<Painter?>(null) }
         AsyncImage(
             model = request,
-            contentDescription = stringResource(R.string.avatar),
+            contentDescription = stringResource(R.string.talk_avatar),
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape),
@@ -576,7 +576,7 @@ private fun GuestAccessSection(state: ConversationInfoUiState, callbacks: Conver
     if (state.showResendInvitations) {
         ClickableIconRow(
             title = stringResource(R.string.nc_guest_access_resend_invitations),
-            iconRes = R.drawable.ic_email,
+            iconRes = R.drawable.talk_ic_email,
             onClick = callbacks.onResendInvitationsClick
         )
     }
@@ -661,7 +661,7 @@ private fun ParticipantsSectionHeader(state: ConversationInfoUiState, callbacks:
     if (state.showAddParticipants) {
         ClickableIconRow(
             title = stringResource(R.string.nc_participants_add),
-            iconRes = R.drawable.ic_account_plus,
+            iconRes = R.drawable.talk_ic_account_plus,
             onClick = callbacks.onAddParticipantsClick
         )
     }
@@ -763,7 +763,7 @@ private fun ParticipantAvatarImage(
             }
             AsyncImage(
                 model = request,
-                contentDescription = stringResource(R.string.avatar),
+                contentDescription = stringResource(R.string.talk_avatar),
                 contentScale = ContentScale.Crop,
                 placeholder = painterResource(R.drawable.account_circle_48dp),
                 error = painterResource(R.drawable.account_circle_48dp),
@@ -773,7 +773,7 @@ private fun ParticipantAvatarImage(
         is ParticipantAvatarContent.Res -> {
             AsyncImage(
                 model = avatarContent.resId,
-                contentDescription = stringResource(R.string.avatar),
+                contentDescription = stringResource(R.string.talk_avatar),
                 contentScale = ContentScale.Crop,
                 modifier = modifier.clip(CircleShape)
             )
@@ -787,7 +787,7 @@ private fun ParticipantAvatarImage(
             ) {
                 Icon(
                     painter = painterResource(avatarContent.resId),
-                    contentDescription = stringResource(R.string.avatar),
+                    contentDescription = stringResource(R.string.talk_avatar),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -797,7 +797,7 @@ private fun ParticipantAvatarImage(
             Box(
                 modifier = modifier
                     .clip(CircleShape)
-                    .background(colorResource(R.color.grey_600)),
+                    .background(colorResource(R.color.talk_grey_600)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -822,9 +822,9 @@ private fun ParticipantStatusOverlay(status: String?, modifier: Modifier = Modif
         if (LocalInspectionMode.current) {
             val drawableRes = when (status) {
                 StatusType.ONLINE.string -> R.drawable.online_status
-                StatusType.AWAY.string -> R.drawable.ic_user_status_away
-                StatusType.BUSY.string -> R.drawable.ic_user_status_busy
-                StatusType.DND.string -> R.drawable.ic_user_status_dnd
+                StatusType.AWAY.string -> R.drawable.talk_ic_user_status_away
+                StatusType.BUSY.string -> R.drawable.talk_ic_user_status_busy
+                StatusType.DND.string -> R.drawable.talk_ic_user_status_dnd
                 else -> null
             } ?: return
             Icon(
@@ -873,9 +873,9 @@ private fun participantEffectiveStatus(participant: Participant): String {
     val explicit = participant.statusMessage
     if (!explicit.isNullOrEmpty()) return explicit
     return when (participant.status) {
-        StatusType.DND.string -> stringResource(R.string.dnd)
-        StatusType.BUSY.string -> stringResource(R.string.busy)
-        StatusType.AWAY.string -> stringResource(R.string.away)
+        StatusType.DND.string -> stringResource(R.string.talk_dnd)
+        StatusType.BUSY.string -> stringResource(R.string.talk_busy)
+        StatusType.AWAY.string -> stringResource(R.string.talk_away)
         else -> ""
     }
 }
@@ -967,7 +967,7 @@ private fun ParticipantItemRow(
 ) {
     val participant = model.participant
     val nameColor = if (model.isOnline) {
-        colorResource(R.color.high_emphasis_text)
+        colorResource(R.color.talk_high_emphasis_text)
     } else {
         colorResource(R.color.medium_emphasis_text)
     }

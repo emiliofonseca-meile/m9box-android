@@ -8,40 +8,40 @@
 <resources>
 
     <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="talk_AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="android:panelFullBackground">@color/colorPrimary</item>
+        <item name="colorPrimary">@color/talk_colorPrimary</item>
+        <item name="colorPrimaryDark">@color/talk_colorPrimaryDark</item>
+        <item name="colorAccent">@color/talk_colorAccent</item>
+        <item name="android:panelFullBackground">@color/talk_colorPrimary</item>
         <item name="android:itemBackground">@color/nc_outcoming_text_default</item>
         <item name="android:textColor">@color/conversation_item_header</item>
-        <item name="android:textColorPrimary">@color/high_emphasis_text</item>
+        <item name="android:textColorPrimary">@color/talk_high_emphasis_text</item>
         <item name="android:textColorSecondary">@color/medium_emphasis_text</item>
         <item name="android:textColorTertiary">@color/low_emphasis_text</item>
-        <item name="actionBarPopupTheme">@style/ThemeOverlay.AppTheme.PopupMenu</item>
+        <item name="actionBarPopupTheme">@style/talk_ThemeOverlay.AppTheme.PopupMenu</item>
         <item name="android:actionMenuTextAppearance">@style/menuTextAppearance</item>
         <item name="searchViewStyle">@style/SearchView</item>
-        <item name="android:navigationBarColor">@color/bg_default</item>
+        <item name="android:navigationBarColor">@color/talk_bg_default</item>
         <item name="android:seekBarStyle">@style/Nextcloud.Material.Incoming.SeekBar</item>
         <item name="seekBarStyle">@style/Nextcloud.Material.Incoming.SeekBar</item>
-        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.App.BottomSheetDialog</item>
+        <item name="bottomSheetDialogTheme">@style/talk_ThemeOverlay.App.BottomSheetDialog</item>
         <item name="popupMenuStyle">@style/ChatSendButtonMenu</item>
         <item name="dialogCornerRadius">@dimen/dialogBorderRadius</item>
-        <item name="android:windowBackground">@color/bg_default</item>
+        <item name="android:windowBackground">@color/talk_bg_default</item>
 <!--        <item name="android:windowTranslucentStatus">false</item>-->
 <!--        <item name="android:windowDrawsSystemBarBackgrounds">true</item>-->
 <!--        <item name="android:statusBarColor">@android:color/transparent</item>-->
     </style>
 
-    <style name="ThemeOverlay.AppTheme.PopupMenu" parent="ThemeOverlay.Material3.Dark">
-        <item name="android:colorBackground">@color/bg_default</item>
-        <item name="colorSurface">@color/bg_default</item>
-        <item name="android:textColorPrimary">@color/high_emphasis_text</item>
-        <item name="android:textColor">@color/high_emphasis_text</item>
-        <item name="android:textColorSecondary">@color/fontAppbar</item>
-        <item name="android:textColorHint">@color/fontSecondaryAppbar</item>
-        <item name="iconTint">@color/fontAppbar</item>
+    <style name="talk_ThemeOverlay.AppTheme.PopupMenu" parent="ThemeOverlay.Material3.Dark">
+        <item name="android:colorBackground">@color/talk_bg_default</item>
+        <item name="colorSurface">@color/talk_bg_default</item>
+        <item name="android:textColorPrimary">@color/talk_high_emphasis_text</item>
+        <item name="android:textColor">@color/talk_high_emphasis_text</item>
+        <item name="android:textColorSecondary">@color/talk_fontAppbar</item>
+        <item name="android:textColorHint">@color/talk_fontSecondaryAppbar</item>
+        <item name="iconTint">@color/talk_fontAppbar</item>
     </style>
 
     <style name="ImagePickerTheme.NonFullScreen" parent="Theme.Material3.DayNight.NoActionBar">
@@ -54,7 +54,7 @@
          is used, its background and selected-category tab color are additionally set to
          the live themed color at runtime (see themeEmojiPickerCategoryTabs). -->
     <style name="ThemeOverlay.App.EmojiPicker" parent="">
-        <item name="android:textColorPrimary">@color/high_emphasis_text</item>
+        <item name="android:textColorPrimary">@color/talk_high_emphasis_text</item>
         <item name="android:textColorSecondary">@color/medium_emphasis_text</item>
         <item name="android:colorAccent">?attr/colorPrimary</item>
     </style>
@@ -79,17 +79,17 @@
 
     <style name="ChatSendButtonMenu" parent="@style/Widget.Material3.PopupMenu">
         <item name="android:dropDownVerticalOffset">-90dp</item>
-        <item name="android:colorPrimary">@color/fg_inverse</item>
-        <item name="android:textColorSecondary">@color/fontAppbar</item>
-        <item name="android:itemBackground">@color/appbar</item>
-        <item name="android:background">@color/appbar</item>
-        <item name="android:textColor">@color/high_emphasis_text</item>
-        <item name="iconTint">@color/fontAppbar</item>
+        <item name="android:colorPrimary">@color/talk_fg_inverse</item>
+        <item name="android:textColorSecondary">@color/talk_fontAppbar</item>
+        <item name="android:itemBackground">@color/talk_appbar</item>
+        <item name="android:background">@color/talk_appbar</item>
+        <item name="android:textColor">@color/talk_high_emphasis_text</item>
+        <item name="iconTint">@color/talk_fontAppbar</item>
     </style>
 
     <style name="CallButtonMenu" parent="@style/ChatSendButtonMenu" />
 
-    <style name="ThemeOverlay.App.BottomSheetDialog" parent="ThemeOverlay.Material3.DayNight.BottomSheetDialog">
+    <style name="talk_ThemeOverlay.App.BottomSheetDialog" parent="ThemeOverlay.Material3.DayNight.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Talk.BottomSheetDialog</item>
     </style>
 
@@ -111,11 +111,11 @@
     </style>
 
     <style name="ListItem">
-        <item name="android:textColor">@color/high_emphasis_text</item>
+        <item name="android:textColor">@color/talk_high_emphasis_text</item>
         <item name="android:textSize">16sp</item>
     </style>
 
-    <style name="ChipIncomingTextAppearance" parent="TextAppearance.MaterialComponents.Chip">
+    <style name="talk_ChipIncomingTextAppearance" parent="TextAppearance.MaterialComponents.Chip">
         <item name="android:textColor">#de000000</item>
         <item name="android:textSize">@dimen/chat_text_size</item>
     </style>
@@ -131,13 +131,13 @@
     </style>
 
     <style name="appActionBarPopupMenu" parent="@style/Widget.Material3.PopupMenu.Overflow">
-        <item name="android:colorPrimary">@color/fg_inverse</item>
-        <item name="android:textColorSecondary">@color/fontAppbar</item>
-        <item name="android:itemBackground">@color/appbar</item>
-        <item name="android:background">@color/appbar</item>
-        <item name="android:backgroundTint">@color/appbar</item>
-        <item name="android:textColor">@color/high_emphasis_text</item>
-        <item name="iconTint">@color/fontAppbar</item>
+        <item name="android:colorPrimary">@color/talk_fg_inverse</item>
+        <item name="android:textColorSecondary">@color/talk_fontAppbar</item>
+        <item name="android:itemBackground">@color/talk_appbar</item>
+        <item name="android:background">@color/talk_appbar</item>
+        <item name="android:backgroundTint">@color/talk_appbar</item>
+        <item name="android:textColor">@color/talk_high_emphasis_text</item>
+        <item name="iconTint">@color/talk_fontAppbar</item>
     </style>
 
     <style name="menuTextAppearance" parent="TextAppearance.AppCompat.Widget.ActionBar.Menu">
@@ -148,31 +148,31 @@
         <!-- Close button icon -->
         <item name="closeIcon">@drawable/ic_close_search</item>
         <!-- Search button icon -->
-        <item name="searchIcon">@drawable/ic_search_grey</item>
+        <item name="searchIcon">@drawable/talk_ic_search_grey</item>
         <!-- Layout for query suggestion rows // unused for now, staying with the standard layout -->
         <!--<item name="suggestionRowLayout">...</item>-->
-        <item name="submitBackground">@color/appbar</item>
-        <item name="queryBackground">@color/appbar</item>
+        <item name="submitBackground">@color/talk_appbar</item>
+        <item name="queryBackground">@color/talk_appbar</item>
         <item name="searchHintIcon">@null</item>
     </style>
 
-    <style name="Button" parent="Widget.Material3.Button.UnelevatedButton">
-        <item name="colorButtonNormal">@color/colorPrimary</item>
-        <item name="android:textColor">@color/white</item>
+    <style name="talk_Button" parent="Widget.Material3.Button.UnelevatedButton">
+        <item name="colorButtonNormal">@color/talk_colorPrimary</item>
+        <item name="android:textColor">@color/talk_white</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:typeface">sans</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Button.Primary" parent="Button">
-        <item name="colorButtonNormal">@color/colorPrimary</item>
-        <item name="android:textColor">@color/white</item>
+    <style name="talk_Button.Primary" parent="talk_Button">
+        <item name="colorButtonNormal">@color/talk_colorPrimary</item>
+        <item name="android:textColor">@color/talk_white</item>
         <item name="android:typeface">sans</item>
         <item name="android:textStyle">bold</item>
         <item name="android:layout_gravity">center_vertical</item>
     </style>
 
-    <style name="Widget.AppTheme.Button.IconButton" parent="Widget.Material3.Button.TextButton">
+    <style name="talk_Widget.AppTheme.Button.IconButton" parent="Widget.Material3.Button.TextButton">
         <item name="android:minWidth">0dp</item>
         <item name="android:insetLeft">0dp</item>
         <item name="android:insetTop">0dp</item>
@@ -192,100 +192,100 @@
         <item name="iconPadding">0dp</item>
     </style>
 
-    <style name="Button.Borderless" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textColor">@drawable/borderless_btn</item>
+    <style name="talk_Button.Borderless" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@drawable/talk_borderless_btn</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:typeface">sans</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Widget.App.Login.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="colorControlActivated">@color/white</item>
-        <item name="colorControlHighlight">@color/white</item>
-        <item name="materialThemeOverlay">@style/ThemeOverlay.App.Login.TextInputLayout</item>
+    <style name="talk_Widget.App.Login.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="colorControlActivated">@color/talk_white</item>
+        <item name="colorControlHighlight">@color/talk_white</item>
+        <item name="materialThemeOverlay">@style/talk_ThemeOverlay.App.Login.TextInputLayout</item>
         <item name="shapeAppearance">@style/ShapeAppearance.MaterialComponents.SmallComponent</item>
-        <item name="hintTextColor">@color/white</item>
-        <item name="helperTextTextColor">@color/white</item>
+        <item name="hintTextColor">@color/talk_white</item>
+        <item name="helperTextTextColor">@color/talk_white</item>
     </style>
 
-    <style name="ThemeOverlay.App.Login.TextInputLayout" parent="">
-        <item name="colorPrimary">@color/white</item>
-        <item name="colorOnSurface">@color/white</item>
+    <style name="talk_ThemeOverlay.App.Login.TextInputLayout" parent="">
+        <item name="colorPrimary">@color/talk_white</item>
+        <item name="colorOnSurface">@color/talk_white</item>
         <item name="colorError">@color/nc_darkRed</item>
         <item name="textAppearanceSubtitle1">@style/TextAppearance.MaterialComponents.Subtitle1</item>
         <item name="textAppearanceCaption">@style/TextAppearance.MaterialComponents.Caption</item>
         <item name="editTextStyle">@style/Widget.MaterialComponents.TextInputEditText.OutlinedBox</item>
     </style>
 
-    <style name="TextInputLayoutLogin" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">@color/white</item>
-        <item name="boxStrokeErrorColor">@color/white</item>
-        <item name="hintTextAppearance">@style/HintTextLogin</item>
-        <item name="errorTextAppearance">@style/HintTextLogin</item>
-        <item name="android:colorPrimary">@color/white</item>
+    <style name="talk_TextInputLayoutLogin" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/talk_white</item>
+        <item name="boxStrokeErrorColor">@color/talk_white</item>
+        <item name="hintTextAppearance">@style/talk_HintTextLogin</item>
+        <item name="errorTextAppearance">@style/talk_HintTextLogin</item>
+        <item name="android:colorPrimary">@color/talk_white</item>
         <!-- Theme attributes -->
         <item name="android:textColorHint">#80FFFFFF</item>
-        <item name="colorControlNormal">@color/white</item>
-        <item name="colorControlActivated">@color/white</item>
+        <item name="colorControlNormal">@color/talk_white</item>
+        <item name="colorControlActivated">@color/talk_white</item>
     </style>
 
-    <style name="HintTextLogin" parent="TextAppearance.AppCompat">
-        <item name="android:textColor">@color/white</item>
+    <style name="talk_HintTextLogin" parent="TextAppearance.AppCompat">
+        <item name="android:textColor">@color/talk_white</item>
     </style>
 
     <style name="FullScreenImageTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:navigationBarColor">@color/transparent</item>
-        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:windowBackground">@color/talk_black</item>
+        <item name="android:navigationBarColor">@color/talk_transparent</item>
+        <item name="android:statusBarColor">@color/talk_transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">true</item>
-        <item name="colorSurface">@color/bg_default</item>
+        <item name="colorSurface">@color/talk_bg_default</item>
         <item name="alertDialogTheme">@style/Theme.AppCompat.DayNight.Dialog</item>
         <item name="android:alertDialogTheme">?alertDialogTheme</item>
     </style>
 
     <style name="FullScreenMediaTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:navigationBarColor">@color/transparent</item>
-        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:windowBackground">@color/talk_black</item>
+        <item name="android:navigationBarColor">@color/talk_transparent</item>
+        <item name="android:statusBarColor">@color/talk_transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">true</item>
-        <item name="colorSurface">@color/bg_default</item>
+        <item name="colorSurface">@color/talk_bg_default</item>
         <item name="alertDialogTheme">@style/Theme.AppCompat.DayNight.Dialog</item>
         <item name="android:alertDialogTheme">?alertDialogTheme</item>
     </style>
 
     <style name="TextInputLayoutTheme" parent="Theme.AppCompat">
-        <item name="colorSurface">@color/bg_default</item>
+        <item name="colorSurface">@color/talk_bg_default</item>
     </style>
 
-    <style name="FullScreenTextTheme" parent="AppTheme">
-        <item name="android:navigationBarColor">@color/bg_default</item>
+    <style name="FullScreenTextTheme" parent="talk_AppTheme">
+        <item name="android:navigationBarColor">@color/talk_bg_default</item>
     </style>
 
     <!-- Launch screen -->
-    <style name="AppTheme.Launcher">
+    <style name="talk_AppTheme.Launcher">
         <item name="android:windowBackground">@drawable/launch_screen</item>
-        <item name="android:statusBarColor">@color/colorPrimary</item>
-        <item name="android:navigationBarColor">@color/colorPrimary</item>
+        <item name="android:statusBarColor">@color/talk_colorPrimary</item>
+        <item name="android:navigationBarColor">@color/talk_colorPrimary</item>
     </style>
 
     <!-- Call Launch screen -->
-    <style name="AppTheme.CallLauncher">
+    <style name="talk_AppTheme.CallLauncher">
         <item name="android:windowBackground">@color/grey950</item>
         <item name="android:statusBarColor">@color/grey950</item>
         <item name="android:navigationBarColor">@color/grey950</item>
     </style>
 
-    <style name="Nextcloud.Material.TextButton" parent="Widget.Material3.Button.TextButton.Icon">
+    <style name="talk_Nextcloud.Material.TextButton" parent="Widget.Material3.Button.TextButton.Icon">
         <item name="android:typeface">sans</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Nextcloud.Material.Incoming.SeekBar" parent="Widget.AppCompat.SeekBar">
         <item name="android:progressBackgroundTint">@color/medium_emphasis_text</item>
-        <item name="android:progressTint">@color/colorPrimary</item>
-        <item name="android:colorControlActivated">@color/colorPrimary</item>
+        <item name="android:progressTint">@color/talk_colorPrimary</item>
+        <item name="android:colorControlActivated">@color/talk_colorPrimary</item>
     </style>
 
     <style name="Nextcloud.Material.Outgoing.SeekBar" parent="Widget.AppCompat.SeekBar">
@@ -303,9 +303,9 @@
         <item name="cornerSizeBottomLeft">0dp</item>
     </style>
 
-    <style name="OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="colorAccent">@color/transparent</item>
-        <item name="android:textColor">@color/colorPrimaryDark</item>
+    <style name="talk_OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="colorAccent">@color/talk_transparent</item>
+        <item name="android:textColor">@color/talk_colorPrimaryDark</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:typeface">sans</item>
         <item name="android:textStyle">bold</item>

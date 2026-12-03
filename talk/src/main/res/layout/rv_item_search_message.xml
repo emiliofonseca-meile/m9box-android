@@ -14,7 +14,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/double_margin_between_elements"
-    tools:background="@color/white">
+    tools:background="@color/talk_white">
 
     <ImageView
         android:id="@+id/thumbnail"
@@ -34,7 +34,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/conversation_item_header"
-        android:textSize="@dimen/two_line_primary_text_size"
+        android:textSize="@dimen/talk_two_line_primary_text_size"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/thumbnail"
         app:layout_constraintTop_toTopOf="parent"

@@ -10,9 +10,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="@dimen/standard_padding"
+    android:padding="@dimen/talk_standard_padding"
     android:orientation="vertical"
-    tools:background="@color/white">
+    tools:background="@color/talk_white">
 
     <LinearLayout
         android:layout_width="match_parent"

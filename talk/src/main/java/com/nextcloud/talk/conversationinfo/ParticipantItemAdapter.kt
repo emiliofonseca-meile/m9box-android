@@ -162,7 +162,7 @@ class ParticipantItemAdapter(
             binding.nameText.setTextColor(
                 ResourcesCompat.getColor(
                     binding.nameText.context.resources,
-                    R.color.high_emphasis_text,
+                    R.color.talk_high_emphasis_text,
                     null
                 )
             )
@@ -243,7 +243,7 @@ class ParticipantItemAdapter(
                 model.status,
                 NO_ICON,
                 size,
-                context.resources.getColor(R.color.bg_default),
+                context.resources.getColor(R.color.talk_bg_default),
                 context
             )
         )
@@ -261,15 +261,15 @@ class ParticipantItemAdapter(
         }
         if (model.status != null && model.status == StatusType.DND.string) {
             if (model.statusMessage == null || model.statusMessage!!.isEmpty()) {
-                binding.conversationInfoStatusMessage.setText(R.string.dnd)
+                binding.conversationInfoStatusMessage.setText(R.string.talk_dnd)
             }
         } else if (model.status != null && model.status == StatusType.BUSY.string) {
             if (model.statusMessage == null || model.statusMessage!!.isEmpty()) {
-                binding.conversationInfoStatusMessage.setText(R.string.busy)
+                binding.conversationInfoStatusMessage.setText(R.string.talk_busy)
             }
         } else if (model.status != null && model.status == StatusType.AWAY.string) {
             if (model.statusMessage == null || model.statusMessage!!.isEmpty()) {
-                binding.conversationInfoStatusMessage.setText(R.string.away)
+                binding.conversationInfoStatusMessage.setText(R.string.talk_away)
             }
         }
     }

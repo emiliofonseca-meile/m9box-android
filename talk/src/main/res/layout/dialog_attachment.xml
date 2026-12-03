@@ -12,7 +12,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingBottom="@dimen/standard_half_padding">
+    android:paddingBottom="@dimen/talk_standard_half_padding">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:id="@+id/bottom_sheet_drag_handle"
@@ -26,16 +26,16 @@
         android:gravity="start|center_vertical"
         android:paddingStart="@dimen/standard_dialog_padding"
         android:paddingEnd="@dimen/standard_dialog_padding"
-        android:paddingBottom="@dimen/standard_padding"
+        android:paddingBottom="@dimen/talk_standard_padding"
         android:text="@string/nc_add_file"
         android:textAlignment="viewStart"
-        android:textColor="@color/high_emphasis_text"
+        android:textColor="@color/talk_high_emphasis_text"
         android:textSize="@dimen/bottom_sheet_title_size" />
 
     <LinearLayout
         android:id="@+id/menu_attach_picture_from_cam"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -57,18 +57,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/nc_upload_picture_from_cam"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/menu_attach_video_from_cam"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -90,18 +90,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/nc_upload_video_from_cam"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/menu_attach_file_from_gallery"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -123,18 +123,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/nc_gallery"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/menu_attach_file_from_local"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -156,18 +156,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/nc_upload_from_device"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/menu_attach_file_from_cloud"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -189,10 +189,10 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size"
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size"
             tools:text="Share from Nextcloud" />
 
     </LinearLayout>
@@ -201,13 +201,13 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginStart="72dp"
-        android:layout_marginEnd="@dimen/zero"
+        android:layout_marginEnd="@dimen/talk_zero"
         android:background="@color/low_emphasis_text"/>
 
     <LinearLayout
         android:id="@+id/menu_create_thread"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -229,18 +229,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/start_thread"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/menu_attach_poll"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -262,18 +262,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/nc_create_poll"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/menu_share_location"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -295,18 +295,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/nc_share_location"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/menu_attach_contact"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_item_height"
+        android:layout_height="@dimen/talk_bottom_sheet_item_height"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -328,11 +328,11 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:paddingStart="@dimen/standard_dialog_padding"
-            android:paddingEnd="@dimen/zero"
+            android:paddingEnd="@dimen/talk_zero"
             android:text="@string/nc_share_contact"
             android:textAlignment="viewStart"
-            android:textColor="@color/high_emphasis_text"
-            android:textSize="@dimen/bottom_sheet_text_size" />
+            android:textColor="@color/talk_high_emphasis_text"
+            android:textSize="@dimen/talk_bottom_sheet_text_size" />
 
     </LinearLayout>
 

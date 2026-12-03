@@ -10,14 +10,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/standard_half_margin"
-    android:layout_marginTop="@dimen/standard_margin">
+    android:layout_marginBottom="@dimen/talk_standard_half_margin"
+    android:layout_marginTop="@dimen/talk_standard_margin">
 
     <ImageView
         android:id="@+id/avatar_view"
         android:layout_width="@dimen/small_item_height"
         android:layout_height="@dimen/small_item_height"
-        android:layout_marginStart="@dimen/standard_margin"
+        android:layout_marginStart="@dimen/talk_standard_margin"
         android:contentDescription="@null"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -26,9 +26,9 @@
         android:id="@+id/participant_status_emoji"
         android:layout_width="22dp"
         android:layout_height="wrap_content"
-        android:background="@color/transparent"
+        android:background="@color/talk_transparent"
         android:gravity="center|start"
-        android:text="@string/default_emoji"
+        android:text="@string/talk_default_emoji"
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="@+id/name_text"
         app:layout_constraintTop_toBottomOf="@+id/name_text" />
@@ -47,7 +47,7 @@
         android:id="@+id/name_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/standard_margin"
+        android:layout_marginStart="@dimen/talk_standard_margin"
         android:layout_marginTop="2dp"
         android:singleLine="true"
         android:textAlignment="viewStart"
@@ -93,8 +93,8 @@
         android:id="@+id/videoCallIcon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/standard_half_margin"
-        android:layout_marginEnd="@dimen/standard_half_margin"
+        android:layout_marginTop="@dimen/talk_standard_half_margin"
+        android:layout_marginEnd="@dimen/talk_standard_half_margin"
         android:contentDescription="@null"
         android:src="@drawable/ic_videocam_grey_600_24dp"
         android:visibility="gone"

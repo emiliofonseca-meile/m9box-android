@@ -765,7 +765,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         val notificationBuilder = NotificationCompat.Builder(context!!, "1")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(category)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.talk_ic_notification)
             .setContentTitle(contentTitle)
             .setContentText(contentText)
             .setSubText(baseUrl)
@@ -773,7 +773,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             .setShowWhen(true)
             .setContentIntent(pendingIntent)
             .setAutoCancel(autoCancelOnClick)
-            .setColor(context!!.resources.getColor(R.color.colorPrimary, null))
+            .setColor(context!!.resources.getColor(R.color.talk_colorPrimary, null))
 
         val notificationInfoBundle = Bundle()
         notificationInfoBundle.putLong(KEY_INTERNAL_USER_ID, user.id!!)
@@ -828,7 +828,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
                 else -> // assuming one2one
                     largeIcon = if (TYPE_CHAT == pushMessage.type || TYPE_ROOM == pushMessage.type) {
-                        ContextCompat.getDrawable(context!!, R.drawable.ic_comment)?.toBitmap()!!
+                        ContextCompat.getDrawable(context!!, R.drawable.talk_ic_comment)?.toBitmap()!!
                     } else if (TYPE_REMINDER == pushMessage.type) {
                         ContextCompat.getDrawable(context!!, R.drawable.ic_timer_black_24dp)?.toBitmap()!!
                     } else {
@@ -1081,7 +1081,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         }
         val dismissPendingIntent = PendingIntent.getBroadcast(context, systemNotificationId, dismissIntent, intentFlag)
 
-        val dismissAction = NotificationCompat.Action.Builder(R.drawable.ic_delete, dismissLabel, dismissPendingIntent)
+        val dismissAction = NotificationCompat.Action.Builder(R.drawable.talk_ic_delete, dismissLabel, dismissPendingIntent)
             .setShowsUserInterface(false)
             .setAllowGeneratedReplies(true)
             .build()
@@ -1121,7 +1121,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         )
 
         val shareRecordingAction = NotificationCompat.Action.Builder(
-            R.drawable.ic_delete,
+            R.drawable.talk_ic_delete,
             shareToChatLabel,
             shareRecordingPendingIntent
         )

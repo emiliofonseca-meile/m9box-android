@@ -20,7 +20,7 @@ import android.widget.TextView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.nextcloud.talk.application.NextcloudTalkApplication;
-import com.nextcloud.talk.databinding.SortingOrderFragmentBinding;
+import com.nextcloud.talk.databinding.TalkSortingOrderFragmentBinding;
 import com.nextcloud.talk.ui.theme.ViewThemeUtils;
 import com.nextcloud.talk.utils.FileSortOrder;
 import com.nextcloud.talk.utils.preferences.AppPreferences;
@@ -51,7 +51,7 @@ public class SortingOrderDialogFragment extends DialogFragment implements View.O
     @Inject
     ViewThemeUtils viewThemeUtils;
 
-    private SortingOrderFragmentBinding binding;
+    private TalkSortingOrderFragmentBinding binding;
     private View dialogView;
 
     private List<View> taggedViews;
@@ -83,7 +83,7 @@ public class SortingOrderDialogFragment extends DialogFragment implements View.O
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        binding = SortingOrderFragmentBinding.inflate(getLayoutInflater());
+        binding = TalkSortingOrderFragmentBinding.inflate(getLayoutInflater());
         dialogView = binding.getRoot();
 
         return new MaterialAlertDialogBuilder(requireContext()).setView(dialogView).create();

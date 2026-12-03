@@ -17,26 +17,26 @@
         android:id="@+id/voice_preview_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/standard_margin"
-        android:layout_marginTop="@dimen/standard_margin"
+        android:layout_marginHorizontal="@dimen/talk_standard_margin"
+        android:layout_marginTop="@dimen/talk_standard_margin"
         android:background="@drawable/shape_grouped_outcoming_message"
         android:gravity="center"
         android:orientation="horizontal"
         android:visibility="gone"
-        tools:backgroundTint="@color/nc_grey"
+        tools:backgroundTint="@color/talk_nc_grey"
         tools:visibility="visible">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playPauseBtn"
-            style="@style/Widget.AppTheme.Button.IconButton"
+            style="@style/talk_Widget.AppTheme.Button.IconButton"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginStart="@dimen/standard_margin"
+            android:layout_marginStart="@dimen/talk_standard_margin"
             android:contentDescription="@string/play_pause_voice_message"
-            app:cornerRadius="@dimen/button_corner_radius"
+            app:cornerRadius="@dimen/talk_button_corner_radius"
             app:icon="@drawable/ic_baseline_play_arrow_voice_message_24"
             app:iconSize="30dp"
-            app:iconTint="@color/high_emphasis_text"
+            app:iconTint="@color/talk_high_emphasis_text"
             app:rippleColor="#1FFFFFFF" />
 
         <SeekBar
@@ -44,7 +44,7 @@
             style="@style/Nextcloud.Material.Outgoing.SeekBar"
             android:layout_width="match_parent"
             android:layout_height="30dp"
-            android:layout_marginEnd="@dimen/standard_margin"
+            android:layout_marginEnd="@dimen/talk_standard_margin"
             android:thumb="@drawable/voice_message_outgoing_seek_bar_slider"
             tools:progress="50"
             tools:progressBackgroundTint="@color/blue"
@@ -56,7 +56,7 @@
         android:id="@+id/audioRecordDuration"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@color/bg_default"
+        android:background="@color/talk_bg_default"
         android:paddingStart="5dp"
         android:paddingEnd="5dp"
         android:textColor="@color/low_emphasis_text"
@@ -74,12 +74,12 @@
             android:id="@+id/deleteVoiceRecording"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginVertical="@dimen/standard_margin"
+            android:layout_marginVertical="@dimen/talk_standard_margin"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/delete_voice_recording"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_delete" />
+            android:src="@drawable/talk_ic_delete" />
 
         <com.nextcloud.talk.ui.MicInputCloud
             android:id="@+id/micInputCloud"
@@ -94,7 +94,7 @@
             android:id="@+id/sendVoiceRecording"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginVertical="@dimen/standard_margin"
+            android:layout_marginVertical="@dimen/talk_standard_margin"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/nc_send_voice_recording"

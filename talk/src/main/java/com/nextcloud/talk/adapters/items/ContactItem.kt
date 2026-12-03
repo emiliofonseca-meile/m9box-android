@@ -95,7 +95,7 @@ class ContactItem(
             holder?.binding?.nameText?.setTextColor(
                 ResourcesCompat.getColor(
                     holder.binding.nameText.context.resources,
-                    R.color.high_emphasis_text,
+                    R.color.talk_high_emphasis_text,
                     null
                 )
             )

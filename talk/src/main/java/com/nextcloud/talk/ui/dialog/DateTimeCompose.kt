@@ -324,7 +324,7 @@ class DateTimeCompose(val bundle: Bundle, val chatViewModel: ChatViewModel) {
             DatePicker(
                 state = datePickerState,
                 modifier = Modifier.scale(scale),
-                colors = DatePickerDefaults.colors(containerColor = colorResource(R.color.bg_default))
+                colors = DatePickerDefaults.colors(containerColor = colorResource(R.color.talk_bg_default))
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -480,7 +480,7 @@ fun ExpandedDateTimePickersPreview() {
                     DatePicker(
                         state = datePickerState,
                         modifier = Modifier.scale(scale),
-                        colors = DatePickerDefaults.colors(containerColor = colorResource(R.color.bg_default))
+                        colors = DatePickerDefaults.colors(containerColor = colorResource(R.color.talk_bg_default))
                     )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
