@@ -147,11 +147,7 @@ class NotificationWork constructor(
     /** delete / delete-all / delete-multiple do servidor: só as notificações da conta do push (app e Conversas). */
     private fun cancelForAccount(accountName: String?, push: DecryptedPushMessage, flags: ConversasPush.Flags) {
         if (accountName == null) return
-        if (push.app == ConversasPush.APP || push.deleteAll) {
-            ConversasPush.cancel(context, accountName, push.nid, push.deleteAll, flags)
-        } else {
-            AccountNotifications.cancel(notificationManager, accountName, push.nid)
-        }
+        ConversasPush.cancel(context, accountName, push.nid, push.deleteAll, flags)
     }
 
     private fun decryptSubject(privateKey: PrivateKey, base64DecodedSubject: ByteArray): ByteArray = try {

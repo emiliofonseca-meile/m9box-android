@@ -43,6 +43,10 @@ class ConversasPushTest {
         assertEquals(Route.CANCEL, route(deleteAll = true))
         assertEquals(Route.CANCEL, route(deleteMultiple = true))
         assertEquals(Route.CANCEL, route(type = "call", delete = true))
+        // the real delete pushes have no app and no type
+        assertEquals(Route.CANCEL, route(app = null, type = null, delete = true))
+        assertEquals(Route.CANCEL, route(app = null, type = null, deleteAll = true))
+        assertEquals(Route.CANCEL, route(app = null, type = null, deleteMultiple = true))
     }
 
     @Test
@@ -50,6 +54,7 @@ class ConversasPushTest {
         assertEquals(Route.TODAYS_PATH, route(nativeEnabled = false))
         assertEquals(Route.TODAYS_PATH, route(app = "deck"))
         assertEquals(Route.TODAYS_PATH, route(app = null, type = null))
+        assertEquals(Route.CANCEL, route(app = "deck", delete = true))
     }
 
     // payload shapes of the push the notifications app sends for spreed (id = conversation token, nid = server id)

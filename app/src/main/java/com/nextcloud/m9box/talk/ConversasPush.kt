@@ -50,8 +50,9 @@ object ConversasPush {
         nativeEnabled: Boolean,
         nativeCalls: Boolean
     ): Route = when {
-        app != APP -> Route.TODAYS_PATH
+        // the server's delete pushes carry no "app" ({"nid":N,"delete":true}), so they are matched before it
         delete || deleteAll || deleteMultiple -> Route.CANCEL
+        app != APP -> Route.TODAYS_PATH
         !nativeEnabled -> Route.TODAYS_PATH
         type == "call" && !nativeCalls -> Route.TODAYS_PATH
         else -> Route.PRESENT
@@ -70,8 +71,9 @@ object ConversasPush {
     }.getOrDefault(Flags(false, emptyList()))
 
     /**
-     * delete / delete-all / delete-multiple de um push do spreed: tira as notificações da conta [accountName] (a do
-     * toque de chamada, que o app mostra, e as do Conversas). Nunca um cancelAll sem filtro de conta.
+     * delete / delete-all / delete-multiple do servidor (o push de delete não traz o "app"): tira as notificações da
+     * conta [accountName], as do app (incluindo o toque de chamada) e as do Conversas. Nunca um cancelAll sem filtro
+     * de conta.
      */
     @JvmStatic
     fun cancel(

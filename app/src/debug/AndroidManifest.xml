@@ -22,5 +22,9 @@
             android:name="com.nextcloud.test.InjectionTestActivity"
             android:exported="false" />
         <activity android:name="com.nextcloud.test.TestActivity" />
+        <!-- debug only: feeds a decrypted push payload to the Conversas presentation (see the class header) -->
+        <receiver
+            android:name="com.nextcloud.m9box.talk.DebugConversasPushReceiver"
+            android:exported="true" />
     </application>
 </manifest>
