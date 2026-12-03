@@ -891,9 +891,11 @@ private fun AttachmentRow(
     }
 }
 
+// M9: the "You:" label was hardcoded in English upstream; it now follows the app's language
+@Composable
 private fun authorPrefix(chatMessage: ChatMessage, currentUser: User): String =
     if (chatMessage.actorId == currentUser.userId) {
-        "You:"
+        stringResource(R.string.nc_formatted_message_you, "").trim()
     } else {
         val name = chatMessage.actorDisplayName
         if (!name.isNullOrBlank()) "$name:" else ""
@@ -1604,7 +1606,7 @@ private fun PreviewLastMessageDeleted() =
             model = previewModel(
                 displayName = "Alice",
                 lastMessage = previewMsg(
-                    message = "You: Message deleted",
+                    message = "You: Message deleted", // preview only
                     messageType = "comment_deleted"
                 )
             ),
