@@ -197,7 +197,9 @@ public class RestModule {
         httpClient.readTimeout(45, TimeUnit.SECONDS);
         httpClient.writeTimeout(45, TimeUnit.SECONDS);
 
-        httpClient.cookieJar(new JavaNetCookieJar(cookieManager));
+        // M9: no cookie jar. One shared jar made the server answer as the last account (session cookie beats Basic);
+        // the Talk authenticates every request with Basic, so nothing needs to be kept between accounts.
+        httpClient.cookieJar(okhttp3.CookieJar.NO_COOKIES);
         httpClient.cache(cache);
 
         // Trust own CA and all self-signed certs

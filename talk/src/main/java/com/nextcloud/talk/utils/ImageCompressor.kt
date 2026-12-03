@@ -58,7 +58,7 @@ object ImageCompressor {
     fun compress(context: Context, sourceFile: File): File? {
         val (bitmap, bytes) = encode(sourceFile) ?: return null
         return try {
-            val compressedFile = File(context.cacheDir, sourceFile.nameWithoutExtension + COMPRESSED_FILE_SUFFIX)
+            val compressedFile = File(com.nextcloud.talk.m9.TalkCaches.tmpDir(context), sourceFile.nameWithoutExtension + COMPRESSED_FILE_SUFFIX)
             compressedFile.writeBytes(bytes)
             compressedFile
         } catch (e: IOException) {

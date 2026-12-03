@@ -104,7 +104,7 @@ object VideoCompressor {
         val original = readVideoInfo(sourceFile) ?: return null
         if (minOf(original.width, original.height) <= TARGET_SHORT_SIDE) return null
 
-        val outputFile = File(context.cacheDir, sourceFile.nameWithoutExtension + COMPRESSED_FILE_SUFFIX)
+        val outputFile = File(com.nextcloud.talk.m9.TalkCaches.tmpDir(context), sourceFile.nameWithoutExtension + COMPRESSED_FILE_SUFFIX)
         outputFile.delete()
 
         val success = runTransform(context, sourceFile, outputFile, original.durationMs, onProgress)

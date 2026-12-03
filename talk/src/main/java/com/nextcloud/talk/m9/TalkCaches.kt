@@ -23,10 +23,15 @@ object TalkCaches {
 
     fun imageDir(context: Context): File = File(context.cacheDir, "$ROOT/image")
 
+    /** Outgoing compressed media and voice recordings: nothing of them may outlive the account. */
+    fun tmpDir(context: Context): File = File(context.cacheDir, "$ROOT/tmp").also { it.mkdirs() }
+
     fun wipe(context: Context, httpCache: Cache?) {
         runCatching { httpCache?.evictAll() }
         context.imageLoader.memoryCache?.clear()
         context.imageLoader.diskCache?.clear()
+        File(context.cacheDir, "$ROOT/tmp").deleteRecursively()
+        File(context.filesDir, "logs").deleteRecursively() // the Talk's own log files (UtilsModule)
         listOf(SHARED_ATTACHMENTS, VIDEO_THUMBNAILS).forEach { File(context.cacheDir, it).deleteRecursively() }
     }
 }
