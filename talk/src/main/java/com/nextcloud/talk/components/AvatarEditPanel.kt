@@ -85,12 +85,7 @@ private fun AvatarActionButtonsRow(
                 contentDescription = stringResource(R.string.upload_new_avatar_from_device)
             )
         }
-        AvatarActionButton(onClick = callbacks.onChooseClick, enabled = state.enabled) {
-            Icon(
-                painter = painterResource(R.drawable.ic_folder),
-                contentDescription = stringResource(R.string.choose_avatar_from_cloud)
-            )
-        }
+        // M9: choosing the avatar from the server's files needed the Talk's remote file browser, not in Conversas yet
         AvatarActionButton(onClick = onEmojiButtonClick, enabled = state.enabled) {
             Icon(
                 imageVector = Icons.Outlined.EmojiEmotions,

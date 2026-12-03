@@ -58,6 +58,10 @@ class AttachmentDialog(val activity: Activity, var chatActivity: ChatActivity) :
     }
 
     private fun initItemsVisibility() {
+        // M9: sharing from the server's files and sharing a location have no screen in Conversas yet; no dead rows
+        dialogAttachmentBinding.menuAttachFileFromCloud.visibility = View.GONE
+        dialogAttachmentBinding.menuShareLocation.visibility = View.GONE
+
         if (!chatActivity.currentConversation!!.remoteServer.isNullOrEmpty()) {
             dialogAttachmentBinding.menuAttachContact.visibility = View.GONE
             dialogAttachmentBinding.menuShareLocation.visibility = View.GONE
