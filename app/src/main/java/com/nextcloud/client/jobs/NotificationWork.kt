@@ -30,7 +30,9 @@ import com.nextcloud.client.account.User
 import com.nextcloud.client.account.UserAccountManager
 import com.nextcloud.client.integrations.deck.DeckApi
 import com.nextcloud.m9box.push.CallPush
+import kotlinx.coroutines.runBlocking
 import com.nextcloud.m9box.push.IncomingCall
+import com.nextcloud.m9box.talk.ConversasGates
 import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.DecryptedPushMessage
@@ -263,6 +265,14 @@ class NotificationWork constructor(
             return
         }
         val user = optionalUser.get()
+        // M9 Box: push (chat or call) of the Talk app for an account whose plan has no Conversas (Basic) is dropped.
+        // This runs on the worker's background thread; the gate only probes when the account has no answer yet.
+        if (BuildConfig.FLAVOR == "m9box" && decryptedPushMessage.app == "spreed" &&
+            !runBlocking { ConversasGates.check(context, account.accountName) }
+        ) {
+            Log_OC.d(this, "Dropping a Talk push: this account has no Conversas")
+            return
+        }
         try {
             val client = OwnCloudClientFactory.createNextcloudClient(user, context)
             val result = GetNotificationRemoteOperation(decryptedPushMessage.nid)

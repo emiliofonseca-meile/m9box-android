@@ -598,6 +598,14 @@ public abstract class DrawerActivity extends ToolbarActivity
         DrawerMenuUtil.removeMenuItem(menu, R.id.nav_shared, !getResources().getBoolean(R.bool.shared_enabled));
         DrawerMenuUtil.removeMenuItem(menu, R.id.nav_logout, !getResources().getBoolean(R.bool.show_drawer_logout));
         DrawerMenuUtil.removeMenuItem(menu, R.id.nav_album, !getResources().getBoolean(R.bool.albums_enabled));
+        // M9 Box: Conversas only where the account's plan has them (Basic: no chat, no calls). Synchronous answer
+        // from the last probe; a missing or expired one is renewed in the background and shows the item when it says yes.
+        final var talkItem = menu.findItem(R.id.nav_m9box_talk);
+        if (talkItem != null) {
+            talkItem.setVisible(com.nextcloud.m9box.talk.ConversasGates.isAvailable(
+                this, user.getAccountName(), () -> runOnUiThread(() -> talkItem.setVisible(
+                    com.nextcloud.m9box.talk.ConversasGates.isAvailable(this, user.getAccountName())))));
+        }
     }
 
     // region navigation item click

@@ -204,6 +204,8 @@ class TalkActivity : AppCompatActivity() {
             val base = AccountManager.get(activity).getUserData(account, AccountUtils.Constants.KEY_OC_BASE_URL)
                 ?: return false
             if (!sameOrigin(Uri.parse(base), uri)) return false
+            // plano sem Conversas (Básico): o link não abre aqui
+            if (!ConversasGates.isAvailable(activity, account.name)) return false
             activity.startActivity(intent(activity, account.name, link))
             return true
         }
@@ -262,6 +264,10 @@ class TalkActivity : AppCompatActivity() {
             }
             if (base.isNullOrEmpty() || credential.isNullOrEmpty()) {
                 Toast.makeText(this@TalkActivity, R.string.m9box_talk_no_account, Toast.LENGTH_LONG).show()
+                finish()
+            } else if (!withContext(Dispatchers.IO) { ConversasGates.check(applicationContext, account.name) }) {
+                // plano sem Conversas (Básico) ou ainda sem resposta da sonda: nada de WebView do Talk
+                Toast.makeText(this@TalkActivity, R.string.m9box_talk_unavailable, Toast.LENGTH_LONG).show()
                 finish()
             } else {
                 if (savedInstanceState == null) withContext(Dispatchers.IO) { warmSession(base, credential) }

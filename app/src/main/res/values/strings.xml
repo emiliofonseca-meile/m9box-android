@@ -20,6 +20,7 @@
     <string name="m9box_talk_title">Conversas</string>
     <string name="m9box_talk_no_account">Entre na sua conta do M9 Box para usar as Conversas.</string>
     <string name="m9box_talk_open_failed">Não foi possível abrir as Conversas. Confira a conexão e tente de novo.</string>
+    <string name="m9box_talk_unavailable">As Conversas não estão disponíveis no seu plano.</string>
     <string name="m9box_talk_downloading">Baixando %1$s…</string>
     <string name="m9box_sync_setup_description">Sincronize a agenda e os contatos do seu M9 Box com o calendário e a agenda nativos do celular.</string>
     <string name="m9box_sync_setup_button">Ativar sincronização</string>

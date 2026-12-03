@@ -1,0 +1,80 @@
+/*
+ * M9 Box - Nextcloud client branded for M9 Box
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-only
+ *
+ * O portão de plano de verdade (SharedPreferences por conta + sonda HTTP) e as portas de entrada dele.
+ */
+package com.nextcloud.m9box.talk
+
+import android.accounts.AccountManager
+import android.content.Context
+import com.nextcloud.m9box.sync.M9BoxSync
+import com.owncloud.android.lib.common.accounts.AccountUtils
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/** Um arquivo de preferências, chaves "<conta>|available" e "<conta>|checkedAt": nada sem a conta na chave. */
+class PrefsGateStore(context: Context) : GateStore {
+    private val prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    override fun get(account: String): GateState? =
+        if (prefs.contains("$account|checkedAt")) {
+            GateState(prefs.getBoolean("$account|available", false), prefs.getLong("$account|checkedAt", 0))
+        } else null
+
+    override fun put(account: String, state: GateState) {
+        prefs.edit().putBoolean("$account|available", state.available).putLong("$account|checkedAt", state.checkedAt).apply()
+    }
+
+    override fun remove(account: String) {
+        prefs.edit().remove("$account|available").remove("$account|checkedAt").apply()
+    }
+
+    companion object {
+        const val FILE = "m9box_conversas_gate"
+    }
+}
+
+object ConversasGates {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile
+    private var instance: ConversasGate? = null
+
+    @JvmStatic
+    fun get(context: Context): ConversasGate = instance ?: synchronized(this) {
+        instance ?: ConversasGate(PrefsGateStore(context), { probe(context.applicationContext, it) }).also { instance = it }
+    }
+
+    /** Sonda com a credencial da conta (a mesma senha de app do resto do app). Sem credencial, não decide. */
+    private suspend fun probe(context: Context, accountName: String): ProbeResult {
+        val am = AccountManager.get(context)
+        val account = am.getAccountsByType(context.getString(com.owncloud.android.R.string.account_type))
+            .firstOrNull { it.name == accountName } ?: return ProbeResult.UNKNOWN
+        val base = am.getUserData(account, AccountUtils.Constants.KEY_OC_BASE_URL) ?: return ProbeResult.UNKNOWN
+        val auth = runCatching { AccountUtils.getCredentialsForAccount(context, account)?.toOkHttpCredentials() }.getOrNull()
+            ?: return ProbeResult.UNKNOWN
+        return ConversasProbe(M9BoxSync.okHttp(), base, auth).run()
+    }
+
+    /** Menu e links: resposta síncrona do que está guardado; se faltar ou vencer, renova em segundo plano. */
+    @JvmStatic
+    @JvmOverloads
+    fun isAvailable(context: Context, accountName: String?, onChanged: Runnable? = null): Boolean {
+        if (accountName == null) return false
+        val gate = get(context)
+        val before = gate.isAvailable(accountName)
+        if (gate.needsRefresh(accountName)) {
+            scope.launch {
+                val after = gate.refresh(accountName)
+                if (after != before) onChanged?.run()
+            }
+        }
+        return before
+    }
+
+    /** Push e abertura: espera a sonda quando a conta ainda não tem resultado (chamar fora da thread principal). */
+    suspend fun check(context: Context, accountName: String): Boolean = get(context).check(accountName)
+}
