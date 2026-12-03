@@ -8,8 +8,6 @@
 package com.nextcloud.talk.utils
 
 import android.text.TextUtils
-import com.nextcloud.talk.remotefilebrowser.model.RemoteFileBrowserItem
-import java.util.Collections
 
 open class FileSortOrder(var name: String, var isAscending: Boolean) {
     companion object {
@@ -43,36 +41,8 @@ open class FileSortOrder(var name: String, var isAscending: Boolean) {
                 sortOrders[key]!!
             }
 
-        /**
-         * Sorts list by Favourites.
-         *
-         * @param files files to sort
-         */
-        fun sortCloudFilesByFavourite(files: List<RemoteFileBrowserItem>): List<RemoteFileBrowserItem> {
-            Collections.sort(files, RemoteFileBrowserItemFavoriteComparator())
-            return files
-        }
     }
 
     val multiplier: Int
         get() = if (isAscending) 1 else -1
-
-    open fun sortCloudFiles(files: List<RemoteFileBrowserItem>): List<RemoteFileBrowserItem> =
-        sortCloudFilesByFavourite(files)
-
-    /**
-     * Comparator for RemoteFileBrowserItems, sorts favorite state.
-     */
-    class RemoteFileBrowserItemFavoriteComparator : Comparator<RemoteFileBrowserItem> {
-        override fun compare(left: RemoteFileBrowserItem, right: RemoteFileBrowserItem): Int =
-            if (left.isFavorite && right.isFavorite) {
-                0
-            } else if (left.isFavorite) {
-                -1
-            } else if (right.isFavorite) {
-                1
-            } else {
-                0
-            }
-    }
 }

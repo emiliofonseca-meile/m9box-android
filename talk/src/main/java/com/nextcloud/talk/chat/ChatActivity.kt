@@ -154,7 +154,6 @@ import com.nextcloud.talk.models.json.signaling.settings.SignalingSettingsOveral
 import com.nextcloud.talk.models.json.threads.ThreadInfo
 import com.nextcloud.talk.polls.ui.PollCreateDialogFragment
 import com.nextcloud.talk.polls.ui.PollMainDialogFragment
-import com.nextcloud.talk.remotefilebrowser.activities.RemoteFileBrowserActivity
 import com.nextcloud.talk.shareditems.activities.SharedItemsActivity
 import com.nextcloud.talk.signaling.SignalingMessageReceiver
 import com.nextcloud.talk.signaling.SignalingMessageSender
@@ -331,14 +330,6 @@ class ChatActivity :
     ) {
         executeIfResultOk(it) { intent ->
             onChooseFileResult(intent)
-        }
-    }
-
-    private val startRemoteFileBrowsingForResult = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) {
-        executeIfResultOk(it) { intent ->
-            onRemoteFileBrowsingResult(intent)
         }
     }
 
@@ -2557,26 +2548,6 @@ class ChatActivity :
         chatEmptyStateType.value = ChatEmptyStateType.Lobby(sb.toString())
     }
 
-    private fun onRemoteFileBrowsingResult(intent: Intent?) {
-        val pathList = intent?.getStringArrayListExtra(RemoteFileBrowserActivity.EXTRA_SELECTED_PATHS)
-        if (pathList?.size!! >= 1) {
-            pathList
-                .chunked(CHUNK_SIZE)
-                .forEach { paths ->
-                    val data = Data.Builder()
-                        .putLong(KEY_INTERNAL_USER_ID, conversationUser!!.id!!)
-                        .putString(KEY_ROOM_TOKEN, roomToken)
-                        .putStringArray(KEY_FILE_PATHS, paths.toTypedArray())
-                        .build()
-                    val worker = OneTimeWorkRequest.Builder(ShareOperationWorker::class.java)
-                        .setInputData(data)
-                        .setExpeditedIfSupported()
-                        .build()
-                    WorkManager.getInstance().enqueue(worker)
-                }
-        }
-    }
-
     private fun onChooseFileResult(intent: Intent?) {
         try {
             checkNotNull(intent)
@@ -2862,8 +2833,9 @@ class ChatActivity :
     }
 
     fun showBrowserScreen() {
-        val sharingFileBrowserIntent = Intent(this, RemoteFileBrowserActivity::class.java)
-        startRemoteFileBrowsingForResult.launch(sharingFileBrowserIntent)
+        // M9: sharing a file that already is on the server used the Talk's own remote file browser (dav4jvm),
+        // which is not part of Conversas yet; the app's file picker takes its place in the attachments phase
+        Toast.makeText(this, R.string.m9_attachment_not_available, Toast.LENGTH_LONG).show()
     }
 
     fun showShareLocationScreen() {

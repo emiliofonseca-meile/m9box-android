@@ -48,8 +48,6 @@ import com.nextcloud.talk.polls.repositories.PollRepository
 import com.nextcloud.talk.polls.repositories.PollRepositoryImpl
 import com.nextcloud.talk.raisehand.RequestAssistanceRepository
 import com.nextcloud.talk.raisehand.RequestAssistanceRepositoryImpl
-import com.nextcloud.talk.remotefilebrowser.repositories.RemoteFileBrowserItemsRepository
-import com.nextcloud.talk.remotefilebrowser.repositories.RemoteFileBrowserItemsRepositoryImpl
 import com.nextcloud.talk.repositories.callrecording.CallRecordingRepository
 import com.nextcloud.talk.repositories.callrecording.CallRecordingRepositoryImpl
 import com.nextcloud.talk.repositories.conversations.ConversationsRepository
@@ -93,9 +91,6 @@ class RepositoryModule {
     @Provides
     fun provideDialogPollRepository(ncApi: NcApi): PollRepository = PollRepositoryImpl(ncApi)
 
-    @Provides
-    fun provideRemoteFileBrowserItemsRepository(okHttpClient: OkHttpClient): RemoteFileBrowserItemsRepository =
-        RemoteFileBrowserItemsRepositoryImpl(okHttpClient)
 
     @Provides
     fun provideUsersRepository(database: TalkDatabase): UsersRepository = UsersRepositoryImpl(database.usersDao())

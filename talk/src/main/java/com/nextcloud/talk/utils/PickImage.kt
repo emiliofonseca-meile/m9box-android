@@ -24,7 +24,6 @@ import com.github.dhaval2404.imagepicker.constant.ImageProvider
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.data.user.model.User
-import com.nextcloud.talk.remotefilebrowser.activities.RemoteFileBrowserActivity
 import com.nextcloud.talk.utils.bundle.BundleKeys
 import com.nextcloud.talk.utils.permissions.PlatformPermissionUtil
 import okhttp3.ResponseBody
@@ -76,13 +75,10 @@ class PickImage(private val activity: Activity, private var currentUser: User?) 
             }
     }
 
-    fun selectRemote(startSelectRemoteFilesIntentForResult: ActivityResultLauncher<Intent>) {
-        val bundle = Bundle()
-        bundle.putString(BundleKeys.KEY_MIME_TYPE_FILTER, Mimetype.IMAGE_PREFIX)
-
-        val avatarIntent = Intent(activity, RemoteFileBrowserActivity::class.java)
-        avatarIntent.putExtras(bundle)
-        startSelectRemoteFilesIntentForResult.launch(avatarIntent)
+    // M9: picking an avatar among the server's files needed the Talk's remote file browser (dav4jvm), which is
+    // not part of Conversas; the callers keep the entry point, and it does nothing.
+    fun selectRemote(@Suppress("UNUSED_PARAMETER") startSelectRemoteFilesIntentForResult: ActivityResultLauncher<Intent>) {
+        Log.d(TAG, "selectRemote: server file picker not part of Conversas")
     }
 
     fun takePicture(startTakePictureIntentForResult: ActivityResultLauncher<Intent>) {
@@ -176,11 +172,9 @@ class PickImage(private val activity: Activity, private var currentUser: User?) 
         handleImage(uri)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun onSelectRemoteFilesResult(startImagePickerForResult: ActivityResultLauncher<Intent>, data: Intent?) {
-        val pathList = data?.getStringArrayListExtra(RemoteFileBrowserActivity.EXTRA_SELECTED_PATHS)
-        if (pathList?.size!! >= 1) {
-            handleAvatar(startImagePickerForResult, pathList[0])
-        }
+        // M9: see selectRemote
     }
 
     fun onTakePictureResult(startImagePickerForResult: ActivityResultLauncher<Intent>) {

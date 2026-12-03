@@ -115,9 +115,8 @@ dependencies {
     implementation("androidx.work:work-rxjava2:$workVersion")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
     implementation(libs.flexbox)
-    implementation("com.github.bitfireAT:dav4jvm:2.1.3") {
-        exclude(group = "org.ogce", module = "xpp3")
-    }
+    // M9: no dav4jvm. The app's android-library brings 3.x and the Talk code was written against 2.x (other
+    // packages): R8 found the classes missing. Its users (file browser, WebDAV upload) are out of this phase.
     implementation(libs.conscrypt.android)
     implementation(libs.qrcodescanner)
     implementation(libs.exifinterface)

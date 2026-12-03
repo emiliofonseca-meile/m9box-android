@@ -756,4 +756,6 @@
     </plurals>
     <!-- M9: upstream got this from the FIDO (hwsecurity) library -->
     <string name="default_error_msg">Algo salió mal</string>
+    <!-- M9 -->
+    <string name="m9_attachment_not_available">Compartir un archivo del servidor aún no está disponible</string>
 </resources>

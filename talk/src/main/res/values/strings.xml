@@ -1118,4 +1118,6 @@ How to translate with transifex:
     <string name="nc_password_secure">Password is secure</string>
     <!-- M9: upstream got this from the FIDO (hwsecurity) library -->
     <string name="default_error_msg">Something went wrong</string>
+    <!-- M9 -->
+    <string name="m9_attachment_not_available">Sharing a file from the server is not available yet</string>
 </resources>

@@ -757,4 +757,6 @@
     <string name="talk_whats_your_status">Qual é o seu estado?</string>
         <!-- M9: upstream got this from the FIDO (hwsecurity) library -->
     <string name="default_error_msg">Algo correu mal</string>
+    <!-- M9 -->
+    <string name="m9_attachment_not_available">Partilhar um ficheiro do servidor ainda não está disponível</string>
 </resources>

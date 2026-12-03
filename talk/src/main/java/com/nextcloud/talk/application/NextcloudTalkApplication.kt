@@ -37,7 +37,6 @@ import com.nextcloud.talk.dagger.modules.RepositoryModule
 import com.nextcloud.talk.dagger.modules.RestModule
 import com.nextcloud.talk.dagger.modules.UtilsModule
 import com.nextcloud.talk.dagger.modules.ViewModelModule
-import com.nextcloud.talk.filebrowser.webdav.DavUtils
 import com.nextcloud.talk.jobs.CapabilitiesWorker
 import com.nextcloud.talk.jobs.SignalingSettingsWorker
 import com.nextcloud.talk.jobs.WebsocketConnectionsWorker
@@ -139,7 +138,6 @@ class NextcloudTalkApplication private constructor(host: Application) :
 
         initializeWebRtc()
         buildComponent()
-        DavUtils.registerCustomFactories()
 
         Security.insertProviderAt(Conscrypt.newProvider(), 1)
 

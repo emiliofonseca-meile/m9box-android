@@ -121,6 +121,9 @@ class AccountRemovalWork(
         // delete all database entries
         storageManager.deleteAllFiles()
 
+        // M9 Box: the native Conversas keep the user, app password and chat history of the account
+        com.nextcloud.m9box.talk.ConversasNative.onAccountRemoved(context)
+
         if (remoteWipe) {
             val optionalClient = createClient(user)
             if (optionalClient.isPresent) {

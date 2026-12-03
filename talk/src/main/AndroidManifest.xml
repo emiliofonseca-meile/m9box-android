@@ -99,11 +99,6 @@
             android:theme="@style/talk_AppTheme" />
 
         <activity
-            android:name=".remotefilebrowser.activities.RemoteFileBrowserActivity"
-            android:exported="false"
-            android:theme="@style/talk_AppTheme" />
-
-        <activity
             android:name=".messagesearch.MessageSearchActivity"
             android:exported="false"
             android:theme="@style/talk_AppTheme" />

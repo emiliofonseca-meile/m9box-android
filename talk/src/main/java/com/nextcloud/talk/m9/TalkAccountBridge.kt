@@ -57,13 +57,7 @@ class TalkAccountBridge {
      * @param appAccounts every account the app has (login name to base url), to drop what the app removed
      */
     fun ensure(account: M9Account, appAccounts: List<M9Account> = listOf(account)): User {
-        val keep = appAccounts.map { it.loginName to it.normalizedBaseUrl }.toSet()
-        for (talkUser in userManager.users.blockingGet()) {
-            if ((talkUser.username to talkUser.baseUrl?.trimEnd('/')) !in keep) {
-                Log.d(TAG, "dropping the Talk data of an account the app no longer has (id=${talkUser.id})")
-                userManager.deleteUser(talkUser.id!!)
-            }
-        }
+        prune(appAccounts)
 
         val existing = userManager.users.blockingGet().firstOrNull {
             it.username == account.loginName && it.baseUrl?.trimEnd('/') == account.normalizedBaseUrl
@@ -85,6 +79,20 @@ class TalkAccountBridge {
 
         refreshCapabilities(stored)
         return userManager.getUserWithInternalId(stored.id!!).blockingGet()
+    }
+
+    /**
+     * Deletes every Talk user (and, through the foreign keys, its conversations and chat history) whose account
+     * the app no longer has. Blocking. Called when the app removes an account and before each [ensure].
+     */
+    fun prune(appAccounts: List<M9Account>) {
+        val keep = appAccounts.map { it.loginName to it.normalizedBaseUrl }.toSet()
+        for (talkUser in userManager.users.blockingGet()) {
+            if ((talkUser.username to talkUser.baseUrl?.trimEnd('/')) !in keep) {
+                Log.d(TAG, "dropping the Talk data of an account the app no longer has (id=${talkUser.id})")
+                userManager.deleteUser(talkUser.id!!)
+            }
+        }
     }
 
     /** Same call the CapabilitiesWorker makes, but now: the list needs the capabilities to draw. */

@@ -32,6 +32,9 @@ import kotlinx.coroutines.withContext
 object ConversasNative {
     private const val TAG = "M9BoxConversas"
 
+    // mesmo nome que TalkDatabase.databaseName() (módulo :talk)
+    private const val TALK_DATABASE = "m9_conversas.sqlite"
+
     /** Registra o app como hospedeiro do módulo (barato: nada do Talk é montado até alguém abrir Conversas). */
     @JvmStatic
     fun attach(app: android.app.Application) {
@@ -72,6 +75,19 @@ object ConversasNative {
                 Toast.makeText(activity, R.string.m9box_talk_open_failed, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    /**
+     * A conta saiu do app: apaga os dados do Talk dela (usuário e senha de app, conversas, histórico). Só faz
+     * algo se o banco do Talk existe, para não montar o Talk em quem nunca abriu Conversas.
+     */
+    @JvmStatic
+    fun onAccountRemoved(context: Context) {
+        if (!context.getDatabasePath(TALK_DATABASE).exists()) return
+        runCatching {
+            val platformAccounts = UserAccountManagerImpl.fromContext(context).allUsers.map { it.toPlatformAccount() }
+            TalkAccountBridge().prune(platformAccounts.mapNotNull { toM9Account(context, it) })
+        }.onFailure { Log.e(TAG, "pruning the Talk data failed", it) }
     }
 
     private fun toM9Account(context: Context, account: Account): M9Account? {
