@@ -462,7 +462,7 @@
     <string name="nc_server_maintenance">Coloque sua %1$s em manutenção</string>
     <string name="nc_server_not_installed">Termine sua instalação %1$s</string>
     <string name="nc_server_testing_connection">A testar a ligação</string>
-    <string name="nc_server_unsupported">O servidor não tem um aplicativo Talk suportado instalado</string>
+    <string name="nc_server_unsupported">O servidor não tem um aplicativo Conversas suportado instalado</string>
     <string name="nc_server_url">Endereço do servidor https://…</string>
     <string name="nc_server_version">%1$s somente funciona com%2$s 13 e posterior</string>
     <string name="nc_set_emoji_as_conversation_picture">Configurar emoji como imagem da conversa</string>
@@ -482,12 +482,12 @@
     <string name="nc_settings_logs_subtitle">Exibir arquivos de registro locais</string>
     <string name="nc_settings_logs_title">Registos de Alterações</string>
     <string name="nc_settings_no_ringtone">Sem som</string>
-    <string name="nc_settings_no_talk_installed">O aplicativo Talk não está instalado no servidor em que você tentou se autenticar</string>
+    <string name="nc_settings_no_talk_installed">O aplicativo Conversas não está instalado no servidor em que você tentou se autenticar</string>
     <string name="nc_settings_notification_sounds_post_oreo">Notificações</string>
     <string name="nc_settings_notifications_declined">As notificações foram recusadas</string>
     <string name="nc_settings_notifications_granted">As notificações são concedidas</string>
     <string name="nc_settings_other_notifications_ringtone">Mensagens</string>
-    <string name="nc_settings_phone_book_integration_desc">Combinar os contatos com base no número de telefone para integrar o atalho do Talk no aplicativo de contatos do sistema</string>
+    <string name="nc_settings_phone_book_integration_desc">Combinar os contatos com base no número de telefone para integrar o atalho do Conversas no aplicativo de contatos do sistema</string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_429">Erro 429 Pedidos Em Excesso</string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_description">Você pode definir seu número de telefone para que outros usuários possam encontrar você</string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_edit_text_hint">Introduza o numero de telefone</string>
@@ -562,7 +562,7 @@
     <string name="nc_upload_choose_local_files">Escolher arquivos</string>
     <string name="nc_upload_confirm_send_multiple">Enviar estes arquivos para %1$s?</string>
     <string name="nc_upload_confirm_send_single">Enviar este arquivo para %1$s?</string>
-    <string name="nc_upload_failed_notification_text">Failed to upload %1$s</string>
+    <string name="nc_upload_failed_notification_text">Falha ao enviar %1$s</string>
     <string name="nc_upload_failed_notification_title">Falha</string>
     <string name="nc_upload_from_cloud">Compartilhamento de %1$s</string>
     <string name="nc_upload_from_device">Carregar do dispositivo</string>
@@ -657,7 +657,7 @@
     <string name="scope_federated_title">Federada</string>
     <string name="scope_local_description">Visível apenas a pessoas nesta instância e a convidados</string>
     <string name="scope_local_title">Local</string>
-    <string name="scope_private_description">Visível apenas a pessoas cujo acesso é realizado através de número de telefone, na app Talk em dispositivos móveis.</string>
+    <string name="scope_private_description">Visível apenas a pessoas cujo acesso é realizado através de número de telefone, na app Conversas em dispositivos móveis.</string>
     <string name="scope_private_title">Privado</string>
     <string name="scope_published_description">Sincronizar a servidor confiável e global e lista de endereços público</string>
     <string name="scope_published_title">Publicado</string>

@@ -7,8 +7,8 @@
   ~ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
-    <color name="talk_colorPrimary">#0082C9</color>
-    <color name="talk_colorPrimaryDark">#006AA3</color>
+    <color name="talk_colorPrimary">#116DF0</color>
+    <color name="talk_colorPrimaryDark">#0343CF</color>
     <color name="talk_colorAccent">@color/talk_colorPrimary</color>
     <color name="talk_disabled_text">#ff888888</color>
     <color name="textColorOnPrimaryBackground">#ffffff</color> <!-- white/black depending on primary color -->

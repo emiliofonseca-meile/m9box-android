@@ -447,7 +447,7 @@
     <string name="nc_server_maintenance">Por favor pon %1$s fuera de mantenimiento</string>
     <string name="nc_server_not_installed">Por favor, finaliza la instalación de %1$s</string>
     <string name="nc_server_testing_connection">Probando conexión</string>
-    <string name="nc_server_unsupported">El servidor no tiene una app Talk soportada instalada</string>
+    <string name="nc_server_unsupported">El servidor no tiene una app Conversas soportada instalada</string>
     <string name="nc_server_url">Dirección del servidor https://…</string>
     <string name="nc_server_version">%1$s sólo trabaja con %2$s 13 y superior</string>
     <string name="nc_set_emoji_as_conversation_picture">Establecer emoji como imagen de la conversación</string>
@@ -464,12 +464,12 @@
     <string name="nc_settings_incognito_keyboard_title">Teclado de incógnito</string>
     <string name="nc_settings_logs_title">Registros</string>
     <string name="nc_settings_no_ringtone">Sin sonido</string>
-    <string name="nc_settings_no_talk_installed">La app Talk no está instalada en el servidor contra el que has intentado autorizarte</string>
+    <string name="nc_settings_no_talk_installed">La app Conversas no está instalada en el servidor contra el que has intentado autorizarte</string>
     <string name="nc_settings_notification_sounds_post_oreo">Notificaciones</string>
     <string name="nc_settings_notifications_declined">Las notificaciones no están permitidas</string>
     <string name="nc_settings_notifications_granted">Las notificaciones están permitidas</string>
     <string name="nc_settings_other_notifications_ringtone">Mensajes</string>
-    <string name="nc_settings_phone_book_integration_desc">Comparar el número de teléfono de los contactos para integrar un acceso directo a Talk en la app de contactos del sistema
+    <string name="nc_settings_phone_book_integration_desc">Comparar el número de teléfono de los contactos para integrar un acceso directo a Conversas en la app de contactos del sistema
 </string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_429">Error 429 Demasiadas Solicitudes</string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_description">Puede establecer su número de teléfono para que otros usuarios puedan encontrarlo</string>
@@ -524,7 +524,7 @@
     <string name="nc_shared_items_empty">No hay elementos compartidos</string>
     <string name="nc_shared_items_location">Ubicación</string>
     <string name="nc_shared_location">Ubicación compartida</string>
-    <string name="nc_show_ecosystem_description">Sugerencias de aplicaciones de Nextcloud en el cuadro de diálogo de la cuenta seleccionada</string>
+    <string name="nc_show_ecosystem_description">Sugerencias de aplicaciones de en el cuadro de diálogo de la cuenta seleccionada</string>
     <string name="nc_show_ecosystem_title">Mostrar conmutador de apps</string>
     <string name="nc_show_notification_warning_description">Cuando las notificaciones no están configuradas correctamente, mostrar un aviso periódico</string>
     <string name="nc_show_notification_warning_title">Mostrar aviso periódico sobre notificaciones</string>
@@ -640,7 +640,7 @@
     <string name="scope_federated_title">Federado</string>
     <string name="scope_local_description">Sólo visible para las personas de esta instancia e invitados</string>
     <string name="scope_local_title">Local</string>
-    <string name="scope_private_description">Sólo visible para las personas que coincidan con la integración del número de teléfono a través de Talk en el móvil</string>
+    <string name="scope_private_description">Sólo visible para las personas que coincidan con la integración del número de teléfono a través de Conversas en el móvil</string>
     <string name="scope_private_title">Privado</string>
     <string name="scope_published_description">Sincronizar con servidores de confianza y con la libreta de direcciones global y pública</string>
     <string name="scope_published_title">Publicado</string>

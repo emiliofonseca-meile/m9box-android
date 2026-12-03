@@ -431,7 +431,7 @@
     <string name="nc_notification_channel_calls_ongoing_description">Status persistente para uma chamada em andamento</string>
     <string name="nc_notification_channel_messages">Mensagens</string>
     <string name="nc_notification_channel_messages_description">Notificar sobre mensagens recebidas</string>
-    <string name="nc_notification_channel_uploads">Uploads</string>
+    <string name="nc_notification_channel_uploads">Envios</string>
     <string name="nc_notification_channel_uploads_description">Notificar sobre o progresso do upload</string>
     <string name="nc_notification_permission_hint">Para exibir notificações de chamadas e manter as chamadas ativas em segundo plano, conceda a permissão “Notificações”.</string>
     <string name="nc_notification_settings">Configurações de notificação</string>
@@ -541,7 +541,7 @@
     <string name="nc_server_maintenance">Coloque sua %1$s em manutenção</string>
     <string name="nc_server_not_installed">Termine sua instalação %1$s</string>
     <string name="nc_server_testing_connection">Testando conexão</string>
-    <string name="nc_server_unsupported">O servidor não tem um aplicativo Talk suportado instalado</string>
+    <string name="nc_server_unsupported">O servidor não tem um aplicativo Conversas suportado instalado</string>
     <string name="nc_server_url">Endereço do servidor https://…</string>
     <string name="nc_server_version">%1$s somente funciona com%2$s 13 e posterior</string>
     <string name="nc_set_emoji_as_conversation_picture">Configurar emoji como imagem da conversa</string>
@@ -562,12 +562,12 @@
     <string name="nc_settings_logs_title">Registros</string>
     <string name="nc_settings_media_quality_title">Qualidade da mídia transmitida</string>
     <string name="nc_settings_no_ringtone">Sem som</string>
-    <string name="nc_settings_no_talk_installed">O aplicativo Talk não está instalado no servidor em que você tentou se autenticar</string>
+    <string name="nc_settings_no_talk_installed">O aplicativo Conversas não está instalado no servidor em que você tentou se autenticar</string>
     <string name="nc_settings_notification_sounds_post_oreo">Notificações</string>
     <string name="nc_settings_notifications_declined">As notificações foram recusadas</string>
     <string name="nc_settings_notifications_granted">As notificações são concedidas</string>
     <string name="nc_settings_other_notifications_ringtone">Mensagens</string>
-    <string name="nc_settings_phone_book_integration_desc">Combinar os contatos com base no número de telefone para integrar o atalho do Talk no aplicativo de contatos do sistema</string>
+    <string name="nc_settings_phone_book_integration_desc">Combinar os contatos com base no número de telefone para integrar o atalho do Conversas no aplicativo de contatos do sistema</string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_429">Erro 429 Pedidos Em Excesso</string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_description">Você pode definir seu número de telefone para que outros usuários possam encontrar você</string>
     <string name="nc_settings_phone_book_integration_phone_number_dialog_edit_text_hint">Digite o número de telefone</string>
@@ -628,7 +628,7 @@
     <string name="nc_shared_location">Localização compartilhada</string>
     <string name="nc_shortcut_conversation_deleted">Esta conversa não existe mais</string>
     <string name="nc_shortcut_created">Atalho criado</string>
-    <string name="nc_show_ecosystem_description">Sugestões de aplicativos Nextcloud na caixa de diálogo de seleção de conta</string>
+    <string name="nc_show_ecosystem_description">Sugestões de aplicativos na caixa de diálogo de seleção de conta</string>
     <string name="nc_show_ecosystem_title">Mostrar alternador de aplicativos</string>
     <string name="nc_show_notification_warning_description">Quando as notificações não estiverem configuradas corretamente, mostre um aviso regular</string>
     <string name="nc_show_notification_warning_title">Mostrar aviso de notificação regular</string>
@@ -750,7 +750,7 @@
     <string name="scope_federated_title">Federado</string>
     <string name="scope_local_description">Visível apenas para pessoas nesta instância e visitantes</string>
     <string name="scope_local_title">Local</string>
-    <string name="scope_private_description">Visível apenas para as pessoas correspondentes por meio da integração do número de telefone pelo Talk no celular</string>
+    <string name="scope_private_description">Visível apenas para as pessoas correspondentes por meio da integração do número de telefone pelo Conversas no celular</string>
     <string name="scope_private_title">Privado</string>
     <string name="scope_published_description">Sincronizar com servidores confiáveis ​​e com o catálogo de endereços público e global</string>
     <string name="scope_published_title">Publicado</string>
