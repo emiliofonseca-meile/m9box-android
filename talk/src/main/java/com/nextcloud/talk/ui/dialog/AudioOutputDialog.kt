@@ -135,7 +135,7 @@ class AudioOutputDialog(val callActivity: CallActivity) : BottomSheetDialog(call
 
     override fun onStart() {
         super.onStart()
-        val bottomSheet = findViewById<View>(R.id.design_bottom_sheet)
+        val bottomSheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
         val behavior = BottomSheetBehavior.from(bottomSheet as View)
         behavior.state = BottomSheetBehavior.STATE_COLLAPSED
     }

@@ -126,8 +126,8 @@ private fun MediaPlayerView(
         },
         update = { playerView ->
             playerView.player = player
-            val exoControls = playerView.findViewById<FrameLayout>(R.id.exo_bottom_bar)
-            val exoProgress = playerView.findViewById<DefaultTimeBar>(R.id.exo_progress)
+            val exoControls = playerView.findViewById<FrameLayout>(androidx.media3.ui.R.id.exo_bottom_bar)
+            val exoProgress = playerView.findViewById<DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)
             exoControls?.apply {
                 updateLayoutParams<MarginLayoutParams> { bottomMargin = bottomPx }
                 updatePadding(left = leftPx, right = rightPx)

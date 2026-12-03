@@ -256,8 +256,8 @@ class TalkSpecificViewThemeUtils @Inject constructor(
     fun themeSearchView(searchView: SearchView) {
         withScheme(searchView) { scheme ->
             // hacky as no default way is provided
-            val editText = searchView.findViewById<SearchView.SearchAutoComplete>(R.id.search_src_text)
-            val searchPlate = searchView.findViewById<LinearLayout>(R.id.search_plate)
+            val editText = searchView.findViewById<SearchView.SearchAutoComplete>(androidx.appcompat.R.id.search_src_text)
+            val searchPlate = searchView.findViewById<LinearLayout>(androidx.appcompat.R.id.search_plate)
             editText.setHintTextColor(dynamicColor.onSurfaceVariant().getArgb(scheme))
             editText.setTextColor(dynamicColor.onSurface().getArgb(scheme))
             editText.setBackgroundColor(dynamicColor.surface().getArgb(scheme))

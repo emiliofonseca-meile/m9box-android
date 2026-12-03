@@ -877,4 +877,6 @@
         <item quantity="many">%d votos</item>
         <item quantity="other">%d votos</item>
     </plurals>
+    <!-- M9: upstream got this from the FIDO (hwsecurity) library -->
+    <string name="default_error_msg">Algo deu errado</string>
 </resources>

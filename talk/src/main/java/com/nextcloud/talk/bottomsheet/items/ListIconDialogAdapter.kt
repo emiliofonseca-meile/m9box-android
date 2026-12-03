@@ -73,7 +73,7 @@ internal class ListIconDialogAdapter<IT : ListItemWithImage>(
             itemView = listItemView,
             adapter = this
         )
-        viewHolder.titleView.maybeSetTextColor(dialog.windowContext, R.attr.md_color_content)
+        viewHolder.titleView.maybeSetTextColor(dialog.windowContext, com.afollestad.materialdialogs.R.attr.md_color_content)
         return viewHolder
     }
 

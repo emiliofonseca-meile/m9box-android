@@ -6,37 +6,22 @@
  */
 package com.nextcloud.talk.api
 
-import com.nextcloud.talk.logger.Level
 import com.nextcloud.talk.logger.Logger
 import com.nextcloud.talk.logger.LogsRepository
 import okhttp3.Interceptor
 import okhttp3.Response
-import okhttp3.logging.HttpLoggingInterceptor
 import javax.inject.Inject
 
+/**
+ * M9: upstream logs every HTTP exchange (headers redacted, bodies in full) into the app log when the
+ * log level is DEBUG. Conversas keeps the class, so the Dagger graph is unchanged, but it logs nothing:
+ * message bodies and URLs with tokens must not land in a file (design risk 8).
+ */
+@Suppress("UnusedPrivateProperty")
 class LoggingHttpInterceptor @Inject constructor(
     private val logger: Logger,
     private val logsRepository: LogsRepository
 ) : Interceptor {
 
-    override fun intercept(chain: Interceptor.Chain): Response {
-        if (logsRepository.minimumLevel > Level.DEBUG) {
-            return chain.proceed(chain.request())
-        }
-        // A local StringBuilder is safe here because HttpLoggingInterceptor calls
-        // the lambda synchronously and sequentially within this single intercept() call.
-        val sb = StringBuilder()
-        return HttpLoggingInterceptor { line ->
-            if (sb.isNotEmpty()) sb.append('\n')
-            sb.append(line)
-            if (line.startsWith("<-- END HTTP") || line.startsWith("<-- HTTP FAILED")) {
-                logger.d("HTTP", sb.toString())
-                sb.clear()
-            }
-        }.apply {
-            level = HttpLoggingInterceptor.Level.BODY
-            redactHeader("Authorization")
-            redactHeader("Proxy-Authorization")
-        }.intercept(chain)
-    }
+    override fun intercept(chain: Interceptor.Chain): Response = chain.proceed(chain.request())
 }

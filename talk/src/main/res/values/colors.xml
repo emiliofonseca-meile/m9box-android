@@ -101,4 +101,7 @@
     <color name="badge_color">#EF3B02</color>
     <color name="secondary_button_background">#DBE2E9</color>
 
+    <!-- M9: upstream got these two from the FIDO (hwsecurity) library, which Conversas does not carry -->
+    <color name="hwSecurityGreen">#2E7D32</color>
+    <color name="hwSecurityRed">#C62828</color>
 </resources>
