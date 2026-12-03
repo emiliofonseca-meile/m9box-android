@@ -48,6 +48,7 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import com.bluelinelabs.logansquare.LoganSquare
 import com.nextcloud.talk.BuildConfig
+import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.CallActivity
 import com.nextcloud.talk.conversationlist.ConversationsListActivity
@@ -172,6 +173,9 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         initNcApiAndCredentials()
 
         notificationManager = NotificationManagerCompat.from(context!!)
+        // M9: nobody else creates the channel (upstream did it at app start); a no-op once it exists
+        NotificationUtils.registerMessagesChannel(context!!, appPreferences)
+        if (M9Host.nativeCalls) NotificationUtils.registerNotificationChannels(context!!, appPreferences)
 
         pushMessage.timestamp = System.currentTimeMillis()
 
@@ -219,6 +223,14 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     }
 
     private fun handleNonCallPushMessage() {
+        // M9: the chat is on screen right now: no notification (the server skips it too, see design section 4)
+        val visible = M9Host.visibleChat
+        if (pushMessage.type == TYPE_CHAT && visible != null && visible.talkUserId == user.id &&
+            visible.token == pushMessage.id
+        ) {
+            logger.d(TAG, "Chat is open on screen: push not shown")
+            return
+        }
         val mainActivityIntent = createMainActivityIntent()
         getNcDataAndShowNotification(mainActivityIntent)
     }

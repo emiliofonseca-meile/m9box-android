@@ -41,6 +41,19 @@ object ConversasNative {
         M9Host.application = app
         M9Host.versionName = TALK_CLIENT_VERSION
         M9Host.currentAccountName = { currentAccountName(app) }
+        M9Host.nativeCalls = callsEnabled(app)
+        M9Host.openCallInWebView = { activity, accountName, token ->
+            val account = accountName ?: currentAccountName(activity)
+            val base = account?.let { name ->
+                AccountManager.get(activity).accounts.firstOrNull { it.name == name }
+                    ?.let { AccountManager.get(activity).getUserData(it, AccountUtils.Constants.KEY_OC_BASE_URL) }
+            }
+            if (base != null) {
+                activity.startActivity(TalkActivity.intent(activity, account, base.trimEnd('/') + "/index.php/call/" + token))
+            } else {
+                Toast.makeText(activity, R.string.m9box_talk_open_failed, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     /**
@@ -52,6 +65,14 @@ object ConversasNative {
 
     @JvmStatic
     fun enabled(context: Context): Boolean = context.resources.getBoolean(R.bool.talk_native_enabled)
+
+    /**
+     * Chamada nativa (CallActivity do módulo)? Chave talk_native_calls_enabled, DESLIGADA até a prova entre dois
+     * aparelhos. Desligada, ligar e atender usam a chamada da WebView e o toque do app (IncomingCall).
+     */
+    @JvmStatic
+    fun callsEnabled(context: Context): Boolean =
+        enabled(context) && context.resources.getBoolean(R.bool.talk_native_calls_enabled)
 
     private enum class Result { OPENED, UNAVAILABLE, FAILED }
 
@@ -101,6 +122,11 @@ object ConversasNative {
     @JvmStatic
     fun currentAccountName(context: Context): String? =
         runCatching { UserAccountManagerImpl.fromContext(context).user.accountName }.getOrNull()
+
+    /** A conta do app com esse nome, no formato da ponte do Talk (null se saiu do app ou sem credencial). */
+    @JvmStatic
+    fun m9Account(context: Context, accountName: String): M9Account? =
+        AccountManager.get(context).accounts.firstOrNull { it.name == accountName }?.let { toM9Account(context, it) }
 
     private fun toM9Account(context: Context, account: Account): M9Account? {
         val am = AccountManager.get(context)

@@ -32,7 +32,10 @@ import com.nextcloud.client.integrations.deck.DeckApi
 import com.nextcloud.m9box.push.CallPush
 import kotlinx.coroutines.runBlocking
 import com.nextcloud.m9box.push.IncomingCall
+import com.nextcloud.m9box.talk.AccountNotifications
 import com.nextcloud.m9box.talk.ConversasGates
+import com.nextcloud.m9box.talk.ConversasNative
+import com.nextcloud.m9box.talk.ConversasPush
 import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.DecryptedPushMessage
@@ -110,14 +113,25 @@ class NotificationWork constructor(
                             String(decryptedSubject),
                             DecryptedPushMessage::class.java
                         )
-                        if (decryptedPushMessage.delete) {
-                            notificationManager.cancel(decryptedPushMessage.nid)
-                        } else if (decryptedPushMessage.deleteAll) {
-                            notificationManager.cancelAll()
+                        val rawPush = String(decryptedSubject)
+                        val pushAccount = signatureVerification.account?.name
+                        val flags = ConversasPush.flags(rawPush)
+                        if (decryptedPushMessage.delete || decryptedPushMessage.deleteAll || flags.deleteMultiple) {
+                            // M9 Box: a delete only touches the notifications of the account that got the push
+                            cancelForAccount(pushAccount, decryptedPushMessage, flags)
                         } else {
-                            val user = accountManager.getUser(signatureVerification.account?.name)
+                            val user = accountManager.getUser(pushAccount)
                                 .orElseThrow { RuntimeException() }
-                            fetchCompleteNotification(user, decryptedPushMessage)
+                            val route = ConversasPush.route(
+                                decryptedPushMessage.app,
+                                decryptedPushMessage.type,
+                                false,
+                                false,
+                                false,
+                                ConversasNative.enabled(context),
+                                ConversasNative.callsEnabled(context)
+                            )
+                            fetchCompleteNotification(user, decryptedPushMessage, rawPush, route)
                         }
                     }
                 } catch (e1: GeneralSecurityException) {
@@ -128,6 +142,16 @@ class NotificationWork constructor(
             }
         }
         return Result.success()
+    }
+
+    /** delete / delete-all / delete-multiple do servidor: só as notificações da conta do push (app e Conversas). */
+    private fun cancelForAccount(accountName: String?, push: DecryptedPushMessage, flags: ConversasPush.Flags) {
+        if (accountName == null) return
+        if (push.app == ConversasPush.APP || push.deleteAll) {
+            ConversasPush.cancel(context, accountName, push.nid, push.deleteAll, flags)
+        } else {
+            AccountNotifications.cancel(notificationManager, accountName, push.nid)
+        }
     }
 
     private fun decryptSubject(privateKey: PrivateKey, base64DecodedSubject: ByteArray): ByteArray = try {
@@ -182,6 +206,8 @@ class NotificationWork constructor(
             .setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(pendingIntent)
+            // M9 Box: which account this notification belongs to (deletes are filtered by it)
+            .addExtras(android.os.Bundle().apply { putString(ConversasPush.EXTRA_ACCOUNT, user.accountName) })
 
         viewThemeUtils.androidx.themeNotificationCompatBuilder(context, notificationBuilder)
 
@@ -258,7 +284,12 @@ class NotificationWork constructor(
     }
 
     @Suppress("TooGenericExceptionCaught") // legacy code
-    private fun fetchCompleteNotification(account: User, decryptedPushMessage: DecryptedPushMessage) {
+    private fun fetchCompleteNotification(
+        account: User,
+        decryptedPushMessage: DecryptedPushMessage,
+        rawPush: String,
+        route: ConversasPush.Route
+    ) {
         val optionalUser = accountManager.getUser(account.accountName)
         if (!optionalUser.isPresent) {
             Log_OC.e(this, "Account may not be null")
@@ -271,6 +302,12 @@ class NotificationWork constructor(
             !runBlocking { ConversasGates.check(context, account.accountName) }
         ) {
             Log_OC.d(this, "Dropping a Talk push: this account has no Conversas")
+            return
+        }
+        // M9 Box: chat and the rest of the spreed push go to the Conversas presentation (grouped, reply, mark as read)
+        if (BuildConfig.FLAVOR == "m9box" && route == ConversasPush.Route.PRESENT &&
+            ConversasPush.present(context, account.accountName, rawPush)
+        ) {
             return
         }
         try {

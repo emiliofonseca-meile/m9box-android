@@ -36,6 +36,11 @@
     <bool name="show_ecosystem_apps">false</bool>
     <!-- Conversas: native chat and call (module :talk). Turn off to go back to the WebView (TalkActivity). -->
     <bool name="talk_native_enabled">true</bool>
+    <!-- Native call (CallActivity, WebRTC): OFF until proven between two devices. Off, the call button and "Atender"
+         use the WebView call page and the incoming-call ring stays the app's (IncomingCall). Needs talk_native_enabled.
+         Turning it on also needs FOREGROUND_SERVICE_CAMERA/MICROPHONE/PHONE_CALL, BLUETOOTH(_CONNECT) in the manifest
+         and the Play declaration for those foreground-service types. -->
+    <bool name="talk_native_calls_enabled">false</bool>
     <!-- "Community" links to the Nextcloud project: not our brand, not our support
          channel. Upstream already gates it behind this flag. -->
     <bool name="participate_enabled">false</bool>

@@ -20,6 +20,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
+import com.nextcloud.m9box.talk.ConversasPush
 import com.nextcloud.m9box.talk.TalkActivity
 import com.owncloud.android.R
 import com.owncloud.android.lib.resources.notifications.models.Notification
@@ -91,6 +92,7 @@ object IncomingCall {
             .setTimeoutAfter(CallPush.TIMEOUT_MS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(full)
+            .addExtras(android.os.Bundle().apply { putString(ConversasPush.EXTRA_ACCOUNT, accountName) })
             // sempre posto: o CallStyle exige; sem a permissão o Android só mostra a notificação por cima
             .setFullScreenIntent(full, true)
             .build()

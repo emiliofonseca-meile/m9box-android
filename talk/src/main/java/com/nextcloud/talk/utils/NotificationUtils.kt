@@ -153,6 +153,11 @@ object NotificationUtils {
         )
     }
 
+    /** M9: the push presentation needs only the messages channel (the app owns the call channel and the uploads one). */
+    fun registerMessagesChannel(context: Context, appPreferences: AppPreferences) {
+        createMessagesNotificationChannel(context, appPreferences)
+    }
+
     fun registerNotificationChannels(context: Context, appPreferences: AppPreferences) {
         createCallsNotificationChannel(context, appPreferences)
         createMessagesNotificationChannel(context, appPreferences)

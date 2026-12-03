@@ -1034,6 +1034,11 @@ class ConversationsListActivity : BaseActivity() {
     }
 
     private fun startACall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean) {
+        // M9: native call is off until it is proven between two devices; the web call page is what the app had
+        if (!M9Host.nativeCalls) {
+            selectedConversation?.token?.let { M9Host.openCallInWebView(this, M9Host.activeAccountName, it) }
+            return
+        }
         selectedConversation?.let {
             val bundle = Bundle()
             bundle.putString(KEY_ROOM_TOKEN, selectedConversation!!.token)

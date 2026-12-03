@@ -104,6 +104,32 @@ class TalkAccountBridge {
         return userManager.getUserWithInternalId(stored.id!!).blockingGet()
     }
 
+    /**
+     * M9: the account's Talk user for a push (design section 4), or null when there is none and [create] is false.
+     * Unlike [ensure] it never changes which account is active nor wipes caches: a push for account B must not
+     * switch the Talk under an account A screen. A new row gets its capabilities fetched (the presentation needs them).
+     * Blocking: call it off the main thread.
+     */
+    fun userForPush(account: M9Account, create: Boolean): User? {
+        val existing = userManager.users.blockingGet().firstOrNull { matches(it, account) }
+        if (existing == null && !create) return null
+        if (existing != null && existing.token == account.password) return existing
+        val user = (existing ?: User()).apply {
+            baseUrl = account.normalizedBaseUrl
+            username = account.loginName
+            userId = account.userId
+            token = account.password
+            displayName = account.displayName ?: displayName
+            scheduledForDeletion = false
+        }
+        userManager.updateOrCreateUser(user).blockingGet()
+        if (existing == null) refreshCapabilities(find(account))
+        return find(account)
+    }
+
+    private fun matches(user: User, account: M9Account) =
+        user.username == account.loginName && user.baseUrl?.trimEnd('/') == account.normalizedBaseUrl
+
     private fun find(account: M9Account): User = userManager.users.blockingGet().first {
         it.username == account.loginName && it.baseUrl?.trimEnd('/') == account.normalizedBaseUrl
     }

@@ -55,6 +55,7 @@
     <bool name="show_ecosystem_apps">true</bool>
     <!-- M9 Box: Conversas with the native chat (module :talk); off = the WebView (TalkActivity) -->
     <bool name="talk_native_enabled">false</bool>
+    <bool name="talk_native_calls_enabled">false</bool>
     <bool name="is_branded_plus_client">false</bool>
 
     <!-- Calendar & Contacts backup -->

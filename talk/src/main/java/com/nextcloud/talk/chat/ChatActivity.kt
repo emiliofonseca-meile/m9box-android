@@ -105,6 +105,7 @@ import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.BaseActivity
 import com.nextcloud.talk.activities.CallActivity
+import com.nextcloud.talk.m9.VisibleChat
 import com.nextcloud.talk.adapters.messages.CallStartedMessageInterface
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.api.NcApiCoroutines
@@ -2053,6 +2054,10 @@ class ChatActivity :
     @Suppress("Detekt.TooGenericExceptionCaught")
     override fun onResume() {
         super.onResume()
+        // M9: the conversation on screen: its push is not shown (the server already skips it, this is the backstop)
+        if (::conversationUser.isInitialized) {
+            M9Host.visibleChat = VisibleChat(conversationUser.id!!, roomToken)
+        }
 
         logConversationInfos("onResume")
 
@@ -2941,6 +2946,7 @@ class ChatActivity :
 
     override fun onPause() {
         super.onPause()
+        M9Host.visibleChat = null
 
         logConversationInfos("onPause")
 
@@ -3431,6 +3437,11 @@ class ChatActivity :
     }
 
     private fun startACall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean) {
+        // M9: native call is off until it is proven between two devices; the web call page is what the app had
+        if (!M9Host.nativeCalls) {
+            M9Host.openCallInWebView(this, M9Host.activeAccountName, roomToken)
+            return
+        }
         currentConversation?.let {
             if (::conversationUser.isInitialized) {
                 if (CapabilitiesUtil.isCallEndToEndEncryptionEnabled(spreedCapabilities)) {

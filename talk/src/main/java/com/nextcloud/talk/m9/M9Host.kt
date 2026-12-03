@@ -40,4 +40,22 @@ object M9Host {
     /** Account the Talk was last opened for (set by the bridge); a screen opened for another account closes. */
     @Volatile
     var activeAccountName: String? = null
+
+    /**
+     * Native call (CallActivity) on? The host reads talk_native_calls_enabled. Off, every "call" entry point opens the
+     * call page the app already had (WebView) through [openCallInWebView] and no call screen of this module starts.
+     */
+    @Volatile
+    var nativeCalls: Boolean = false
+
+    /** Opens the conversation [roomToken] of [accountName] on the web call page (the app's WebView). */
+    @Volatile
+    var openCallInWebView: (Activity, String?, String) -> Unit = { _, _, _ -> }
+
+    /** Conversation open and on screen right now (chat resumed): the push for it is not shown. */
+    @Volatile
+    var visibleChat: VisibleChat? = null
 }
+
+/** [talkUserId] is the row id in the Talk's own users table, [token] the conversation. */
+data class VisibleChat(val talkUserId: Long, val token: String)
