@@ -66,4 +66,4 @@ includeBuild("../android_common") {
 }
 */
 
-include(":app", ":appscan")
+include(":app", ":appscan", ":talk")

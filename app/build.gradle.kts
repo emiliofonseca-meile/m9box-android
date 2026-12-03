@@ -393,6 +393,10 @@ dependencies {
     }
     // endregion
 
+    // region M9 Box: Conversas, the talk-android code as a library module
+    implementation(project(":talk"))
+    // endregion
+
     // region Splash Screen
     implementation(libs.splashscreen)
     // endregion

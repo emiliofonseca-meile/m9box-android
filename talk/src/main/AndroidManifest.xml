@@ -184,7 +184,7 @@
             android:foregroundServiceType="microphone|camera" />
 
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name="com.nextcloud.talk.m9.TalkFileProvider"
             android:authorities="${applicationId}"
             android:exported="false"
             android:grantUriPermissions="true">

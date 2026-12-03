@@ -642,8 +642,13 @@ public abstract class DrawerActivity extends ToolbarActivity
         } else if (itemId == R.id.nav_m9box_talk) {
             // M9 Box: Conversas (Talk do Box: chat e chamada de voz e vídeo)
             resetOnlyPersonalAndOnDevice();
-            startActivity(com.nextcloud.m9box.talk.TalkActivity.Companion.intent(
-                this, getUser().map(User::getAccountName).orElse(null), null));
+            final String talkAccount = getUser().map(User::getAccountName).orElse(null);
+            if (com.nextcloud.m9box.talk.ConversasNative.enabled(this)) {
+                // native Conversas (module :talk); talk_native_enabled=false goes back to the WebView below
+                com.nextcloud.m9box.talk.ConversasNative.open(this, talkAccount);
+            } else {
+                startActivity(com.nextcloud.m9box.talk.TalkActivity.Companion.intent(this, talkAccount, null));
+            }
         } else if (itemId == R.id.nav_m9box_sync) {
             // M9 Box: open the CalDAV/CardDAV device-sync setup (Agenda + Contatos
             // into the phone's native Calendar/Contacts apps).

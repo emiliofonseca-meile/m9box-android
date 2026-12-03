@@ -34,6 +34,8 @@
     <!-- Talk/Notes/Assistant are not part of the M9 offering yet; the drawer must
          not advertise apps the customer cannot use. Re-enable when they ship. -->
     <bool name="show_ecosystem_apps">false</bool>
+    <!-- Conversas: native chat and call (module :talk). Turn off to go back to the WebView (TalkActivity). -->
+    <bool name="talk_native_enabled">true</bool>
     <!-- "Community" links to the Nextcloud project: not our brand, not our support
          channel. Upstream already gates it behind this flag. -->
     <bool name="participate_enabled">false</bool>
