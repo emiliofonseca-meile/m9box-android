@@ -39,6 +39,7 @@ import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.models.json.chatpostattachment.PostConversationAttachmentRequest
 import com.nextcloud.talk.models.json.chatprobeattachmentfolder.ChatProbeAttachmentData
 import com.nextcloud.talk.models.json.chatprobeattachmentfolder.ProbeConversationAttachmentRequest
+import com.nextcloud.talk.upload.normal.FileUploader
 import com.nextcloud.talk.users.UserManager
 import com.nextcloud.talk.utils.ApiUtils
 import com.nextcloud.talk.utils.CapabilitiesUtil
@@ -57,7 +58,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import java.io.File
 import java.io.IOException
@@ -103,7 +103,6 @@ class UploadAndShareFilesWorker(val context: Context, workerParameters: WorkerPa
     lateinit var roomToken: String
     lateinit var conversationName: String
     lateinit var currentUser: User
-    private var isChunkedUploading = false
     private var file: File? = null
     private var referenceId: String? = null
     private var internalConversationId: String? = null
@@ -166,7 +165,6 @@ class UploadAndShareFilesWorker(val context: Context, workerParameters: WorkerPa
                 currentUser.capabilities!!.spreedCapability!!
             )
             val allowUpdate = inputData.getBoolean(ALLOW_UPDATE, false)
-            file?.let { isChunkedUploading = it.length() > CHUNK_UPLOAD_THRESHOLD_SIZE }
             val uploadSuccess: Boolean = uploadFile(
                 sourceFileUri = sourceFileUri,
                 metaData = metaData,
@@ -246,21 +244,32 @@ class UploadAndShareFilesWorker(val context: Context, workerParameters: WorkerPa
         return Uri.fromFile(compressedFile)
     }
 
-    // M9: the transport (WebDAV PUT / chunked upload with dav4jvm, then the share call) is not part of this
-    // phase. Upstream's code is in the import commit (talk/scripts/import-upstream.sh); the attachments phase
-    // reimplements it over the app's uploader (design decision 6). Until then an attachment fails, visibly:
-    // the placeholder turns FAILED and the failure notification shows.
-    @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
+    // M9: dav4jvm and the chunked upload are out of :talk; every size goes through one streamed PUT.
     private fun uploadFile(
         sourceFileUri: Uri,
         metaData: String?,
         remotePath: String,
         useConversationSubfolders: Boolean,
         allowUpdate: Boolean
-    ): Boolean {
-        Log.w(TAG, "uploadFile: attachments are not part of Conversas yet")
-        return false
-    }
+    ): Boolean =
+        if (file == null) {
+            false
+        } else if (useConversationSubfolders) {
+            uploadUsingConversationSubfolders(sourceFileUri, metaData, allowUpdate)
+        } else {
+            Log.d(TAG, "starting normal upload (not chunked) of $fileName")
+            val observable = FileUploader(
+                okHttpClient,
+                context,
+                currentUser,
+                roomToken,
+                ncApi,
+                file!!,
+                ncApiCoroutines
+            )
+                .upload(sourceFileUri, fileName, remotePath, null)
+            blockingUpload(observable)
+        }
 
     // unlike .blockingFirst(), keeps a Disposable so onStopped() can cancel the underlying OkHttp call
     private fun blockingUpload(observable: Observable<Boolean>): Boolean {
@@ -289,6 +298,62 @@ class UploadAndShareFilesWorker(val context: Context, workerParameters: WorkerPa
         error?.let { throw it }
         return result
     }
+
+    private fun uploadUsingConversationSubfolders(
+        sourceFileUri: Uri,
+        metaData: String?,
+        allowUpdate: Boolean
+    ): Boolean =
+        runBlocking {
+            val credentials = ApiUtils.getCredentials(
+                currentUser.username,
+                currentUser.token
+            ) ?: return@runBlocking false
+            val uploadId = UUID.randomUUID().toString()
+            val fileNames = ProbeConversationAttachmentRequest().apply {
+                fileNames = listOf(fileName)
+                this.allowUpdate = allowUpdate
+            }
+
+            val probeResponse = ncApiCoroutines.probeConversationAttachmentFolder(
+                credentials,
+                ApiUtils.getUrlForChatAttachmentFolder(ApiUtils.API_V1, currentUser.baseUrl, roomToken),
+                fileNames
+            )
+
+            val draftFolderPath = probeResponse.ocs?.data?.folder
+            if (draftFolderPath.isNullOrEmpty()) {
+                Log.e(TAG, "Draft folder path missing in probe response")
+                return@runBlocking false
+            }
+            val predictedName = resolveFinalFileName(fileName, probeResponse.ocs?.data!!)
+            val tempRemotePath = "/$draftFolderPath/$uploadId-$fileName"
+
+            val uploadSuccess = FileUploader(okHttpClient, context, currentUser, roomToken, ncApi, file!!, ncApiCoroutines)
+                .uploadToConversationSubfolder(sourceFileUri, tempRemotePath)
+
+            if (!uploadSuccess || isStopped || isCancelled()) {
+                return@runBlocking false
+            }
+
+            val params = PostConversationAttachmentRequest().apply {
+                filePath = tempRemotePath
+                referenceId = this@UploadAndShareFilesWorker.referenceId.orEmpty()
+                talkMetaData = metaData
+                fileName = predictedName
+                this.allowUpdate = allowUpdate
+            }
+
+            runCatching {
+                ncApiCoroutines.postConversationAttachment(
+                    credentials,
+                    ApiUtils.getUrlForChatAttachment(ApiUtils.API_V1, currentUser.baseUrl, roomToken),
+                    params
+                )
+            }
+                .onFailure { Log.e(TAG, "Failed to finalize uploaded attachment", it) }
+                .isSuccess
+        }
 
     @SuppressLint("CheckResult")
     private fun shareFile(remotePath: String, metaData: String?): Boolean =
@@ -373,7 +438,6 @@ class UploadAndShareFilesWorker(val context: Context, workerParameters: WorkerPa
         const val PROGRESS_KEY = "UPLOAD_PROGRESS"
         private const val COMPRESS_IMAGES = "COMPRESS_IMAGES"
         private const val ALLOW_UPDATE = "ALLOW_UPDATE"
-        private const val CHUNK_UPLOAD_THRESHOLD_SIZE: Long = 1024 * 1024
 
         // Total attempts allowed for a single upload (1 initial run + retries) before giving up on a
         // transient network failure and marking the placeholder FAILED.
