@@ -87,15 +87,22 @@ class TalkAccountBridge {
             displayName = account.displayName ?: displayName
             scheduledForDeletion = false
         }
-        // insert or update (id == null inserts); the row id comes back through the active-user query
+        // insert or update (id == null inserts); the row id comes back through the query below
         userManager.updateOrCreateUser(user).blockingGet()
-        val stored = userManager.users.blockingGet().first {
-            it.username == account.loginName && it.baseUrl?.trimEnd('/') == account.normalizedBaseUrl
-        }
-        userManager.setUserAsActive(stored).blockingGet()
+        refreshCapabilities(find(account))
 
-        refreshCapabilities(stored)
+        // M9: active LAST. refreshCapabilities rewrites the whole row from an object read before the user was
+        // active, which resets the `current` flag; with the flag cleared the Talk falls back to the first user in
+        // the table, i.e. another account (found with two accounts: the list of account 1 showed up for account 2).
+        val stored = find(account)
+        userManager.setUserAsActive(stored).blockingGet()
+        val active = userManager.currentUser.blockingGet()
+        check(active?.id == stored.id) { "the Talk did not switch to the app's account" }
         return userManager.getUserWithInternalId(stored.id!!).blockingGet()
+    }
+
+    private fun find(account: M9Account): User = userManager.users.blockingGet().first {
+        it.username == account.loginName && it.baseUrl?.trimEnd('/') == account.normalizedBaseUrl
     }
 
     /**
