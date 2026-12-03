@@ -34,7 +34,18 @@
         android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
         tools:node="remove" />
 
+    <!-- Only androidx.biometric 1.1.0 (pulled in by :talk) asks for it, for fingerprint on API < 28; nothing here prompts. -->
+    <uses-permission
+        android:name="android.permission.USE_FINGERPRINT"
+        tools:node="remove" />
+
     <application>
+        <!-- Direct share (androidx.sharetarget): the app declares no share target, so this exported chooser service
+             would serve nothing. -->
+        <service
+            android:name="androidx.sharetarget.ChooserTargetServiceCompat"
+            tools:node="remove" />
+
         <service
             android:name="com.owncloud.android.services.firebase.NCFirebaseMessagingService"
             android:exported="false">
