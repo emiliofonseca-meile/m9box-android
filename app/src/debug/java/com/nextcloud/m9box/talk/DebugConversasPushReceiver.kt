@@ -7,6 +7,7 @@
  * NotificationWork o confere antes de chegar aqui). Mesmas funções do NotificationWork: route, present e cancel.
  * Uso: adb shell am broadcast -n <pacote>/com.nextcloud.m9box.talk.DebugConversasPushReceiver
  *        --es account <user@host> --es json '<payload>'
+ *      ou, com talk_native_calls_enabled ligada, --es call <token> [--ez voice false] para abrir a CallActivity
  */
 package com.nextcloud.m9box.talk
 
@@ -15,12 +16,35 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.google.gson.JsonParser
+import com.nextcloud.talk.activities.CallActivity
+import com.nextcloud.talk.m9.TalkAccountBridge
+import com.nextcloud.talk.utils.bundle.BundleKeys
 
 class DebugConversasPushReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val account = intent.getStringExtra("account") ?: return
-        val json = intent.getStringExtra("json") ?: return
         val pending = goAsync()
+        // --es call <token>: abre a CallActivity do módulo como o ChatActivity faria (prova da chamada nativa ligada)
+        intent.getStringExtra("call")?.let { token ->
+            Thread {
+                try {
+                    val m9 = ConversasNative.m9Account(context, account) ?: return@Thread
+                    TalkAccountBridge().ensure(m9)
+                    val callIntent = Intent(context, CallActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra(BundleKeys.KEY_ROOM_TOKEN, token)
+                        .putExtra(BundleKeys.KEY_MODIFIED_BASE_URL, m9.normalizedBaseUrl)
+                        .putExtra(BundleKeys.KEY_CONVERSATION_NAME, "Teste Conversas nativo")
+                        .putExtra(BundleKeys.KEY_ROOM_ONE_TO_ONE, false)
+                        .putExtra(BundleKeys.KEY_CALL_VOICE_ONLY, intent.getBooleanExtra("voice", true))
+                    context.startActivity(callIntent)
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
+        val json = intent.getStringExtra("json") ?: return
         Thread {
             try {
                 val o = JsonParser.parseString(json).asJsonObject
