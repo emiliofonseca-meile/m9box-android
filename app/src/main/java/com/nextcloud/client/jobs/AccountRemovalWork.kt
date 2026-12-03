@@ -87,6 +87,9 @@ class AccountRemovalWork(
         backgroundJobManager.cancelPeriodicContactsBackup(user)
         val serverUrl = user.server.uri.toString()
         val userRemoved = userAccountManager.removeUser(user)
+        // M9 Box: the native Conversas keep the user, app password and chat history of the account. Right after the
+        // account is gone and before the steps below, which can throw.
+        com.nextcloud.m9box.talk.ConversasNative.onAccountRemoved(context, user.accountName)
         val storageManager = FileDataStorageManager(user, context.contentResolver)
 
         // disable daily backup
@@ -120,9 +123,6 @@ class AccountRemovalWork(
 
         // delete all database entries
         storageManager.deleteAllFiles()
-
-        // M9 Box: the native Conversas keep the user, app password and chat history of the account
-        com.nextcloud.m9box.talk.ConversasNative.onAccountRemoved(context, user.accountName)
 
         if (remoteWipe) {
             val optionalClient = createClient(user)

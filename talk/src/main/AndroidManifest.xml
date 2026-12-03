@@ -33,6 +33,12 @@
             android:theme="@style/talk_AppTheme" />
 
         <activity
+            android:name=".m9.M9EntryActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
             android:name=".chat.ChatActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"

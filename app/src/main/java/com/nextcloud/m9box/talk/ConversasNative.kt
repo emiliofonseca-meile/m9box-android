@@ -19,6 +19,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.nextcloud.client.account.UserAccountManagerImpl
+import com.nextcloud.talk.chat.ChatActivity
+import com.nextcloud.talk.utils.bundle.BundleKeys
 import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.m9.M9Account
 import com.nextcloud.talk.m9.M9Host
@@ -42,6 +44,11 @@ object ConversasNative {
         M9Host.versionName = TALK_CLIENT_VERSION
         M9Host.currentAccountName = { currentAccountName(app) }
         M9Host.nativeCalls = callsEnabled(app)
+        // account removed outside AccountRemovalWork (Android settings, invalid credentials): same cleanup
+        AccountManager.get(app).addOnAccountsUpdatedListener({
+            Thread { pruneIfMounted(app) }.start()
+        }, null, false)
+        M9Host.openFromNotification = { activity, intent -> openFromNotification(activity, intent) }
         M9Host.openCallInWebView = { activity, accountName, token ->
             val account = accountName ?: currentAccountName(activity)
             val base = account?.let { name ->
@@ -104,6 +111,45 @@ object ConversasNative {
     }
 
     /**
+     * Toque numa notificação do Talk (via M9EntryActivity): acha a conta pelo usuário do Talk da notificação, aplica o
+     * portão de plano, torna essa conta a atual do app e do Talk (ensure) e só então abre a conversa (ou a lista).
+     * Bloqueia (portão pode sondar a rede): chamar fora da thread principal.
+     */
+    private fun openFromNotification(activity: android.app.Activity, source: Intent) {
+        val ctx = activity.applicationContext
+        val result = runCatching {
+            val talkUserId = source.getLongExtra(BundleKeys.KEY_INTERNAL_USER_ID, 0L)
+            val bridge = TalkAccountBridge()
+            val ref = if (talkUserId != 0L) bridge.userRef(talkUserId) else null
+            val manager = UserAccountManagerImpl.fromContext(ctx)
+            val platformAccounts = manager.allUsers.map { it.toPlatformAccount() }
+            val all = platformAccounts.mapNotNull { toM9Account(ctx, it) }
+            val target = if (ref != null) {
+                all.firstOrNull { it.loginName == ref.loginName && it.normalizedBaseUrl == ref.baseUrl?.trim()?.trimEnd('/') }
+            } else {
+                currentAccountName(ctx)?.let { name -> all.firstOrNull { it.accountName == name } }
+            } ?: return@runCatching Result.FAILED
+            if (!kotlinx.coroutines.runBlocking { ConversasGates.check(ctx, target.accountName) }) return@runCatching Result.UNAVAILABLE
+            // the Talk screens close when the app is on another account (BaseActivity): move the app first
+            manager.setCurrentOwnCloudAccount(target.accountName)
+            val talkUser = bridge.ensure(target, all)
+            val token = source.getStringExtra(BundleKeys.KEY_ROOM_TOKEN)
+            val next = Intent(activity, if (token != null) ChatActivity::class.java else ConversationsListActivity::class.java)
+            source.extras?.let { next.putExtras(it) }
+            next.putExtra(BundleKeys.KEY_INTERNAL_USER_ID, talkUser.id)
+            next.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            activity.startActivity(next)
+            Result.OPENED
+        }.onFailure { Log.e(TAG, "opening from a notification failed", it) }.getOrDefault(Result.FAILED)
+        val message = when (result) {
+            Result.UNAVAILABLE -> R.string.m9box_talk_unavailable
+            Result.FAILED -> R.string.m9box_talk_open_failed
+            Result.OPENED -> return
+        }
+        activity.runOnUiThread { Toast.makeText(activity, message, Toast.LENGTH_LONG).show() }
+    }
+
+    /**
      * A conta [removedAccountName] saiu do app: apaga tudo do Talk dela (usuário e senha de app, conversas, histórico,
      * notificações, caches) e o resultado do portão de plano. Só mexe no Talk se o banco dele existe, para não montar o
      * Talk em quem nunca abriu Conversas.
@@ -111,7 +157,15 @@ object ConversasNative {
     @JvmStatic
     fun onAccountRemoved(context: Context, removedAccountName: String?) {
         if (removedAccountName != null) ConversasGates.get(context).forget(removedAccountName)
-        if (!context.getDatabasePath(TALK_DATABASE).exists()) return
+        pruneIfMounted(context)
+    }
+
+    /** O Talk já foi aberto neste aparelho (o banco dele existe)? Quem nunca abriu Conversas não monta o Talk. */
+    @JvmStatic
+    fun talkMounted(context: Context): Boolean = context.getDatabasePath(TALK_DATABASE).exists()
+
+    private fun pruneIfMounted(context: Context) {
+        if (!talkMounted(context)) return
         runCatching {
             val platformAccounts = UserAccountManagerImpl.fromContext(context).allUsers.map { it.toPlatformAccount() }
             TalkAccountBridge().prune(platformAccounts.mapNotNull { toM9Account(context, it) })

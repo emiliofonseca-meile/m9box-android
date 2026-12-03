@@ -48,6 +48,7 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import com.bluelinelabs.logansquare.LoganSquare
 import com.nextcloud.talk.BuildConfig
+import com.nextcloud.talk.m9.M9EntryActivity
 import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.CallActivity
@@ -179,7 +180,8 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
         pushMessage.timestamp = System.currentTimeMillis()
 
-        logger.d(TAG, pushMessage.toString())
+        // M9: never log the push itself: its subject carries the sender and the message text
+        logger.d(TAG, "pushMessage.type: " + pushMessage.type)
         logger.d(TAG, "pushMessage.id (=KEY_ROOM_TOKEN): " + pushMessage.id)
         logger.d(TAG, "pushMessage.notificationId: " + pushMessage.notificationId)
         logger.d(TAG, "pushMessage.notificationIds: " + pushMessage.notificationIds.toString())
@@ -217,7 +219,8 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     }
 
     private fun handleInternalPushMessage() {
-        val intent = Intent(context, ConversationsListActivity::class.java)
+        // M9: through the entry activity (account bridge first); no account extra: the app's current account
+        val intent = Intent(context, M9EntryActivity::class.java)
         intent.flags = getIntentFlags()
         showNotification(intent, null)
     }
@@ -252,7 +255,8 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     }
 
     private fun handleRemoteTalkSharePushMessage() {
-        val mainActivityIntent = Intent(context, ConversationsListActivity::class.java)
+        // M9: opens the account's conversation list (the invitations screen is not part of Conversas)
+        val mainActivityIntent = Intent(context, M9EntryActivity::class.java)
         mainActivityIntent.flags = getIntentFlags()
         val bundle = Bundle()
         bundle.putLong(KEY_INTERNAL_USER_ID, user.id!!)
@@ -1333,7 +1337,8 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     }
 
     private fun createMainActivityIntent(): Intent {
-        val intent = Intent(context, ConversationsListActivity::class.java)
+        // M9: M9EntryActivity replaces upstream's MainActivity: it resolves the account before opening the chat
+        val intent = Intent(context, M9EntryActivity::class.java)
         intent.flags = getIntentFlags()
         val bundle = Bundle()
         bundle.putString(KEY_ROOM_TOKEN, pushMessage.id)

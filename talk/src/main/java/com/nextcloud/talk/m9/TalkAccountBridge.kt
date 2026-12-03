@@ -127,6 +127,11 @@ class TalkAccountBridge {
         return find(account)
     }
 
+    /** The Talk user row [talkUserId] (what a notification's KEY_INTERNAL_USER_ID names), or null. Blocking. */
+    fun userRef(talkUserId: Long): TalkUserRef? =
+        userManager.users.blockingGet().firstOrNull { it.id == talkUserId }
+            ?.let { TalkUserRef(it.id!!, it.username, it.baseUrl) }
+
     private fun matches(user: User, account: M9Account) =
         user.username == account.loginName && user.baseUrl?.trimEnd('/') == account.normalizedBaseUrl
 

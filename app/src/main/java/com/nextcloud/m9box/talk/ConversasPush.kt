@@ -89,7 +89,7 @@ object ConversasPush {
             AccountNotifications.cancel(nm, accountName, it.toInt())
         }
         // notificações do Conversas: só com o Conversas ligado e se a conta já tem usuário no banco do Talk
-        if (!ConversasNative.enabled(context)) return
+        if (!ConversasNative.enabled(context) || !ConversasNative.talkMounted(context)) return
         runCatching {
             val account = ConversasNative.m9Account(context, accountName) ?: return
             val user = TalkAccountBridge().userForPush(account, create = false) ?: return

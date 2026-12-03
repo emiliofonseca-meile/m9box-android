@@ -52,6 +52,14 @@ object M9Host {
     @Volatile
     var openCallInWebView: (Activity, String?, String) -> Unit = { _, _, _ -> }
 
+    /**
+     * A notification of the Talk was tapped ([M9EntryActivity]): the host resolves the account (KEY_INTERNAL_USER_ID),
+     * applies the plan gate, makes it the app's and the Talk's current one, and opens the chat or the list. It must
+     * always end by starting a screen or showing why not; the entry activity finishes right after the call.
+     */
+    @Volatile
+    var openFromNotification: (Activity, android.content.Intent) -> Unit = { _, _ -> }
+
     /** Conversation open and on screen right now (chat resumed): the push for it is not shown. */
     @Volatile
     var visibleChat: VisibleChat? = null

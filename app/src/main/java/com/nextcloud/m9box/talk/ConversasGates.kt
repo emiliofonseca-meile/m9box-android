@@ -32,6 +32,10 @@ class PrefsGateStore(context: Context) : GateStore {
         prefs.edit().remove("$account|available").remove("$account|checkedAt").apply()
     }
 
+    fun seeded() = prefs.getBoolean("seeded", false)
+
+    fun markSeeded() = prefs.edit().putBoolean("seeded", true).apply()
+
     companion object {
         const val FILE = "m9box_conversas_gate"
     }
@@ -45,7 +49,28 @@ object ConversasGates {
 
     @JvmStatic
     fun get(context: Context): ConversasGate = instance ?: synchronized(this) {
-        instance ?: ConversasGate(PrefsGateStore(context), { probe(context.applicationContext, it) }).also { instance = it }
+        instance ?: PrefsGateStore(context).let { store ->
+            seedLegacyAccounts(context.applicationContext, store)
+            ConversasGate(store, { probe(context.applicationContext, it) }).also { instance = it }
+        }
+    }
+
+    /**
+     * Antes do portão o item Conversas (WebView) aparecia para todas as contas. Na atualização de uma instalação
+     * existente, as contas que o app já tem entram como "disponível" com checkedAt = 0 (vencido): continuam abrindo
+     * links e notificações até a primeira sonda, que então confirma ou esconde. Instalação nova não semeia: conta nova
+     * fica escondida até a sonda (desenho, seção 1). Roda uma vez (chave "seeded").
+     */
+    private fun seedLegacyAccounts(context: Context, store: PrefsGateStore) {
+        if (store.seeded()) return
+        runCatching {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (info.lastUpdateTime > info.firstInstallTime) {
+                AccountManager.get(context).getAccountsByType(context.getString(com.owncloud.android.R.string.account_type))
+                    .forEach { if (store.get(it.name) == null) store.put(it.name, GateState(true, 0)) }
+            }
+        }
+        store.markSeeded()
     }
 
     /** Sonda com a credencial da conta (a mesma senha de app do resto do app). Sem credencial, não decide. */
