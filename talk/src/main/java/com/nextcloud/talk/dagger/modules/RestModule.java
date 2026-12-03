@@ -24,7 +24,6 @@ import com.nextcloud.talk.utils.ssl.SSLSocketFactoryCompat;
 import com.nextcloud.talk.utils.ssl.TrustManager;
 
 import java.io.IOException;
-import java.net.CookieManager;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.nio.charset.StandardCharsets;
@@ -52,7 +51,6 @@ import okhttp3.ConnectionSpec;
 import okhttp3.Credentials;
 import okhttp3.Dispatcher;
 import okhttp3.Interceptor;
-import okhttp3.JavaNetCookieJar;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -158,8 +156,8 @@ public class RestModule {
 
     @Singleton
     @Provides
-    CookieManager provideCookieManager() {
-        return new CookieManager();
+    com.nextcloud.talk.m9.AccountCookies provideAccountCookies() {
+        return new com.nextcloud.talk.m9.AccountCookies();
     }
 
     @Singleton
@@ -186,7 +184,7 @@ public class RestModule {
     OkHttpClient provideHttpClient(Proxy proxy, AppPreferences appPreferences,
                                    TrustManager trustManager,
                                    SSLSocketFactoryCompat sslSocketFactoryCompat, Cache cache,
-                                   CookieManager cookieManager,
+                                   com.nextcloud.talk.m9.AccountCookies accountCookies,
                                    Dispatcher dispatcher,
                                    UserManager userManager,
                                    LoggingHttpInterceptor loggingHttpInterceptor) {
@@ -197,8 +195,8 @@ public class RestModule {
         httpClient.readTimeout(45, TimeUnit.SECONDS);
         httpClient.writeTimeout(45, TimeUnit.SECONDS);
 
-        // M9: no cookie jar. One shared jar made the server answer as the last account (session cookie beats Basic);
-        // the Talk authenticates every request with Basic, so nothing needs to be kept between accounts.
+        // M9: no shared jar (the server answered as the last account: the session cookie beats Basic). The cookie that
+        // gives the Talk its session is kept per account by AccountCookies, below.
         httpClient.cookieJar(okhttp3.CookieJar.NO_COOKIES);
         httpClient.cache(cache);
 
@@ -223,6 +221,7 @@ public class RestModule {
             }
         }
 
+        httpClient.addInterceptor(accountCookies);
         httpClient.addInterceptor(new HeadersInterceptor());
         httpClient.addInterceptor(loggingHttpInterceptor);
 
