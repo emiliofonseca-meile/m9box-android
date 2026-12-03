@@ -286,7 +286,7 @@ public class MainApp extends Application implements HasAndroidInjector, NetworkC
 
         // M9 Box: host of the native Conversas module (:talk). Only registers; nothing of the Talk is built
         // until someone opens Conversas or a Talk push/work arrives.
-        com.nextcloud.m9box.talk.ConversasNative.attach(this, BuildConfig.UPSTREAM_VERSION);
+        com.nextcloud.m9box.talk.ConversasNative.attach(this);
 
         ProcessLifecycleOwner.get().getLifecycle().addObserver(lifecycleEventObserver);
 

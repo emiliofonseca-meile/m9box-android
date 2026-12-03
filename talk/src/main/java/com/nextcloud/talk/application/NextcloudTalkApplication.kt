@@ -20,6 +20,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import autodagger.AutoComponent
 import autodagger.AutoInjector
+import coil.Coil
 import coil.ImageLoader
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
@@ -144,8 +145,10 @@ class NextcloudTalkApplication private constructor(host: Application) :
 
         componentApplication.inject(this)
 
-        // M9: not Coil.setImageLoader(): that is process-global and the app's own images use Coil too.
-        // The Talk screens ask for [imageLoader] explicitly where they need the authenticated client.
+        // The Talk screens load avatars and previews through Coil's process-wide loader (context.imageLoader),
+        // which needs the SVG/GIF decoders and the Talk's OkHttp client, so it is set here, as upstream does.
+        // M9: the app uses Coil in a single place (the document scan list, local files), so sharing it is safe.
+        Coil.setImageLoader(imageLoader())
         initWorkers()
 
         val config = BundledEmojiCompatConfig(this)
@@ -190,7 +193,7 @@ class NextcloudTalkApplication private constructor(host: Application) :
             .build()
     }
 
-    /** An image loader that goes through the Talk's OkHttp client (authenticated avatars and previews). */
+    /** The image loader for the Talk screens: its OkHttp client (authenticated avatars and previews), SVG and GIF. */
     fun imageLoader(): ImageLoader {
         val imageLoaderBuilder = ImageLoader.Builder(applicationContext)
             .memoryCache {

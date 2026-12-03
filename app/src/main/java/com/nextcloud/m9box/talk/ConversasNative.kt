@@ -34,10 +34,17 @@ object ConversasNative {
 
     /** Registra o app como hospedeiro do módulo (barato: nada do Talk é montado até alguém abrir Conversas). */
     @JvmStatic
-    fun attach(app: android.app.Application, versionName: String) {
+    fun attach(app: android.app.Application) {
         M9Host.application = app
-        M9Host.versionName = versionName
+        M9Host.versionName = TALK_CLIENT_VERSION
     }
+
+    /**
+     * Versão do talk-android de onde vem o código do módulo. É a que o Talk manda ao servidor no User-Agent
+     * ("Nextcloud-Talk v<versão>"): o servidor decide funções e supressão de push por esse User-Agent, então
+     * ele segue o código do Talk (25.0.2), não a versão do app de arquivos (BuildConfig.UPSTREAM_VERSION).
+     */
+    private const val TALK_CLIENT_VERSION = "25.0.2"
 
     @JvmStatic
     fun enabled(context: Context): Boolean = context.resources.getBoolean(R.bool.talk_native_enabled)

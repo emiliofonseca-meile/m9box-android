@@ -174,11 +174,9 @@ class ConversationsListActivity : BaseActivity() {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (forwardMessage) {
-                finish()
-            } else {
-                finishAffinity()
-            }
+            // M9: upstream finishAffinity() closes the whole task, because the Talk is the app there. Here
+            // the list sits on top of the app's file list, and back must return to it.
+            finish()
         }
     }
 
