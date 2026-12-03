@@ -6,6 +6,7 @@
  */
 package com.nextcloud.talk.mediaviewer.activities
 
+import com.nextcloud.talk.m9.M9Host
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -112,7 +113,7 @@ class MediaViewerActivity : BaseActivity() {
 
     private fun shareFile(item: MediaViewerItem, localPath: String) {
         val file = File(localPath)
-        val shareUri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID, file)
+        val shareUri = FileProvider.getUriForFile(this, M9Host.applicationId, file)
         val isVideo = item.mimeType.startsWith("video/")
         val shareIntent = Intent().apply {
             action = Intent.ACTION_SEND

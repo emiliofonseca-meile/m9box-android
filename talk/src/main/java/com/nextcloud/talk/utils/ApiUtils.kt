@@ -8,6 +8,7 @@
  */
 package com.nextcloud.talk.utils
 
+import com.nextcloud.talk.m9.M9Host
 import android.net.Uri
 import android.text.TextUtils
 import android.util.Log
@@ -37,7 +38,7 @@ object ApiUtils {
 
     @JvmStatic
     val userAgent = "Mozilla/5.0 (Android) Nextcloud-Talk v"
-        get() = field + BuildConfig.VERSION_NAME
+        get() = field + M9Host.versionName
 
     private const val DEFAULT_LOGIN_PRODUCT_NAME = "Nextcloud Talk"
 
@@ -47,7 +48,7 @@ object ApiUtils {
         get() {
             val productName = sharedApplication?.resources?.getString(R.string.nc_app_product_name)
                 ?: DEFAULT_LOGIN_PRODUCT_NAME
-            return "Mozilla/5.0 (Android) $productName v${BuildConfig.VERSION_NAME}"
+            return "Mozilla/5.0 (Android) $productName v${M9Host.versionName}"
         }
 
     @Deprecated(

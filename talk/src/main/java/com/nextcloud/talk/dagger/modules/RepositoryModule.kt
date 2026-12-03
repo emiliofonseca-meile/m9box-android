@@ -10,9 +10,6 @@
 package com.nextcloud.talk.dagger.modules
 
 import android.content.Context
-import com.nextcloud.talk.account.data.LoginRepository
-import com.nextcloud.talk.account.data.io.LocalLoginDataSource
-import com.nextcloud.talk.account.data.network.NetworkLoginDataSource
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.api.NcApiCoroutines
 import com.nextcloud.talk.chat.data.ChatMessageRepository
@@ -21,8 +18,6 @@ import com.nextcloud.talk.chat.data.network.ChatNetworkDataSource
 import com.nextcloud.talk.chat.data.network.OfflineFirstChatRepository
 import com.nextcloud.talk.logger.Logger
 import com.nextcloud.talk.chat.data.network.RetrofitChatNetwork
-import com.nextcloud.talk.chooseaccount.data.StatusRepository
-import com.nextcloud.talk.chooseaccount.data.StatusRepositoryImplementation
 import com.nextcloud.talk.contacts.ContactsRepository
 import com.nextcloud.talk.contacts.ContactsRepositoryImpl
 import com.nextcloud.talk.conversationcreation.data.ConversationCreationRepository
@@ -237,25 +232,4 @@ class RepositoryModule {
     @Provides
     fun provideConversationTagsRepository(ncApiCoroutines: NcApiCoroutines): ConversationTagsRepository =
         ConversationTagsRepositoryImpl(ncApiCoroutines)
-
-    @Provides
-    fun provideNetworkDataSource(okHttpClient: OkHttpClient): NetworkLoginDataSource =
-        NetworkLoginDataSource(okHttpClient)
-
-    @Provides
-    fun providesLocalDataSource(
-        userManager: UserManager,
-        appPreferences: AppPreferences,
-        context: Context
-    ): LocalLoginDataSource = LocalLoginDataSource(userManager, appPreferences, context)
-
-    @Provides
-    fun provideLoginRepository(
-        networkLoginDataSource: NetworkLoginDataSource,
-        localLoginDataSource: LocalLoginDataSource
-    ): LoginRepository = LoginRepository(networkLoginDataSource, localLoginDataSource)
-
-    @Provides
-    fun provideStatusRepository(ncApiCoroutines: NcApiCoroutines): StatusRepository =
-        StatusRepositoryImplementation(ncApiCoroutines)
 }

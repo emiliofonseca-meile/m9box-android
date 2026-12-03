@@ -51,7 +51,7 @@ import com.afollestad.materialdialogs.datetime.timePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.BaseActivity
-import com.nextcloud.talk.activities.MainActivity
+import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.chat.ChatActivity
@@ -635,7 +635,7 @@ class ConversationInfoActivity : BaseActivity() {
                                 }
 
                                 startActivity(
-                                    Intent(context, MainActivity::class.java).apply {
+                                    Intent(context, ConversationsListActivity::class.java).apply {
                                         addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                     }
                                 )
@@ -703,7 +703,7 @@ class ConversationInfoActivity : BaseActivity() {
             }
 
             startActivity(
-                Intent(context, MainActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP) }
+                Intent(context, ConversationsListActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP) }
             )
         }
     }

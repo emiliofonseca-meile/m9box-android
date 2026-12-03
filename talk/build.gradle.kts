@@ -47,6 +47,8 @@ android {
         }
         // M9: upstream reads these from the Talk app's own manifest placeholder; the library keeps the value.
         buildConfigField("String", "PERMISSION_LOCAL_BROADCAST", "\"PRIVATE_BROADCAST\"")
+        // M9: background blur in calls (MediaPipe) is out of this phase
+        buildConfigField("boolean", "BACKGROUND_BLUR_ENABLED", "false")
     }
 
     buildFeatures {

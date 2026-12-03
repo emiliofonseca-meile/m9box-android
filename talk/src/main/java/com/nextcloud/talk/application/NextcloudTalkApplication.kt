@@ -6,26 +6,20 @@
  */
 package com.nextcloud.talk.application
 
-import android.app.Activity
 import android.app.Application
-import android.content.pm.PackageManager
+import android.content.ContextWrapper
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.P
 import android.util.Log
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.emoji2.bundled.BundledEmojiCompatConfig
 import androidx.emoji2.text.EmojiCompat
-import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import autodagger.AutoComponent
 import autodagger.AutoInjector
-import coil.Coil
 import coil.ImageLoader
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
@@ -33,12 +27,6 @@ import coil.decode.SvgDecoder
 import coil.memory.MemoryCache
 import coil.util.DebugLogger
 import com.nextcloud.talk.BuildConfig
-import com.nextcloud.talk.account.AccountVerificationActivity
-import com.nextcloud.talk.diagnosis.buildDiagnosisElements
-import com.nextcloud.talk.diagnosis.toMarkdown
-import com.nextcloud.talk.errorhandling.ExceptionHandler
-import com.nextcloud.talk.logger.LoggerImpl
-import com.nextcloud.talk.account.BrowserLoginActivity
 import com.nextcloud.talk.dagger.modules.BusModule
 import com.nextcloud.talk.dagger.modules.ContextModule
 import com.nextcloud.talk.dagger.modules.DaosModule
@@ -49,20 +37,17 @@ import com.nextcloud.talk.dagger.modules.RestModule
 import com.nextcloud.talk.dagger.modules.UtilsModule
 import com.nextcloud.talk.dagger.modules.ViewModelModule
 import com.nextcloud.talk.filebrowser.webdav.DavUtils
-import com.nextcloud.talk.jobs.AccountRemovalWorker
 import com.nextcloud.talk.jobs.CapabilitiesWorker
 import com.nextcloud.talk.jobs.SignalingSettingsWorker
 import com.nextcloud.talk.jobs.WebsocketConnectionsWorker
+import com.nextcloud.talk.logger.LoggerImpl
+import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.ui.theme.ThemeModule
 import com.nextcloud.talk.users.UserManager
-import com.nextcloud.talk.utils.ClosedInterfaceImpl
-import com.nextcloud.talk.utils.DeviceUtils
 import com.nextcloud.talk.utils.NotificationUtils
 import com.nextcloud.talk.utils.database.arbitrarystorage.ArbitraryStorageModule
 import com.nextcloud.talk.utils.database.user.UserModule
 import com.nextcloud.talk.utils.preferences.AppPreferences
-import de.cotech.hw.SecurityKeyManager
-import de.cotech.hw.SecurityKeyManagerConfig
 import io.reactivex.exceptions.UndeliverableException
 import io.reactivex.plugins.RxJavaPlugins
 import okhttp3.OkHttpClient
@@ -75,6 +60,16 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * M9: upstream's `Application` subclass, turned into a context the host app builds on first use.
+ *
+ * The Talk code reaches for `NextcloudTalkApplication.sharedApplication!!.componentApplication.inject(this)`
+ * (162 places), so the name, the Dagger component and the property stay. What changed: it is no longer the
+ * process `Application` (the M9 Box app has its own); the app registers itself once, cheaply, in
+ * [M9Host.application], and everything here (Dagger graph, Room database, WebRTC, workers) is built the
+ * first time the Talk code asks for [sharedApplication] - an opened conversation list, a push, a work
+ * request that survived the last process. Nothing is paid by someone who never opens Conversas.
+ */
 @AutoComponent(
     modules = [
         BusModule::class,
@@ -93,8 +88,8 @@ import javax.inject.Singleton
 )
 @Singleton
 @AutoInjector(NextcloudTalkApplication::class)
-class NextcloudTalkApplication :
-    Application(),
+class NextcloudTalkApplication private constructor(host: Application) :
+    ContextWrapper(host),
     LifecycleObserver {
     //region Fields (components)
     lateinit var componentApplication: NextcloudTalkApplicationComponent
@@ -116,33 +111,6 @@ class NextcloudTalkApplication :
     lateinit var logger: LoggerImpl
     //endregion
 
-    //region private methods
-    private fun installExceptionHandler() {
-        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Log.d(TAG, "installExceptionHandler: defaultHandler=$defaultHandler")
-        if (defaultHandler != null) {
-            Thread.setDefaultUncaughtExceptionHandler(
-                ExceptionHandler(
-                    context = this,
-                    defaultExceptionHandler = defaultHandler,
-                    diagnosisSupplier = {
-                        buildDiagnosisElements(
-                            context = this,
-                            userManager = userManager,
-                            appPreferences = appPreferences,
-                            logsRepository = logger
-                        ).toMarkdown()
-                    },
-                    logCrash = { msg, t -> logger.e(TAG, msg, t) },
-                    logFlusher = logger::flush
-                )
-            )
-            Log.d(TAG, "ExceptionHandler installed successfully")
-        } else {
-            Log.w(TAG, "No default UncaughtExceptionHandler found — ExceptionHandler NOT installed")
-        }
-    }
-
     private fun initializeWebRtc() {
         try {
             PeerConnectionFactory.initialize(
@@ -154,21 +122,9 @@ class NextcloudTalkApplication :
         }
     }
 
-    //endregion
-
-    //region Overridden methods
-    override fun onCreate() {
-        Log.d(TAG, "onCreate")
-        sharedApplication = this
-
-        // The crash-reporter process only needs to show ShowErrorActivity — skip all heavy
-        // initialization (WebRTC, Room, Dagger) so the error screen can actually render.
-        val currentProcessName = if (SDK_INT >= P) getProcessName() else null
-        Log.d(TAG, "onCreate: processName=$currentProcessName")
-        if (SDK_INT >= P && currentProcessName?.endsWith(":crash") == true) {
-            Log.d(TAG, "Crash process detected — skipping full Application init")
-            return
-        }
+    // M9: was Application.onCreate; called once, by [sharedApplication], with [instance] already set
+    private fun initialize() {
+        Log.d(TAG, "initialize")
 
         RxJavaPlugins.setErrorHandler { e ->
             var throwable: Throwable = if (e is UndeliverableException) e.cause ?: e else e
@@ -180,31 +136,6 @@ class NextcloudTalkApplication :
                 ?.uncaughtException(Thread.currentThread(), throwable)
         }
 
-        val securityKeyManager = SecurityKeyManager.getInstance()
-        val securityKeyConfigBuilder = SecurityKeyManagerConfig.Builder()
-            .setEnableDebugLogging(BuildConfig.DEBUG)
-
-        try {
-            val packageManager = packageManager
-            val activities = packageManager.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES).activities
-            activities?.forEach { activityInfo ->
-                try {
-                    val activityClass = Class.forName(activityInfo.name)
-                    if (activityClass != AccountVerificationActivity::class.java &&
-                        activityClass != BrowserLoginActivity::class.java
-                    ) {
-                        @Suppress("UNCHECKED_CAST")
-                        securityKeyConfigBuilder.addExcludedActivityClass(activityClass as Class<out Activity>)
-                    }
-                } catch (exception: ClassNotFoundException) {
-                    Log.e(TAG, "Couldn't disable activity for security key listener", exception)
-                }
-            }
-        } catch (exception: PackageManager.NameNotFoundException) {
-            Log.e(TAG, "Couldn't disable activities for security key listener", exception)
-        }
-
-        securityKeyManager.init(this, securityKeyConfigBuilder.build())
         initializeWebRtc()
         buildComponent()
         DavUtils.registerCustomFactories()
@@ -212,42 +143,26 @@ class NextcloudTalkApplication :
         Security.insertProviderAt(Conscrypt.newProvider(), 1)
 
         componentApplication.inject(this)
-        installExceptionHandler()
 
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStop(owner: LifecycleOwner) {
-                val ts = System.currentTimeMillis()
-                Log.d(TAG, "ProcessLifecycle onStop: saving lockTimestamp=$ts")
-                appPreferences.setLockTimestamp(ts)
-                pendingLockCheck = true
-            }
-        })
-
-        Coil.setImageLoader(buildDefaultImageLoader())
-        setAppTheme(appPreferences.theme)
-        super.onCreate()
-
-        ClosedInterfaceImpl().providerInstallerInstallIfNeededAsync()
-        DeviceUtils.ignoreSpecialBatteryFeatures()
-
+        // M9: not Coil.setImageLoader(): that is process-global and the app's own images use Coil too.
+        // The Talk screens ask for [imageLoader] explicitly where they need the authenticated client.
         initWorkers()
 
         val config = BundledEmojiCompatConfig(this)
         config.setReplaceAll(true)
-        val emojiCompat = EmojiCompat.init(config)
+        EmojiCompat.init(config)
 
         NotificationUtils.registerNotificationChannels(applicationContext, appPreferences)
     }
 
     private fun initWorkers() {
-        val accountRemovalWork = OneTimeWorkRequest.Builder(AccountRemovalWorker::class.java).build()
+        // M9: no AccountRemovalWorker (the app removes the account and the Talk data with it)
         val capabilitiesUpdateWork = OneTimeWorkRequest.Builder(CapabilitiesWorker::class.java).build()
         val signalingSettingsWork = OneTimeWorkRequest.Builder(SignalingSettingsWorker::class.java).build()
         val websocketConnectionsWorker = OneTimeWorkRequest.Builder(WebsocketConnectionsWorker::class.java).build()
 
         WorkManager.getInstance(applicationContext)
-            .beginWith(accountRemovalWork)
-            .then(capabilitiesUpdateWork)
+            .beginWith(capabilitiesUpdateWork)
             .then(signalingSettingsWork)
             .then(websocketConnectionsWorker)
             .enqueue()
@@ -264,12 +179,6 @@ class NextcloudTalkApplication :
         )
     }
 
-    override fun onTerminate() {
-        super.onTerminate()
-        sharedApplication = null
-    }
-    //endregion
-
     //region Protected methods
     protected fun buildComponent() {
         componentApplication = DaggerNextcloudTalkApplicationComponent.builder()
@@ -281,7 +190,8 @@ class NextcloudTalkApplication :
             .build()
     }
 
-    private fun buildDefaultImageLoader(): ImageLoader {
+    /** An image loader that goes through the Talk's OkHttp client (authenticated avatars and previews). */
+    fun imageLoader(): ImageLoader {
         val imageLoaderBuilder = ImageLoader.Builder(applicationContext)
             .memoryCache {
                 // Use 50% of the application's available memory.
@@ -311,27 +221,25 @@ class NextcloudTalkApplication :
         const val FIFTY_PERCENT = 0.5
         const val HALF_DAY: Long = 12
         const val CIPHER_V4_MIGRATION: Int = 7
-        //region Singleton
-        //endregion
 
-        var sharedApplication: NextcloudTalkApplication? = null
-            protected set
+        @Volatile
+        private var instance: NextcloudTalkApplication? = null
+
+        /**
+         * M9: the Talk context, built on first use from the host app registered in [M9Host.application].
+         * Null only when the host never registered (a bug in the host, not a state to handle).
+         */
+        val sharedApplication: NextcloudTalkApplication?
+            get() = instance ?: synchronized(this) {
+                instance ?: M9Host.application?.let { host ->
+                    NextcloudTalkApplication(host).also {
+                        instance = it // before initialize(): the graph being built asks for sharedApplication
+                        it.initialize()
+                    }
+                }
+            }
 
         @Volatile
         var pendingLockCheck = true
-        //endregion
-
-        //region Setters
-        fun setAppTheme(theme: String) {
-            when (theme) {
-                "night_no" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-                "night_yes" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-                "battery_saver" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY)
-                else ->
-                    // will be "follow_system" only for now
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-            }
-        }
     }
-    //endregion
 }

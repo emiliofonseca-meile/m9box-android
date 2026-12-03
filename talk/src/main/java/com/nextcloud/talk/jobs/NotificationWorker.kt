@@ -50,7 +50,7 @@ import com.bluelinelabs.logansquare.LoganSquare
 import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.CallActivity
-import com.nextcloud.talk.activities.MainActivity
+import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.application.NextcloudTalkApplication.Companion.sharedApplication
@@ -213,7 +213,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     }
 
     private fun handleInternalPushMessage() {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, ConversationsListActivity::class.java)
         intent.flags = getIntentFlags()
         showNotification(intent, null)
     }
@@ -240,7 +240,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     }
 
     private fun handleRemoteTalkSharePushMessage() {
-        val mainActivityIntent = Intent(context, MainActivity::class.java)
+        val mainActivityIntent = Intent(context, ConversationsListActivity::class.java)
         mainActivityIntent.flags = getIntentFlags()
         val bundle = Bundle()
         bundle.putLong(KEY_INTERNAL_USER_ID, user.id!!)
@@ -966,7 +966,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             personBuilder.setIcon(IconCompat.createWithBitmap(avatarBitmap))
         }
 
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(context, ConversationsListActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             putExtra(KEY_ROOM_TOKEN, roomToken)
             putExtra(KEY_INTERNAL_USER_ID, user.id)
@@ -1321,7 +1321,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     }
 
     private fun createMainActivityIntent(): Intent {
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, ConversationsListActivity::class.java)
         intent.flags = getIntentFlags()
         val bundle = Bundle()
         bundle.putString(KEY_ROOM_TOKEN, pushMessage.id)

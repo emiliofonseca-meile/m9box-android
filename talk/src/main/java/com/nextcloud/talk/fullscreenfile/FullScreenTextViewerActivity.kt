@@ -8,6 +8,7 @@
  */
 package com.nextcloud.talk.fullscreenfile
 
+import com.nextcloud.talk.m9.M9Host
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
@@ -102,7 +103,7 @@ class FullScreenTextViewerActivity : AppCompatActivity() {
     }
 
     private fun shareFile() {
-        val shareUri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID, textFile)
+        val shareUri = FileProvider.getUriForFile(this, M9Host.applicationId, textFile)
         val shareIntent = Intent().apply {
             action = Intent.ACTION_SEND
             putExtra(Intent.EXTRA_STREAM, shareUri)

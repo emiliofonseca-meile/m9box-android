@@ -60,7 +60,6 @@ import com.nextcloud.talk.models.json.chat.ChatMessageJson
 import com.nextcloud.talk.models.json.conversations.ConversationEnums
 import com.nextcloud.talk.models.json.participants.Participant
 import com.nextcloud.talk.models.json.tags.ConversationTag
-import com.nextcloud.talk.chooseaccount.ChooseAccountDialogCompose
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.ARCHIVE
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.DEFAULT
 import com.nextcloud.talk.ui.theme.ViewThemeUtils
@@ -401,15 +400,7 @@ fun ConversationsListScreen(
                 }
             }
 
-            // Account-chooser dialog
-            if (showAccountDialog) {
-                val dialog = remember { ChooseAccountDialogCompose() }
-                val shouldDismiss = remember { mutableStateOf(false) }
-                LaunchedEffect(shouldDismiss.value) {
-                    if (shouldDismiss.value) callbacks.onAccountDialogDismiss()
-                }
-                dialog.GetChooseAccountDialog(shouldDismiss, activity, state.isShowEcosystem)
-            }
+            // M9: no account chooser here, the account is the app's (drawer)
 
             // Conversation-operations bottom sheet
             val conv = selectedConversationForOps

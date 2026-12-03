@@ -14,6 +14,7 @@
 
 package com.nextcloud.talk.chat
 
+import com.nextcloud.talk.m9.M9Host
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -141,7 +142,6 @@ import com.nextcloud.talk.jobs.DeleteConversationWorker
 import com.nextcloud.talk.jobs.DownloadFileToCacheWorker
 import com.nextcloud.talk.jobs.ShareOperationWorker
 import com.nextcloud.talk.jobs.UploadAndShareFilesWorker
-import com.nextcloud.talk.location.LocationPickerActivity
 import com.nextcloud.talk.mediaviewer.activities.MediaViewerActivity
 import com.nextcloud.talk.mediaviewer.model.capSeedAroundMessage
 import com.nextcloud.talk.models.ExternalSignalingServer
@@ -2660,7 +2660,7 @@ class ChatActivity :
 
             val shareUri = FileProvider.getUriForFile(
                 this,
-                BuildConfig.APPLICATION_ID,
+                M9Host.applicationId,
                 File(file.absolutePath)
             )
             uploadFile(
@@ -2878,12 +2878,8 @@ class ChatActivity :
             showLocationPermissionDeniedDialog()
         }
 
-        if (permissionUtil.isLocationPermissionGranted() && isGpsEnabled) {
-            val intent = Intent(this, LocationPickerActivity::class.java)
-            intent.putExtra(KEY_ROOM_TOKEN, roomToken)
-            intent.putExtra(BundleKeys.KEY_CHAT_API_VERSION, chatApiVersion)
-            startActivity(intent)
-        }
+        // M9: sharing a location needs the map picker (MapLibre), left for a later phase
+        Log.d(TAG, "showShareLocationScreen: location picker not part of Conversas yet")
     }
 
     private fun showLocationServicesDisabledDialog() {
@@ -3777,7 +3773,7 @@ class ChatActivity :
         path = sharedFile.absolutePath
         val shareUri = FileProvider.getUriForFile(
             this,
-            BuildConfig.APPLICATION_ID,
+            M9Host.applicationId,
             sharedFile
         )
 
@@ -3867,7 +3863,7 @@ class ChatActivity :
                     path = file.absolutePath
                     shareUri = FileProvider.getUriForFile(
                         context,
-                        BuildConfig.APPLICATION_ID,
+                        M9Host.applicationId,
                         file
                     )
 

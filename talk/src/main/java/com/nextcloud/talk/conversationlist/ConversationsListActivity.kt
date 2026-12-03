@@ -39,14 +39,9 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import autodagger.AutoInjector
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.nextcloud.android.common.core.utils.ecosystem.AccountReceiverCallback
-import com.nextcloud.android.common.core.utils.ecosystem.EcosystemManager
 import com.nextcloud.talk.R
-import com.nextcloud.talk.account.BrowserLoginActivity
-import com.nextcloud.talk.account.ServerSelectionActivity
 import com.nextcloud.talk.activities.BaseActivity
 import com.nextcloud.talk.activities.CallActivity
-import com.nextcloud.talk.activities.MainActivity
 import com.nextcloud.talk.api.NcApiCoroutines
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.chat.ChatActivity
@@ -64,21 +59,18 @@ import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.events.ConversationsListFetchDataEvent
 import com.nextcloud.talk.events.EventStatus
 import com.nextcloud.talk.invitation.InvitationsActivity
-import com.nextcloud.talk.jobs.AccountRemovalWorker
-import com.nextcloud.talk.jobs.ContactAddressBookWorker.Companion.run
 import com.nextcloud.talk.jobs.DeleteConversationWorker
 import com.nextcloud.talk.jobs.LeaveConversationWorker
 import com.nextcloud.talk.jobs.UploadAndShareFilesWorker
 import com.nextcloud.talk.models.domain.ConversationModel
 import com.nextcloud.talk.models.domain.SearchMessageEntry
 import com.nextcloud.talk.models.json.conversations.ConversationEnums
-import com.nextcloud.talk.settings.SettingsActivity
 import com.nextcloud.talk.threadsoverview.ThreadsOverviewActivity
-import com.nextcloud.talk.ui.chooseaccount.ChooseAccountShareToDialogFragment
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.ARCHIVE
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.MENTION
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.UNREAD
+import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.users.UserManager
 import com.nextcloud.talk.utils.ApiUtils
 import com.nextcloud.talk.utils.BrandingUtils
@@ -95,7 +87,6 @@ import com.nextcloud.talk.utils.ParticipantPermissions
 import com.nextcloud.talk.utils.ShareUtils
 import com.nextcloud.talk.utils.ShortcutManagerHelper
 import com.nextcloud.talk.utils.SpreedFeatures
-import com.nextcloud.talk.utils.UnifiedPushUtils
 import com.nextcloud.talk.utils.UserIdUtils
 import com.nextcloud.talk.utils.bundle.BundleKeys
 import com.nextcloud.talk.utils.bundle.BundleKeys.ADD_ADDITIONAL_ACCOUNT
@@ -181,8 +172,6 @@ class ConversationsListActivity : BaseActivity() {
     private var pendingDirectShareToken: String? = null
     private var isDirectShareTarget = false
 
-    lateinit var ecosystemManager: EcosystemManager
-
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             if (forwardMessage) {
@@ -196,7 +185,6 @@ class ConversationsListActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NextcloudTalkApplication.sharedApplication!!.componentApplication.inject(this)
-        ecosystemManager = EcosystemManager(this@ConversationsListActivity)
 
         val targetUserId = intent.getLongExtra(KEY_INTERNAL_USER_ID, 0L)
         currentUser = if (targetUserId != 0L) {
@@ -224,9 +212,6 @@ class ConversationsListActivity : BaseActivity() {
             )
         }
 
-        intent?.let {
-            handleEcoSystemIntent(it)
-        }
         initObservers()
     }
 
@@ -240,7 +225,6 @@ class ConversationsListActivity : BaseActivity() {
         setIntent(intent)
         forwardMessageState.value = intent.getBooleanExtra(KEY_FORWARD_MSG_FLAG, false)
         conversationsListViewModel.setHideRoomToken(intent.getStringExtra(KEY_FORWARD_HIDE_SOURCE_ROOM))
-        handleEcoSystemIntent(intent)
     }
 
     private fun buildScreenState() =
@@ -283,7 +267,6 @@ class ConversationsListActivity : BaseActivity() {
                 fetchPendingInvitations()
             },
             onFabClick = {
-                run(context)
                 showNewConversationsScreen()
             },
             onUnreadBubbleClick = {
@@ -306,11 +289,11 @@ class ConversationsListActivity : BaseActivity() {
                 showNotificationWarningState.value = false
             },
             onNotificationWarningShowSettings = {
-                val bundle = Bundle()
-                bundle.putBoolean(KEY_SCROLL_TO_NOTIFICATION_CATEGORY, true)
-                val settingsIntent = Intent(context, SettingsActivity::class.java)
-                settingsIntent.putExtras(bundle)
-                startActivity(settingsIntent)
+                // M9: the app's own notification settings (the Talk settings screen is not part of Conversas)
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                )
             },
             onFederationHintClick = { startActivity(Intent(context, InvitationsActivity::class.java)) },
             onFilterClick = {
@@ -319,52 +302,14 @@ class ConversationsListActivity : BaseActivity() {
                     .show(supportFragmentManager, FilterConversationFragment.TAG)
             },
             onThreadsClick = { openFollowedThreadsOverview() },
-            onAvatarClick = {
-                if (resources.getBoolean(R.bool.talk_multiaccount_support)) {
-                    showChooseAccountDialog()
-                } else {
-                    startActivity(Intent(context, SettingsActivity::class.java))
-                }
-            },
+            onAvatarClick = { /* M9: account and settings live in the app */ },
             onNavigateBack = { onBackPressedDispatcher.onBackPressed() },
-            onAccountChooserClick = {
-                ChooseAccountShareToDialogFragment.newInstance()
-                    .show(supportFragmentManager, ChooseAccountShareToDialogFragment.TAG)
-            },
+            onAccountChooserClick = { /* M9: one account, the app's */ },
             onNewConversation = { showNewConversationsScreen() },
             onAccountDialogDismiss = { showAccountDialogState.value = false },
             onConversationOpsDismiss = { conversationsListViewModel.setSelectedConversationForOps(null) },
             onConversationOpsAction = { action, conversation -> handleConversationOpsAction(action, conversation) }
         )
-
-    private fun handleEcoSystemIntent(intent: Intent) {
-        ecosystemManager.receiveAccount(
-            intent,
-            object : AccountReceiverCallback {
-                @SuppressLint("UseKtx")
-                override fun onAccountReceived(accountName: String) {
-                    val users = userManager.users.blockingGet()
-                    val baseUrl = accountName.substringAfterLast("@")
-                    val accountName = accountName.substringBeforeLast("@")
-                    val user = users.firstOrNull { user ->
-                        user.username == accountName && baseUrl == user.baseUrl?.toUri()?.host
-                    }
-                    if (user != null) {
-                        userManager.setUserAsActive(user)
-                        val intent = Intent(context, ConversationsListActivity::class.java)
-                        startActivity(intent)
-                    } else {
-                        showSnackbar(getString(R.string.nc_no_account_found))
-                    }
-                    Log.d(TAG, accountName)
-                }
-
-                override fun onAccountError(reason: String) {
-                    Log.d(TAG, "handleEcosystemIntent: $reason")
-                }
-            }
-        )
-    }
 
     @SuppressLint("InlinedApi")
     override fun onPostCreate(savedInstanceState: Bundle?) {
@@ -382,10 +327,8 @@ class ConversationsListActivity : BaseActivity() {
     private fun needsPostNotificationsPermission(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
         if (platformPermissionUtil.isPostNotificationsPermissionGranted()) return false
-        val usesPush = ClosedInterfaceImpl().isGooglePlayServicesAvailable ||
-            appPreferences.useUnifiedPush ||
-            UnifiedPushUtils.hasEmbeddedDistributor(context)
-        return usesPush
+        // M9: the app asks for the notification permission itself (one push registration, the app's)
+        return false
     }
 
     override fun onResume() {
@@ -717,9 +660,7 @@ class ConversationsListActivity : BaseActivity() {
 
         if (resources!!.getBoolean(R.bool.talk_multiaccount_support)) {
             dialogBuilder.setNeutralButton(R.string.nc_account_chooser_add_account) { _, _ ->
-                val intent = Intent(this, ServerSelectionActivity::class.java)
-                intent.putExtra(ADD_ADDITIONAL_ACCOUNT, true)
-                startActivity(intent)
+                M9Host.onAccountProblem(this)
             }
         }
 
@@ -1356,12 +1297,7 @@ class ConversationsListActivity : BaseActivity() {
                 deleteUserAndRestartApp()
             }
             .setNegativeButton(R.string.nc_settings_reauthorize) { _, _ ->
-                val intent = Intent(context, BrowserLoginActivity::class.java)
-                val bundle = Bundle()
-                bundle.putString(BundleKeys.KEY_BASE_URL, currentUser!!.baseUrl!!)
-                bundle.putBoolean(BundleKeys.KEY_REAUTHORIZE_ACCOUNT, true)
-                intent.putExtras(bundle)
-                startActivity(intent)
+                M9Host.onAccountProblem(this)
             }
 
         viewThemeUtils.dialog.colorMaterialAlertDialogBackground(this, dialogBuilder)
@@ -1372,50 +1308,9 @@ class ConversationsListActivity : BaseActivity() {
         )
     }
 
-    @SuppressLint("CheckResult")
+    // M9: removing the account is the app's job (Talk keeps its data in step with the app's account)
     private fun deleteUserAndRestartApp() {
-        userManager.scheduleUserForDeletionWithId(currentUser!!.id!!).blockingGet()
-        val accountRemovalWork = OneTimeWorkRequest.Builder(AccountRemovalWorker::class.java)
-            .setExpeditedIfSupported()
-            .build()
-        WorkManager.getInstance(applicationContext).enqueue(accountRemovalWork)
-
-        WorkManager.getInstance(context).getWorkInfoByIdLiveData(accountRemovalWork.id)
-            .observeForever { workInfo: WorkInfo? ->
-
-                when (workInfo?.state) {
-                    WorkInfo.State.SUCCEEDED -> {
-                        val text = String.format(
-                            context.resources.getString(R.string.nc_deleted_user),
-                            currentUser!!.displayName
-                        )
-                        Toast.makeText(
-                            context,
-                            text,
-                            Toast.LENGTH_LONG
-                        ).show()
-                        restartApp()
-                    }
-
-                    WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> {
-                        logger.e(TAG, "something went wrong when deleting user with id " + currentUser!!.userId)
-                        Toast.makeText(
-                            context,
-                            context.resources.getString(R.string.nc_common_error_sorry),
-                            Toast.LENGTH_LONG
-                        ).show()
-                        restartApp()
-                    }
-
-                    else -> {}
-                }
-            }
-    }
-
-    private fun restartApp() {
-        val intent = Intent(context, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        startActivity(intent)
+        M9Host.onAccountProblem(this)
     }
 
     private fun showOutdatedClientDialog() {
@@ -1450,9 +1345,7 @@ class ConversationsListActivity : BaseActivity() {
 
         if (resources!!.getBoolean(R.bool.talk_multiaccount_support)) {
             dialogBuilder.setNeutralButton(R.string.nc_account_chooser_add_account) { _, _ ->
-                val intent = Intent(this, ServerSelectionActivity::class.java)
-                intent.putExtra(ADD_ADDITIONAL_ACCOUNT, true)
-                startActivity(intent)
+                M9Host.onAccountProblem(this)
             }
         }
 
@@ -1491,9 +1384,7 @@ class ConversationsListActivity : BaseActivity() {
 
         if (resources!!.getBoolean(R.bool.talk_multiaccount_support)) {
             dialogBuilder.setNeutralButton(R.string.nc_account_chooser_add_account) { _, _ ->
-                val intent = Intent(this, ServerSelectionActivity::class.java)
-                intent.putExtra(ADD_ADDITIONAL_ACCOUNT, true)
-                startActivity(intent)
+                M9Host.onAccountProblem(this)
             }
         }
 

@@ -2164,7 +2164,7 @@ class CallActivity : CallBaseActivity() {
             val baseActivityName = taskInfo?.baseActivity?.className
             taskInfo != null &&
                 taskInfo.taskId != taskId &&
-                baseActivityName == MainActivity::class.java.name
+                baseActivityName == ConversationsListActivity::class.java.name
         } ?: appTasks.firstOrNull { appTask ->
             val taskInfo = appTask.taskInfo
             val baseActivityName = taskInfo?.baseActivity?.className
@@ -2191,7 +2191,7 @@ class CallActivity : CallBaseActivity() {
                 }
                 .forEach { it.finishAndRemoveTask() }
         } else {
-            val mainIntent = Intent(context, MainActivity::class.java).apply {
+            val mainIntent = Intent(context, ConversationsListActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

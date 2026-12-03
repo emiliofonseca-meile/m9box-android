@@ -6,6 +6,7 @@
  */
 package com.nextcloud.talk.utils
 
+import com.nextcloud.talk.m9.M9Host
 import android.content.Context
 
 // TODO improve log handling. https://github.com/nextcloud/talk-android/issues/1376
@@ -41,7 +42,7 @@ object LoggingUtils {
         // emailIntent.type = TEXT_PLAIN
         // emailIntent.flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
         // val uri: Uri
-        // uri = FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID, logFile)
+        // uri = FileProvider.getUriForFile(context, M9Host.applicationId, logFile)
         //
         // emailIntent.putExtra(Intent.EXTRA_STREAM, uri)
         // emailIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK

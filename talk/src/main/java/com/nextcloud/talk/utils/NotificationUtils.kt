@@ -7,6 +7,7 @@
  */
 package com.nextcloud.talk.utils
 
+import com.nextcloud.talk.m9.M9Host
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -50,10 +51,9 @@ object NotificationUtils {
         NOTIFICATION_CHANNEL_UPLOADS
     }
 
-    const val DEFAULT_CALL_RINGTONE_URI =
-        "android.resource://" + BuildConfig.APPLICATION_ID + "/raw/librem_by_feandesign_call"
-    const val DEFAULT_MESSAGE_RINGTONE_URI =
-        "android.resource://" + BuildConfig.APPLICATION_ID + "/raw/librem_by_feandesign_message"
+    // M9: upstream ships its own (Librem) sounds, which are the Talk brand; the device's default sounds here
+    val DEFAULT_CALL_RINGTONE_URI: String = android.provider.Settings.System.DEFAULT_RINGTONE_URI.toString()
+    val DEFAULT_MESSAGE_RINGTONE_URI: String = android.provider.Settings.System.DEFAULT_NOTIFICATION_URI.toString()
 
     // RemoteInput key - used for replies sent directly from notification
     const val KEY_DIRECT_REPLY = "key_direct_reply"
@@ -379,7 +379,7 @@ object NotificationUtils {
             FileOutputStream(cacheFile).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, BITMAP_COMPRESSION_QUALITY, out)
             }
-            FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID, cacheFile)
+            FileProvider.getUriForFile(context, M9Host.applicationId, cacheFile)
         } catch (e: IOException) {
             Log.e(TAG, "Failed to save bitmap to cache", e)
             null

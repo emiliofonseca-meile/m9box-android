@@ -18,7 +18,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.nextcloud.talk.R
 import com.nextcloud.talk.data.database.dao.ChatBlocksDao
 import com.nextcloud.talk.data.database.dao.ChatMessagesDao
 import com.nextcloud.talk.data.database.dao.ConversationsDao
@@ -40,8 +39,6 @@ import com.nextcloud.talk.data.storage.model.ArbitraryStorageEntity
 import com.nextcloud.talk.data.user.UsersDao
 import com.nextcloud.talk.data.user.model.UserEntity
 import com.nextcloud.talk.models.MessageDraftConverter
-import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
-import java.util.Locale
 
 @Database(
     entities = [
@@ -87,7 +84,6 @@ abstract class TalkDatabase : RoomDatabase() {
 
     companion object {
         const val TAG = "TalkDatabase"
-        const val SQL_CIPHER_LIBRARY = "sqlcipher"
 
         @Volatile
         private var instance: TalkDatabase? = null
@@ -114,20 +110,12 @@ abstract class TalkDatabase : RoomDatabase() {
 
         @VisibleForTesting
         @JvmStatic
-        fun databaseName(context: Context): String =
-            context
-                .resources
-                .getString(R.string.nc_app_product_name)
-                .lowercase(Locale.getDefault())
-                .replace(" ", "_")
-                .trim() +
-                ".sqlite"
+        // M9: own file name (no brand); the Conversas data of every account lives here and is deleted with it
+        fun databaseName(@Suppress("UNUSED_PARAMETER") context: Context): String = "m9_conversas.sqlite"
 
         @VisibleForTesting
         @JvmStatic
         fun build(context: Context, dbName: String = databaseName(context)): TalkDatabase {
-            System.loadLibrary(SQL_CIPHER_LIBRARY)
-
             return try {
                 buildDatabase(context, dbName)
             } catch (e: SQLiteException) {
@@ -144,14 +132,10 @@ abstract class TalkDatabase : RoomDatabase() {
         @JvmStatic
         @Suppress("SpreadOperator")
         fun buildDatabase(context: Context, dbName: String): TalkDatabase {
-            val passCharArray = context.getString(R.string.nc_talk_database_encryption_key).toCharArray()
-            val passphrase: ByteArray = getBytesFromChars(passCharArray)
-            val factory = SupportOpenHelperFactory(passphrase)
-
             val database = Room
                 .databaseBuilder(context.applicationContext, TalkDatabase::class.java, dbName)
-                // comment out openHelperFactory to view the database entries in Android Studio for debugging
-                .openHelperFactory(factory)
+                // M9: plain SQLite in the app's private storage, like the Notes database (design decision 5);
+                // upstream encrypts with SQLCipher and a key shipped in the apk, which protects nothing
                 .fallbackToDestructiveMigrationFrom(true, 18)
                 .addMigrations(*MIGRATIONS) // * converts migrations to vararg
                 .allowMainThreadQueries()
@@ -172,7 +156,5 @@ abstract class TalkDatabase : RoomDatabase() {
 
             return database
         }
-
-        private fun getBytesFromChars(chars: CharArray): ByteArray = String(chars).toByteArray(Charsets.UTF_8)
     }
 }

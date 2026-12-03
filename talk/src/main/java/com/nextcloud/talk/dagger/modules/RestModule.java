@@ -17,7 +17,6 @@ import com.nextcloud.talk.api.NcApiCoroutines;
 import com.nextcloud.talk.application.NextcloudTalkApplication;
 import com.nextcloud.talk.users.UserManager;
 import com.nextcloud.talk.utils.ApiUtils;
-import com.nextcloud.talk.utils.RemoteWipeInterceptor;
 import com.nextcloud.talk.utils.LoggingUtils;
 import com.nextcloud.talk.utils.preferences.AppPreferences;
 import com.nextcloud.talk.utils.ssl.KeyManager;
@@ -221,8 +220,6 @@ public class RestModule {
         }
 
         httpClient.addInterceptor(new HeadersInterceptor());
-        // remote wipe is deactivated for 25.0.2 and will come back with improvements in 25.1.x
-//      httpClient.addInterceptor(new RemoteWipeInterceptor(userManager, context, sslSocketFactoryCompat, trustManager));
         httpClient.addInterceptor(loggingHttpInterceptor);
 
         return httpClient.build();

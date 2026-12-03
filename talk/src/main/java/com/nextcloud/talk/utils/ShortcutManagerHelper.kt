@@ -14,7 +14,7 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.nextcloud.talk.R
-import com.nextcloud.talk.activities.MainActivity
+import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.models.domain.ConversationModel
 
@@ -49,7 +49,7 @@ object ShortcutManagerHelper {
         if (userId == null || uri == null) return null
 
         val displayName = conversation.displayName.ifBlank { conversation.name }
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(context, ConversationsListActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = uri
         }
@@ -142,7 +142,7 @@ object ShortcutManagerHelper {
             username = user.username
         )
 
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
+        val launchIntent = Intent(context, ConversationsListActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = uri
         }
@@ -152,7 +152,7 @@ object ShortcutManagerHelper {
             putExtra(Intent.EXTRA_SHORTCUT_INTENT, launchIntent)
             putExtra(
                 Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
-                Intent.ShortcutIconResource.fromContext(context, R.mipmap.ic_launcher)
+                Intent.ShortcutIconResource.fromContext(context, context.applicationInfo.icon)
             )
         }
 

@@ -134,7 +134,7 @@ public abstract class CallBaseActivity extends BaseActivity {
             boolean isPipFeatureGranted = appOpsManager.checkOpNoThrow(
                 AppOpsManager.OPSTR_PICTURE_IN_PICTURE,
                 android.os.Process.myUid(),
-                BuildConfig.APPLICATION_ID) == AppOpsManager.MODE_ALLOWED;
+                com.nextcloud.talk.m9.M9Host.INSTANCE.getApplicationId()) == AppOpsManager.MODE_ALLOWED;
             return deviceHasPipFeature && isPipFeatureGranted;
     }
 

@@ -32,15 +32,11 @@ import androidx.core.view.WindowInsetsCompat
 import autodagger.AutoInjector
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nextcloud.talk.R
-import com.nextcloud.talk.account.AccountVerificationActivity
-import com.nextcloud.talk.account.BrowserLoginActivity
-import com.nextcloud.talk.account.ServerSelectionActivity
-import com.nextcloud.talk.account.SwitchAccountActivity
 import com.nextcloud.talk.application.NextcloudTalkApplication
+import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.chat.ChatActivity
 import com.nextcloud.talk.events.CertificateEvent
 import com.nextcloud.talk.events.RemoteWipeEvent
-import com.nextcloud.talk.lock.LockedActivity
 import com.nextcloud.talk.utils.SecurityUtils
 import com.nextcloud.talk.ui.theme.ViewThemeUtils
 import com.nextcloud.talk.utils.DisplayUtils
@@ -120,7 +116,7 @@ open class BaseActivity : AppCompatActivity() {
                     "elapsedSeconds=$elapsedSeconds"
             )
             if (timeoutSeconds == 0 || elapsedSeconds >= timeoutSeconds) {
-                startActivity(Intent(this, LockedActivity::class.java))
+                // M9: the app has its own lock; the Talk lock screen is not part of Conversas
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking screen lock conditions", e)
@@ -302,14 +298,8 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     private fun cleanTempCertPreference() {
-        val temporaryClassNames: MutableList<String> = ArrayList()
-        temporaryClassNames.add(ServerSelectionActivity::class.java.name)
-        temporaryClassNames.add(AccountVerificationActivity::class.java.name)
-        temporaryClassNames.add(BrowserLoginActivity::class.java.name)
-        temporaryClassNames.add(SwitchAccountActivity::class.java.name)
-        if (!temporaryClassNames.contains(javaClass.name)) {
-            appPreferences.removeTemporaryClientCertAlias()
-        }
+        // M9: upstream keeps a temporary client certificate across its login screens; there are none here
+        appPreferences.removeTemporaryClientCertAlias()
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -320,9 +310,7 @@ open class BaseActivity : AppCompatActivity() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onRemoteWipeEvent(event: RemoteWipeEvent) {
         Toast.makeText(context, R.string.nc_remote_wipe_logged_out, Toast.LENGTH_LONG).show()
-        val intent = Intent(this, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        startActivity(intent)
+        M9Host.onAccountProblem(this)
     }
 
     override fun startActivity(intent: Intent) {

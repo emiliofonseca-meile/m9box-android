@@ -7,6 +7,7 @@
  */
 package com.nextcloud.talk.utils.permissions
 
+import com.nextcloud.talk.m9.M9Host
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -17,7 +18,7 @@ import com.nextcloud.talk.BuildConfig
 
 class PlatformPermissionUtilImpl(private val context: Context) : PlatformPermissionUtil {
     override val privateBroadcastPermission: String =
-        "${BuildConfig.APPLICATION_ID}.${BuildConfig.PERMISSION_LOCAL_BROADCAST}"
+        "${M9Host.applicationId}.${BuildConfig.PERMISSION_LOCAL_BROADCAST}"
 
     override fun isCameraPermissionGranted(): Boolean =
         PermissionChecker.checkSelfPermission(
