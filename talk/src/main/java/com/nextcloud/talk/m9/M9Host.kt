@@ -32,4 +32,12 @@ object M9Host {
      */
     @Volatile
     var onAccountProblem: (Activity) -> Unit = { it.finish() }
+
+    /** Account name (user@host) the app is on right now; the app fills it in. Talk screens follow it. */
+    @Volatile
+    var currentAccountName: () -> String? = { null }
+
+    /** Account the Talk was last opened for (set by the bridge); a screen opened for another account closes. */
+    @Volatile
+    var activeAccountName: String? = null
 }

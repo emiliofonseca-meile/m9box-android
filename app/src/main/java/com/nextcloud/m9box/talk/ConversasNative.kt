@@ -40,6 +40,7 @@ object ConversasNative {
     fun attach(app: android.app.Application) {
         M9Host.application = app
         M9Host.versionName = TALK_CLIENT_VERSION
+        M9Host.currentAccountName = { currentAccountName(app) }
     }
 
     /**
@@ -52,11 +53,13 @@ object ConversasNative {
     @JvmStatic
     fun enabled(context: Context): Boolean = context.resources.getBoolean(R.bool.talk_native_enabled)
 
+    private enum class Result { OPENED, UNAVAILABLE, FAILED }
+
     /** Abre a lista de conversas da conta [accountName] (a atual do app quando nula). */
     @JvmStatic
     fun open(activity: AppCompatActivity, accountName: String?) {
         activity.lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
+            val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val ctx = activity.applicationContext
                     val platformAccounts = UserAccountManagerImpl.fromContext(ctx).allUsers.map { it.toPlatformAccount() }
@@ -64,31 +67,40 @@ object ConversasNative {
                     val current = platformAccounts.firstOrNull { it.name == accountName }
                         ?.let { toM9Account(ctx, it) }
                         ?: all.firstOrNull()
-                        ?: return@runCatching false
+                        ?: return@runCatching Result.FAILED
+                    // plano sem Conversas (Básico): não abre, mesmo que o item do menu estivesse velho
+                    if (!ConversasGates.check(ctx, current.accountName)) return@runCatching Result.UNAVAILABLE
                     TalkAccountBridge().ensure(current, all)
-                    true
-                }.onFailure { Log.e(TAG, "bridge failed", it) }.getOrDefault(false)
+                    Result.OPENED
+                }.onFailure { Log.e(TAG, "bridge failed", it) }.getOrDefault(Result.FAILED)
             }
-            if (ok) {
-                activity.startActivity(Intent(activity, ConversationsListActivity::class.java))
-            } else {
-                Toast.makeText(activity, R.string.m9box_talk_open_failed, Toast.LENGTH_LONG).show()
+            when (result) {
+                Result.OPENED -> activity.startActivity(Intent(activity, ConversationsListActivity::class.java))
+                Result.UNAVAILABLE -> Toast.makeText(activity, R.string.m9box_talk_unavailable, Toast.LENGTH_LONG).show()
+                Result.FAILED -> Toast.makeText(activity, R.string.m9box_talk_open_failed, Toast.LENGTH_LONG).show()
             }
         }
     }
 
     /**
-     * A conta saiu do app: apaga os dados do Talk dela (usuário e senha de app, conversas, histórico). Só faz
-     * algo se o banco do Talk existe, para não montar o Talk em quem nunca abriu Conversas.
+     * A conta [removedAccountName] saiu do app: apaga tudo do Talk dela (usuário e senha de app, conversas, histórico,
+     * notificações, caches) e o resultado do portão de plano. Só mexe no Talk se o banco dele existe, para não montar o
+     * Talk em quem nunca abriu Conversas.
      */
     @JvmStatic
-    fun onAccountRemoved(context: Context) {
+    fun onAccountRemoved(context: Context, removedAccountName: String?) {
+        if (removedAccountName != null) ConversasGates.get(context).forget(removedAccountName)
         if (!context.getDatabasePath(TALK_DATABASE).exists()) return
         runCatching {
             val platformAccounts = UserAccountManagerImpl.fromContext(context).allUsers.map { it.toPlatformAccount() }
             TalkAccountBridge().prune(platformAccounts.mapNotNull { toM9Account(context, it) })
         }.onFailure { Log.e(TAG, "pruning the Talk data failed", it) }
     }
+
+    /** Conta atual do app (a que Conversas deve seguir); usado pelo guarda de conta das telas do Talk. */
+    @JvmStatic
+    fun currentAccountName(context: Context): String? =
+        runCatching { UserAccountManagerImpl.fromContext(context).user.accountName }.getOrNull()
 
     private fun toM9Account(context: Context, account: Account): M9Account? {
         val am = AccountManager.get(context)
@@ -97,6 +109,7 @@ object ConversasNative {
         val userId = am.getUserData(account, AccountUtils.Constants.KEY_USER_ID) ?: credentials.username
         val display = am.getUserData(account, AccountUtils.Constants.KEY_DISPLAY_NAME)
         return M9Account(
+            accountName = account.name,
             baseUrl = base,
             userId = userId,
             loginName = credentials.username,

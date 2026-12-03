@@ -4,13 +4,17 @@
  */
 package com.nextcloud.talk.m9
 
+import android.content.Context
 import android.util.Log
 import autodagger.AutoInjector
 import com.nextcloud.talk.api.NcApi
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.users.UserManager
+import com.nextcloud.talk.utils.NotificationUtils
+import com.nextcloud.talk.utils.preferences.AppPreferences
 import com.nextcloud.talk.utils.ApiUtils
+import okhttp3.Cache
 import okhttp3.JavaNetCookieJar
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -19,6 +23,8 @@ import javax.inject.Inject
 
 /** An account of the host app, as far as the Talk needs to know it. [password] is the app password. */
 data class M9Account(
+    /** Android account name (user@host): the key the app uses everywhere. */
+    val accountName: String,
     val baseUrl: String,
     val userId: String,
     val loginName: String,
@@ -48,6 +54,12 @@ class TalkAccountBridge {
     @Inject
     lateinit var okHttpClient: OkHttpClient
 
+    @Inject
+    lateinit var cache: Cache
+
+    @Inject
+    lateinit var appPreferences: AppPreferences
+
     init {
         NextcloudTalkApplication.sharedApplication!!.componentApplication.inject(this)
     }
@@ -58,6 +70,11 @@ class TalkAccountBridge {
      */
     fun ensure(account: M9Account, appAccounts: List<M9Account> = listOf(account)): User {
         prune(appAccounts)
+
+        // another account than the one the Talk had open: nothing keyed by file name may carry over
+        val previous = userManager.currentUser.blockingGet()?.let { TalkUserRef(it.id!!, it.username, it.baseUrl) }
+        if (M9AccountPolicy.mustWipeSharedCaches(previous, account)) wipeSharedCaches()
+        M9Host.activeAccountName = account.accountName
 
         val existing = userManager.users.blockingGet().firstOrNull {
             it.username == account.loginName && it.baseUrl?.trimEnd('/') == account.normalizedBaseUrl
@@ -82,17 +99,28 @@ class TalkAccountBridge {
     }
 
     /**
-     * Deletes every Talk user (and, through the foreign keys, its conversations and chat history) whose account
-     * the app no longer has. Blocking. Called when the app removes an account and before each [ensure].
+     * Deletes everything the Talk holds for every account the app no longer has: the user row and, through the foreign
+     * keys, its conversations and chat history; its notifications; its queued messages and playback speed; and the
+     * caches that are not keyed by account. Blocking. Called when the app removes an account and before each [ensure].
      */
     fun prune(appAccounts: List<M9Account>) {
-        val keep = appAccounts.map { it.loginName to it.normalizedBaseUrl }.toSet()
-        for (talkUser in userManager.users.blockingGet()) {
-            if ((talkUser.username to talkUser.baseUrl?.trimEnd('/')) !in keep) {
-                Log.d(TAG, "dropping the Talk data of an account the app no longer has (id=${talkUser.id})")
-                userManager.deleteUser(talkUser.id!!)
-            }
+        val all = userManager.users.blockingGet()
+        val stale = M9AccountPolicy.staleUsers(all.map { TalkUserRef(it.id!!, it.username, it.baseUrl) }, appAccounts).toSet()
+        if (stale.isEmpty()) return
+        val context = NextcloudTalkApplication.sharedApplication!!.applicationContext
+        for (talkUser in all.filter { it.id in stale }) {
+            Log.d(TAG, "dropping the Talk data of an account the app no longer has (id=${talkUser.id})")
+            NotificationUtils.cancelAllNotificationsForAccount(context, talkUser)
+            appPreferences.deleteAllMessageQueuesFor(talkUser.id.toString())
+            userManager.deleteUser(talkUser.id!!)
         }
+        // the shared caches have no account in their key: out with all of them (they refill on demand)
+        wipeSharedCaches()
+    }
+
+    private fun wipeSharedCaches() {
+        val context = NextcloudTalkApplication.sharedApplication!!.applicationContext
+        TalkCaches.wipe(context, cache)
     }
 
     /** Same call the CapabilitiesWorker makes, but now: the list needs the capabilities to draw. */

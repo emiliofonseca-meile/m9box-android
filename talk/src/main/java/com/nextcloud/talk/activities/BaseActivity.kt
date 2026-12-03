@@ -128,9 +128,14 @@ open class BaseActivity : AppCompatActivity() {
         logger.i(this::class.java.simpleName, "onCreate")
         adjustUIForAPILevel35()
         super.onCreate(savedInstanceState)
+        // M9: the account this screen was opened for (the host app owns the account; see onResume)
+        m9OpenedFor = com.nextcloud.talk.m9.M9Host.activeAccountName
 
         cleanTempCertPreference()
     }
+
+    // M9: set in onCreate; null when the Talk was not opened through the bridge
+    private var m9OpenedFor: String? = null
 
     public override fun onStart() {
         super.onStart()
@@ -142,6 +147,16 @@ open class BaseActivity : AppCompatActivity() {
     public override fun onResume() {
         logger.d(this::class.java.simpleName, "onResume")
         super.onResume()
+        // M9: the app switched or removed the account while this screen waited in the back stack: close it, so
+        // nothing of the old account stays on screen under the new one. Back lands on the app's own screens.
+        if (!com.nextcloud.talk.m9.M9AccountPolicy.screenStillValid(
+                m9OpenedFor,
+                com.nextcloud.talk.m9.M9Host.currentAccountName()
+            )
+        ) {
+            finish()
+            return
+        }
         Log.d(
             TAG,
             "onResume: " +

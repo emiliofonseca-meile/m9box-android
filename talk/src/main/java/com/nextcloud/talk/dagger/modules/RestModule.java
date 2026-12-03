@@ -167,7 +167,9 @@ public class RestModule {
     Cache provideCache() {
         int cacheSize = 128 * 1024 * 1024; // 128 MB
 
-        return new Cache(NextcloudTalkApplication.Companion.getSharedApplication().getCacheDir(), cacheSize);
+        // M9: its own folder (upstream used the app's whole cache dir), so it can be cleared with the account
+        return new Cache(com.nextcloud.talk.m9.TalkCaches.INSTANCE.httpDir(
+            NextcloudTalkApplication.Companion.getSharedApplication()), cacheSize);
     }
 
     @Singleton

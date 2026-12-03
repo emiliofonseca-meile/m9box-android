@@ -198,6 +198,10 @@ class NextcloudTalkApplication private constructor(host: Application) :
                 // Use 50% of the application's available memory.
                 MemoryCache.Builder(applicationContext).maxSizePercent(FIFTY_PERCENT).build()
             }
+            // M9: disk cache in a known folder (Coil's default is image_cache in the app's cache dir) so it goes with the account
+            .diskCache {
+                coil.disk.DiskCache.Builder().directory(com.nextcloud.talk.m9.TalkCaches.imageDir(applicationContext)).build()
+            }
             .crossfade(true) // Show a short crossfade when loading images from network or disk into an ImageView.
             .components {
                 if (SDK_INT >= P) {

@@ -91,6 +91,7 @@ configurations.configureEach {
 }
 
 dependencies {
+    testImplementation(libs.junit.junit)
     kapt("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")
 
     implementation("androidx.compose.foundation:foundation-layout:1.12.0")
