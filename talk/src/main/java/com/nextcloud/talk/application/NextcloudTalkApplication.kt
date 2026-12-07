@@ -39,7 +39,6 @@ import com.nextcloud.talk.dagger.modules.UtilsModule
 import com.nextcloud.talk.dagger.modules.ViewModelModule
 import com.nextcloud.talk.jobs.CapabilitiesWorker
 import com.nextcloud.talk.jobs.SignalingSettingsWorker
-import com.nextcloud.talk.jobs.WebsocketConnectionsWorker
 import com.nextcloud.talk.logger.LoggerImpl
 import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.ui.theme.ThemeModule
@@ -160,12 +159,12 @@ class NextcloudTalkApplication private constructor(host: Application) :
         // M9: no AccountRemovalWorker (the app removes the account and the Talk data with it)
         val capabilitiesUpdateWork = OneTimeWorkRequest.Builder(CapabilitiesWorker::class.java).build()
         val signalingSettingsWork = OneTimeWorkRequest.Builder(SignalingSettingsWorker::class.java).build()
-        val websocketConnectionsWorker = OneTimeWorkRequest.Builder(WebsocketConnectionsWorker::class.java).build()
-
+        // M9: no WebsocketConnectionsWorker. It opened a signaling websocket per account as soon as the Talk was
+        // mounted and kept reconnecting in the background; the app has the push for that, and a chat or a call opens
+        // its own websocket when it needs one.
         WorkManager.getInstance(applicationContext)
             .beginWith(capabilitiesUpdateWork)
             .then(signalingSettingsWork)
-            .then(websocketConnectionsWorker)
             .enqueue()
 
         val periodicCapabilitiesUpdateWork = PeriodicWorkRequest.Builder(

@@ -12,6 +12,7 @@ import android.text.TextUtils
 import android.util.Log
 import autodagger.AutoInjector
 import com.bluelinelabs.logansquare.LoganSquare
+import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.application.NextcloudTalkApplication.Companion.sharedApplication
 import com.nextcloud.talk.data.user.model.User
@@ -137,7 +138,19 @@ class WebSocketInstance internal constructor(conversationUser: User, connectionU
         isConnected = false
         messagesQueue = ArrayList()
         sleep(ONE_SECOND)
+        // M9: with the app in the background the network is closed to it, and this loop (a reconnect per second)
+        // kept failing and made the push's own request to the same host fail too. It stays down until a screen
+        // is back ([resumeIfDropped]) or something is sent.
+        if (!M9Host.appInForeground()) {
+            reconnecting = false
+            return
+        }
         restartWebSocket()
+    }
+
+    /** M9: a chat is back on screen: reopen the socket the background left down. */
+    fun resumeIfDropped() {
+        if (!isConnected && !reconnecting) restartWebSocket()
     }
 
     fun clearResumeId() {

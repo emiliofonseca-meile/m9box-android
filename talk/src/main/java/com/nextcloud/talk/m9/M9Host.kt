@@ -60,6 +60,11 @@ object M9Host {
     @Volatile
     var openFromNotification: (Activity, android.content.Intent) -> Unit = { _, _ -> }
 
+    /** Is the app (any screen) in the foreground? False once it went to the background. */
+    fun appInForeground(): Boolean =
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.currentState
+            .isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+
     /** Conversation open and on screen right now (chat resumed): the push for it is not shown. */
     @Volatile
     var visibleChat: VisibleChat? = null

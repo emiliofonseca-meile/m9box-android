@@ -2066,6 +2066,7 @@ class ChatActivity :
 
         webSocketInstance?.getSignalingMessageReceiver()?.addListener(localParticipantMessageListener)
         webSocketInstance?.getSignalingMessageReceiver()?.addListener(conversationMessageListener)
+        webSocketInstance?.resumeIfDropped() // M9: the socket is not kept up in the background
 
         cancelNotificationsForCurrentConversation()
 
