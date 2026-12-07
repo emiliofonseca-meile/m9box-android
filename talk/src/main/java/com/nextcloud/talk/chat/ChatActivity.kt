@@ -2398,6 +2398,7 @@ class ChatActivity :
         }
 
         val data: Data = Data.Builder()
+            .putLong(KEY_INTERNAL_USER_ID, conversationUser.id!!)
             .putString(DownloadFileToCacheWorker.KEY_BASE_URL, baseUrl)
             .putString(DownloadFileToCacheWorker.KEY_USER_ID, userId)
             .putString(DownloadFileToCacheWorker.KEY_ATTACHMENT_FOLDER, attachmentFolder)

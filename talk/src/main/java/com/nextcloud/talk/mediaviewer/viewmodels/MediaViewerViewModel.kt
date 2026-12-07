@@ -18,6 +18,7 @@ import androidx.work.WorkManager
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.jobs.DownloadFileToCacheWorker
+import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_INTERNAL_USER_ID
 import com.nextcloud.talk.mediaviewer.model.MediaViewerGroup
 import com.nextcloud.talk.mediaviewer.model.MediaViewerItem
 import com.nextcloud.talk.mediaviewer.model.isImageOrVideo
@@ -137,6 +138,7 @@ class MediaViewerViewModel @Inject constructor(private val sharedItemsRepository
         _uiState.update { it.copy(downloadingMessageIds = it.downloadingMessageIds + item.messageId) }
 
         val data = Data.Builder()
+            .putLong(KEY_INTERNAL_USER_ID, user.id!!)
             .putString(DownloadFileToCacheWorker.KEY_BASE_URL, user.baseUrl)
             .putString(DownloadFileToCacheWorker.KEY_USER_ID, user.userId)
             .putString(

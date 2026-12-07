@@ -25,6 +25,7 @@ import com.nextcloud.talk.utils.ApiUtils
 import com.nextcloud.talk.utils.ApiUtils.getConversationApiVersion
 import com.nextcloud.talk.utils.ApiUtils.getCredentials
 import com.nextcloud.talk.utils.ApiUtils.getUrlForParticipantsSelf
+import com.nextcloud.talk.m9.userForJob
 import com.nextcloud.talk.utils.bundle.BundleKeys
 import com.nextcloud.talk.utils.database.user.CurrentUserProviderOld
 import io.reactivex.Observer
@@ -53,7 +54,8 @@ class LeaveConversationWorker(context: Context, workerParams: WorkerParameters) 
     override fun startWork(): ListenableFuture<Result> {
         NextcloudTalkApplication.sharedApplication!!.componentApplication.inject(this)
         val conversationToken = inputData.getString(BundleKeys.KEY_ROOM_TOKEN)
-        val currentUser = currentUserProvider.currentUser.blockingGet()
+        // M9: the account that queued the leave, not the one that is current now
+        val currentUser = userManager.userForJob(inputData.getLong(BundleKeys.KEY_INTERNAL_USER_ID, -1L))
 
         if (currentUser != null && conversationToken != null) {
             val credentials = getCredentials(currentUser.username, currentUser.token)

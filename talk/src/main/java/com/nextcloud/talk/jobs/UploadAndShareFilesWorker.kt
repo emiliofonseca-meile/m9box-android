@@ -7,7 +7,9 @@
  */
 package com.nextcloud.talk.jobs
 
+import com.nextcloud.talk.m9.accountIdOfConversation
 import com.nextcloud.talk.m9.forConversation
+import com.nextcloud.talk.m9.userForJob
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -137,13 +139,16 @@ class UploadAndShareFilesWorker(val context: Context, workerParameters: WorkerPa
     )
     private fun doUpload(): Result {
         return try {
-            currentUser = currentUserProvider.currentUser.blockingGet()
+            // M9: the account that queued the upload, not the one that is current now
+            internalConversationId = inputData.getString(KEY_INTERNAL_CONVERSATION_ID)
+            val queuedUser = userManager.userForJob(accountIdOfConversation(internalConversationId))
+                ?: return Result.failure()
+            currentUser = queuedUser
             val sourceFile = inputData.getString(DEVICE_SOURCE_FILE)
             roomToken = inputData.getString(ROOM_TOKEN)!!
             conversationName = inputData.getString(CONVERSATION_NAME)!!
             val metaData = inputData.getString(META_DATA)
             referenceId = inputData.getString(KEY_REFERENCE_ID)
-            internalConversationId = inputData.getString(KEY_INTERNAL_CONVERSATION_ID)
 
             checkNotNull(currentUser)
             checkNotNull(sourceFile)
