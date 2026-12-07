@@ -56,6 +56,7 @@ public class PeerConnectionWrapper {
 
     private List<IceCandidate> iceCandidates = new ArrayList<>();
     private PeerConnection peerConnection;
+    private Runnable statsStop; // M9: debug call stats
     private String sessionId;
     private final MediaConstraints mediaConstraints;
     private final Map<String, DataChannel> dataChannels = new HashMap<>();
@@ -122,6 +123,10 @@ public class PeerConnectionWrapper {
         PeerConnection.RTCConfiguration configuration = new PeerConnection.RTCConfiguration(iceServerList);
         configuration.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN;
         peerConnection = peerConnectionFactory.createPeerConnection(configuration, new InitialPeerConnectionObserver());
+        // M9: debug builds log the call bytes and the candidate pair (see M9CallStats)
+        if (com.nextcloud.talk.BuildConfig.DEBUG && peerConnection != null) {
+            statsStop = com.nextcloud.talk.m9.M9CallStats.start(peerConnection, isMCUPublisher ? "pub" : "sub");
+        }
 
         this.signalingMessageReceiver = signalingMessageReceiver;
         this.signalingMessageReceiver.addListener(webRtcMessageListener, sessionId, videoStreamType);
@@ -256,6 +261,9 @@ public class PeerConnectionWrapper {
     }
 
     public void removePeerConnection() {
+        if (statsStop != null) {
+            statsStop.run(); // M9
+        }
         signalingMessageReceiver.removeListener(webRtcMessageListener);
 
         final PeerConnection connectionToClose;

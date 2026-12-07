@@ -274,6 +274,13 @@ android {
         }
         // M9 Box: FCM push with a per-account proxy. src/m9box/java holds the variant classes (copies of
         // src/gplay, minus Play In-App Review / Play login workaround); nothing from src/generic is used.
+        // M9 Box: call test build (-Pm9CallsOn) turns talk_native_calls_enabled on in the DEBUG build only; the
+        // store build (release) never reads src/m9CallsTest.
+        if (project.hasProperty("m9CallsOn")) {
+            getByName("debug") {
+                res.srcDir("src/m9CallsTest/res")
+            }
+        }
     }
 
 }

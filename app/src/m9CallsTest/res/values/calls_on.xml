@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M9 Box: only added to the debug build by -Pm9CallsOn (see app/build.gradle.kts). Never in the store build. -->
+<resources>
+    <bool name="talk_native_calls_enabled">true</bool>
+</resources>
