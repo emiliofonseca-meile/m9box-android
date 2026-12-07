@@ -1734,6 +1734,14 @@ class CallActivity : CallBaseActivity() {
                 }
 
                 override fun onError(e: Throwable) {
+                    // M9: 404 = the cached room session was reaped by the server (the chat that held it is gone, e.g.
+                    // answering a call from a notification long after the last call). Same refresh as roomJoinFailed.
+                    if (e is retrofit2.adapter.rxjava2.HttpException && e.code() == HTTP_NOT_FOUND &&
+                        shouldRefreshRoomSession(currentCallStatus, roomJoinRefreshes)
+                    ) {
+                        handleRoomJoinFailed()
+                        return
+                    }
                     logger.e(TAG, "Failed to join call", e)
                     Snackbar.make(binding!!.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
                     hangup(true, false)
@@ -3291,6 +3299,7 @@ class CallActivity : CallBaseActivity() {
             action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
 
         private const val MAX_ROOM_JOIN_REFRESHES: Int = 2
+        private const val HTTP_NOT_FOUND: Int = 404
 
         internal fun shouldRefreshRoomSession(callStatus: CallStatus?, refreshesDone: Int): Boolean =
             callStatus !== CallStatus.IN_CONVERSATION && refreshesDone < MAX_ROOM_JOIN_REFRESHES
