@@ -32,6 +32,13 @@ class PrefsGateStore(context: Context) : GateStore {
         prefs.edit().remove("$account|available").remove("$account|checkedAt").apply()
     }
 
+    /** Conta que saiu do app (também por Configurações do Android) não deixa resultado velho para trás. */
+    fun retainOnly(accounts: Set<String>) {
+        val stale = prefs.all.keys.filter { it.endsWith("|available") || it.endsWith("|checkedAt") }
+            .filter { it.substringBeforeLast('|') !in accounts }
+        if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach { remove(it) } }.apply()
+    }
+
     fun seeded() = prefs.getBoolean("seeded", false)
 
     fun markSeeded() = prefs.edit().putBoolean("seeded", true).apply()
@@ -42,6 +49,13 @@ class PrefsGateStore(context: Context) : GateStore {
 }
 
 object ConversasGates {
+    /** Apaga o resultado de toda conta que não está mais na lista (ver [PrefsGateStore.retainOnly]). */
+    @JvmStatic
+    fun retainOnly(context: Context, accounts: Set<String>) {
+        get(context) // semeia antes (instalação antiga) para não apagar o que a semente ainda vai gravar
+        PrefsGateStore(context).retainOnly(accounts)
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -102,4 +116,7 @@ object ConversasGates {
 
     /** Push e abertura: espera a sonda quando a conta ainda não tem resultado (chamar fora da thread principal). */
     suspend fun check(context: Context, accountName: String): Boolean = get(context).check(accountName)
+
+    /** Push: como [check], mas um "sem Conversas" com mais de 2 min é re-sondado (upgrade de plano). */
+    suspend fun checkForPush(context: Context, accountName: String): Boolean = get(context).checkForPush(accountName)
 }

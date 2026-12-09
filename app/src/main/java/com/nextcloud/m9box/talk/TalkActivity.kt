@@ -476,7 +476,7 @@ class TalkActivity : AppCompatActivity() {
                 .filterKeys { !it.equals("Content-Type", true) && !it.equals("Set-Cookie", true) }
             WebResourceResponse(mime, charset, resp.code, resp.message.ifEmpty { "OK" }, headers, resp.body.byteStream())
         } catch (e: Exception) {
-            Log.w(TAG, "falha ao buscar ${url.path}", e)
+            Log.w(TAG, "falha ao buscar um recurso da página", e)
             null
         }
     }

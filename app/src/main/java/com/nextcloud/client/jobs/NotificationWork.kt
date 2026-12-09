@@ -295,7 +295,7 @@ class NotificationWork constructor(
         // M9 Box: push (chat or call) of the Talk app for an account whose plan has no Conversas (Basic) is dropped.
         // This runs on the worker's background thread; the gate only probes when the account has no answer yet.
         if (BuildConfig.FLAVOR == "m9box" && decryptedPushMessage.app == "spreed" &&
-            !runBlocking { ConversasGates.check(context, account.accountName) }
+            !runBlocking { ConversasGates.checkForPush(context, account.accountName) }
         ) {
             Log_OC.d(this, "Dropping a Talk push: this account has no Conversas")
             return

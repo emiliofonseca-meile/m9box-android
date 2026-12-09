@@ -1091,7 +1091,7 @@ class ChatActivity :
 
                 durationLong / ONE_SECOND_IN_MILLIS
             } catch (e: IllegalArgumentException) {
-                logger.e(TAG, "Failed to read audio duration for $audioFilePath", e)
+                logger.e(TAG, "Failed to read audio duration", e)
                 0L
             } finally {
                 retriever.release()
@@ -1257,7 +1257,7 @@ class ChatActivity :
                 chatIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 startActivity(chatIntent)
             } catch (e: Exception) {
-                logger.e(TAG, "Failed to start direct chat with $actorId", e)
+                logger.e(TAG, "Failed to start direct chat", e)
                 Snackbar.make(binding.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
             }
         }
@@ -2630,7 +2630,7 @@ class ChatActivity :
             val fileName = ContactUtils.getDisplayNameFromDeviceContact(context, id) + ".vcf"
             val file = FileUtils.resolveSharedAttachmentFile(context.cacheDir, fileName)
             if (file == null) {
-                logger.e(TAG, "Refused to save contact with unsafe name: $fileName")
+                logger.e(TAG, "Refused to save contact with unsafe name")
                 Snackbar.make(binding.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
                 cursor.close()
                 return
@@ -3912,7 +3912,7 @@ class ChatActivity :
                         )
                         showSnackBar(roomToken)
                     } catch (e: Exception) {
-                        Log.w(TAG, "File corresponding to the uri does not exist $shareUri", e)
+                        Log.w(TAG, "File corresponding to the uri does not exist", e)
                         downloadFileToCache(message, false) {
                             uploadFile(
                                 fileUri = shareUri.toString(),

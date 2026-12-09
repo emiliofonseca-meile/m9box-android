@@ -26,7 +26,7 @@ object ConversasPush {
     const val APP = "spreed"
 
     /** Chave do extra com a conta (user@host) nas notificações do app, para cancelar só as da conta do push. */
-    const val EXTRA_ACCOUNT = "m9_account"
+    const val EXTRA_ACCOUNT = com.nextcloud.talk.m9.M9Host.NOTIFICATION_ACCOUNT_EXTRA
 
     enum class Route {
         /** Fora do Conversas: segue o caminho de hoje do NotificationWork. */
@@ -121,9 +121,9 @@ object ConversasPush {
 
 /** Cancelamento de notificações do app sempre filtrado pela conta (extra [ConversasPush.EXTRA_ACCOUNT]). */
 object AccountNotifications {
-    /** [extra] vazio = notificação antiga, de antes do extra existir: vale para qualquer conta (como era). */
+    /** Sem marca de conta (extra vazio) não é de conta nenhuma: nunca é cancelada em nome de uma conta. */
     @JvmStatic
-    fun belongs(extra: String?, accountName: String): Boolean = extra.isNullOrEmpty() || extra == accountName
+    fun belongs(extra: String?, accountName: String): Boolean = !extra.isNullOrEmpty() && extra == accountName
 
     @JvmStatic
     fun cancel(nm: NotificationManager, accountName: String, id: Int) {

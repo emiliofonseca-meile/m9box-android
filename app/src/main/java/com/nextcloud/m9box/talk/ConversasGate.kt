@@ -31,16 +31,21 @@ class ConversasGate(
     private val store: GateStore,
     private val probe: suspend (account: String) -> ProbeResult,
     private val now: () -> Long = { System.currentTimeMillis() },
-    private val maxAgeMs: Long = DAY_MS
+    private val maxAgeMs: Long = DAY_MS,
+    private val unavailableMaxAgeMs: Long = UNAVAILABLE_MS,
+    private val pushRetryMs: Long = PUSH_RETRY_MS
 ) {
     private val lock = Mutex()
 
     /** Resposta síncrona (menu, links): só o que foi guardado. Sem resultado = não mostra. */
     fun isAvailable(account: String): Boolean = store.get(account)?.available == true
 
-    /** Sem resultado ou com resultado vencido: vale sondar de novo. */
+    /**
+     * Sem resultado ou com resultado vencido: vale sondar de novo. "Sem Conversas" vence bem antes (15 min): a conta
+     * pode ter acabado de sair do Básico e não pode ficar um dia sem Conversas nem notificações.
+     */
     fun needsRefresh(account: String): Boolean =
-        store.get(account)?.let { now() - it.checkedAt >= maxAgeMs } ?: true
+        store.get(account)?.let { now() - it.checkedAt >= if (it.available) maxAgeMs else unavailableMaxAgeMs } ?: true
 
     /** Sonda agora e guarda. Devolve a disponibilidade depois da sonda. */
     suspend fun refresh(account: String): Boolean = lock.withLock {
@@ -55,10 +60,21 @@ class ConversasGate(
     /** Para quem pode esperar (push, abertura): resultado em dia, sondando só se faltar ou vencer. */
     suspend fun check(account: String): Boolean = if (needsRefresh(account)) refresh(account) else isAvailable(account)
 
+    /**
+     * Push do Talk chegou: o servidor só manda para quem tem Conversas, então "sem Conversas" guardado há mais de
+     * [pushRetryMs] é sinal de upgrade de plano: sonda de novo antes de descartar a mensagem ou a chamada.
+     */
+    suspend fun checkForPush(account: String): Boolean {
+        val state = store.get(account)
+        return if (state != null && !state.available && now() - state.checkedAt >= pushRetryMs) refresh(account) else check(account)
+    }
+
     /** Conta removida: o resultado dela não fica. */
     fun forget(account: String) = store.remove(account)
 
     companion object {
         const val DAY_MS = 24L * 60 * 60 * 1000
+        const val UNAVAILABLE_MS = 15L * 60 * 1000
+        const val PUSH_RETRY_MS = 2L * 60 * 1000
     }
 }

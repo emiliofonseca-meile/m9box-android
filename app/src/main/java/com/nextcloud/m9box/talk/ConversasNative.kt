@@ -45,9 +45,20 @@ object ConversasNative {
         M9Host.currentAccountName = { currentAccountName(app) }
         M9Host.nativeCalls = callsEnabled(app)
         // account removed outside AccountRemovalWork (Android settings, invalid credentials): same cleanup
-        AccountManager.get(app).addOnAccountsUpdatedListener({
-            Thread { pruneIfMounted(app) }.start()
+        AccountManager.get(app).addOnAccountsUpdatedListener({ accounts ->
+            val names = accounts.filter { it.type == app.getString(R.string.account_type) }.map { it.name }.toSet()
+            Thread {
+                runCatching { ConversasGates.retainOnly(app, names) }
+                pruneIfMounted(app)
+            }.start()
         }, null, false)
+        M9Host.accountNameOf = { login, base ->
+            AccountManager.get(app).accounts.firstNotNullOfOrNull { account ->
+                toM9Account(app, account)?.takeIf {
+                    it.loginName == login && it.normalizedBaseUrl == base?.trim()?.trimEnd('/')
+                }?.accountName
+            }
+        }
         M9Host.openFromNotification = { activity, intent -> openFromNotification(activity, intent) }
         M9Host.openCallInWebView = { activity, accountName, token ->
             val account = accountName ?: currentAccountName(activity)
@@ -124,11 +135,8 @@ object ConversasNative {
             val manager = UserAccountManagerImpl.fromContext(ctx)
             val platformAccounts = manager.allUsers.map { it.toPlatformAccount() }
             val all = platformAccounts.mapNotNull { toM9Account(ctx, it) }
-            val target = if (ref != null) {
-                all.firstOrNull { it.loginName == ref.loginName && it.normalizedBaseUrl == ref.baseUrl?.trim()?.trimEnd('/') }
-            } else {
-                currentAccountName(ctx)?.let { name -> all.firstOrNull { it.accountName == name } }
-            } ?: return@runCatching Result.FAILED
+            val target = pickNotificationTarget(talkUserId, ref, all, currentAccountName(ctx))
+                ?: return@runCatching Result.FAILED
             if (!kotlinx.coroutines.runBlocking { ConversasGates.check(ctx, target.accountName) }) return@runCatching Result.UNAVAILABLE
             // the Talk screens close when the app is on another account (BaseActivity): move the app first
             manager.setCurrentOwnCloudAccount(target.accountName)
@@ -137,7 +145,9 @@ object ConversasNative {
             val next = Intent(activity, if (token != null) ChatActivity::class.java else ConversationsListActivity::class.java)
             source.extras?.let { next.putExtras(it) }
             next.putExtra(BundleKeys.KEY_INTERNAL_USER_ID, talkUser.id)
-            next.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            // CLEAR_TOP alone recreates an existing instance. With SINGLE_TOP it would be reused through onNewIntent, which
+            // keeps the room and the user of the old screen: the tap on a push of account B never opened B's chat.
+            next.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             activity.startActivity(next)
             Result.OPENED
         }.onFailure { Log.e(TAG, "opening from a notification failed", it) }.getOrDefault(Result.FAILED)
@@ -150,13 +160,36 @@ object ConversasNative {
     }
 
     /**
+     * A conta que a notificação nomeia. Nomeou um usuário do Talk (id != 0) e a linha sumiu ou a conta saiu do app:
+     * null, não abre nada (nunca cai na conta atual: abriria a conversa de B com a sessão de A).
+     * Sem usuário nomeado (notificação antiga): a conta atual.
+     */
+    internal fun pickNotificationTarget(
+        talkUserId: Long,
+        ref: com.nextcloud.talk.m9.TalkUserRef?,
+        all: List<M9Account>,
+        currentName: String?
+    ): M9Account? =
+        if (talkUserId != 0L) {
+            ref?.let { r -> all.firstOrNull { it.loginName == r.loginName && it.normalizedBaseUrl == r.baseUrl?.trim()?.trimEnd('/') } }
+        } else {
+            currentName?.let { name -> all.firstOrNull { it.accountName == name } }
+        }
+
+    /**
      * A conta [removedAccountName] saiu do app: apaga tudo do Talk dela (usuário e senha de app, conversas, histórico,
      * notificações, caches) e o resultado do portão de plano. Só mexe no Talk se o banco dele existe, para não montar o
      * Talk em quem nunca abriu Conversas.
      */
     @JvmStatic
     fun onAccountRemoved(context: Context, removedAccountName: String?) {
-        if (removedAccountName != null) ConversasGates.get(context).forget(removedAccountName)
+        if (removedAccountName != null) {
+            ConversasGates.get(context).forget(removedAccountName)
+            // notificações do app dessa conta (fallback do NotificationWork, toque de chamada) não ficam na bandeja
+            runCatching {
+                AccountNotifications.cancelAll(context.getSystemService(android.app.NotificationManager::class.java), removedAccountName)
+            }
+        }
         pruneIfMounted(context)
     }
 

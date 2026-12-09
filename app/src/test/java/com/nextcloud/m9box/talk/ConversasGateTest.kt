@@ -47,6 +47,23 @@ class ConversasGateTest {
         assertEquals(1, probed.size) // second check used the stored answer
     }
 
+    @Test fun `plan upgrade is noticed, unavailable expires in 15 min and a push re-probes after 2 min`() = runBlocking {
+        answers["a@x"] = ProbeResult.UNAVAILABLE
+        assertFalse(gate.check("a@x"))
+        clock += 60_000
+        assertFalse(gate.checkForPush("a@x")) // too soon: stored answer
+        assertEquals(1, probed.size)
+        answers["a@x"] = ProbeResult.AVAILABLE
+        clock += 2 * 60_000
+        assertTrue(gate.checkForPush("a@x")) // push is the upgrade signal
+        assertEquals(2, probed.size)
+        // and without a push, the menu notices after 15 min
+        answers["b@x"] = ProbeResult.UNAVAILABLE
+        gate.refresh("b@x")
+        clock += ConversasGate.UNAVAILABLE_MS + 1
+        assertTrue(gate.needsRefresh("b@x"))
+    }
+
     @Test fun `offline keeps the last known answer and a new account stays hidden`() = runBlocking {
         answers["a@x"] = ProbeResult.AVAILABLE
         gate.refresh("a@x")

@@ -83,8 +83,8 @@ class ConversasPushTest {
     fun accountFilterOnTheNotificationExtra() {
         assertTrue(AccountNotifications.belongs("a@x.com", "a@x.com"))
         assertFalse(AccountNotifications.belongs("b@x.com", "a@x.com"))
-        // notifications from before the extra existed behave as they always did
-        assertTrue(AccountNotifications.belongs(null, "a@x.com"))
-        assertTrue(AccountNotifications.belongs("", "a@x.com"))
+        // an unmarked notification is no account's: another account's Talk notification must survive
+        assertFalse(AccountNotifications.belongs(null, "a@x.com"))
+        assertFalse(AccountNotifications.belongs("", "a@x.com"))
     }
 }
