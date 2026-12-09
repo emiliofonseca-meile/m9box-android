@@ -365,7 +365,7 @@ private fun ImagePage(localPath: String, onToggleControls: () -> Unit) {
         if (result is SuccessResult) {
             drawable = result.drawable
         } else {
-            Log.e(TAG, "image could not be decoded from path: $localPath")
+            Log.e(TAG, "image could not be decoded")
         }
     }
 

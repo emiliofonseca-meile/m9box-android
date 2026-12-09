@@ -50,7 +50,7 @@ class ThreadsOverviewViewModel @Inject constructor(
                 _threadsListState.value = ThreadsListUiState.Success(threads.ocs?.data)
                 updateFollowedThreadsIndicator(url, threads)
             } catch (exception: Exception) {
-                logger.e(TAG, "Failed to load threads for $url", exception)
+                logger.e(TAG, "Failed to load threads", exception)
                 _threadsListState.value = ThreadsListUiState.Error(exception)
             }
         }

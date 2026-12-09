@@ -97,7 +97,13 @@ object AccountUtils {
         return appName
     }
 
+    private const val M9_NEVER_OPEN_FILES_APP = true
+
     fun canWeOpenFilesApp(context: Context, accountName: String): Boolean {
+        // M9: never. The only Files app here is M9 Box itself (this module); an installed official Nextcloud app
+        // (other signature) would otherwise get the user@host and the file id and open with its own brand and login.
+        // Callers fall back to the browser link.
+        if (M9_NEVER_OPEN_FILES_APP) return false
         val pm = context.packageManager
         try {
             val packageInfo = pm.getPackageInfo(context.getString(R.string.nc_import_accounts_from), 0)

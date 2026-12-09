@@ -53,7 +53,7 @@ class FullScreenTextViewerActivity : AppCompatActivity() {
         val username = intent.getStringExtra("USERNAME").orEmpty()
         val baseUrl = intent.getStringExtra("BASE_URL").orEmpty()
         textFile = FileUtils.resolveSharedAttachmentFile(applicationContext.cacheDir, fileName) ?: run {
-            Log.e(TAG, "Invalid text filename: $fileName")
+            Log.e(TAG, "Invalid text filename")
             finish()
             return
         }

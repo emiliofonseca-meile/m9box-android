@@ -76,9 +76,10 @@ class LoggerImpl(private val handler: FileLogHandler, queueCapacity: Int = DEFAU
         enqueue(Level.DEBUG, tag, message)
     }
 
+    // M9: the file log keeps only the exception class, never the trace text (it names the account server host)
     override fun d(tag: String, message: String, t: Throwable) {
         Log.d(tag, message, t)
-        enqueue(Level.DEBUG, tag, "$message\n${Log.getStackTraceString(t)}")
+        enqueue(Level.DEBUG, tag, "$message\n${t.javaClass.name}")
     }
 
     override fun i(tag: String, message: String) {
@@ -93,7 +94,7 @@ class LoggerImpl(private val handler: FileLogHandler, queueCapacity: Int = DEFAU
 
     override fun w(tag: String, message: String, t: Throwable) {
         Log.w(tag, message, t)
-        enqueue(Level.WARNING, tag, "$message\n${Log.getStackTraceString(t)}")
+        enqueue(Level.WARNING, tag, "$message\n${t.javaClass.name}")
     }
 
     override fun e(tag: String, message: String) {
@@ -103,7 +104,7 @@ class LoggerImpl(private val handler: FileLogHandler, queueCapacity: Int = DEFAU
 
     override fun e(tag: String, message: String, t: Throwable) {
         Log.e(tag, message, t)
-        enqueue(Level.ERROR, tag, "$message\n${Log.getStackTraceString(t)}")
+        enqueue(Level.ERROR, tag, "$message\n${t.javaClass.name}")
     }
 
     override fun load(onLoaded: (entries: List<LogEntry>, totalLogSize: Long) -> Unit) {

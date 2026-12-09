@@ -62,7 +62,7 @@ object ImageCompressor {
             compressedFile.writeBytes(bytes)
             compressedFile
         } catch (e: IOException) {
-            Log.e(TAG, "failed to write compressed image for ${sourceFile.name}", e)
+            Log.e(TAG, "failed to write compressed image", e)
             null
         } finally {
             bitmap.recycle()

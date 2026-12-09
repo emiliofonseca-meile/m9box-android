@@ -100,10 +100,10 @@ class DownloadFileToCacheWorker(val context: Context, workerParameters: WorkerPa
         }
         if (body == null || targetFile == null) {
             if (body == null) {
-                Log.e(TAG, "Response body when downloading $fileName is null!")
+                Log.e(TAG, "Response body when downloading is null!")
             }
             if (targetFile == null) {
-                Log.e(TAG, "Refused to download file with unsafe name: $fileName")
+                Log.e(TAG, "Refused to download file with unsafe name")
             }
             return Result.failure()
         }

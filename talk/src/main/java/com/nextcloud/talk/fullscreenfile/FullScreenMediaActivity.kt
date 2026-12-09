@@ -69,7 +69,7 @@ class FullScreenMediaActivity : AppCompatActivity() {
         fileName = intent.getStringExtra("FILE_NAME").orEmpty()
         val isAudioOnly = intent.getBooleanExtra("AUDIO_ONLY", false)
         mediaFile = FileUtils.resolveSharedAttachmentFile(applicationContext.cacheDir, fileName) ?: run {
-            Log.e(TAG, "Invalid media filename: $fileName")
+            Log.e(TAG, "Invalid media filename")
             finish()
             return
         }

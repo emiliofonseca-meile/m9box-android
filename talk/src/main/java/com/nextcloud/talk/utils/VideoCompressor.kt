@@ -166,7 +166,7 @@ object VideoCompressor {
                             exportResult: ExportResult,
                             exportException: ExportException
                         ) {
-                            Log.e(TAG, "video compression failed for ${sourceFile.name}", exportException)
+                            Log.e(TAG, "video compression failed", exportException)
                             latch.countDown()
                         }
                     })

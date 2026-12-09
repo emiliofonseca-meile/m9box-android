@@ -545,7 +545,7 @@ class ChatMessageSyncer @Inject constructor(
 
         Log.w(
             TAG,
-            "Backlog above $fromMessageId in ${target.internalConversationId} still not closed after " +
+            "Backlog above $fromMessageId still not closed after " +
                 "$MAX_BACKLOG_ROUNDS rounds (persisted $totalCount message(s), ids " +
                 "$oldestPersisted..$newestPersisted), fetching the newest messages instead"
         )
@@ -737,7 +737,7 @@ class ChatMessageSyncer @Inject constructor(
             // Persisting was skipped because the conversation is not in the DB yet (see
             // persistChatMessagesAndHandleSystemMessages). Without persisted messages there must be
             // no chat block update either, otherwise a block would reference missing messages.
-            Log.w(TAG, "No messages were persisted for ${target.internalConversationId}, skipping chat block update")
+            Log.w(TAG, "No messages were persisted, skipping chat block update")
             return emptyList()
         }
 
@@ -776,7 +776,7 @@ class ChatMessageSyncer @Inject constructor(
         try {
             chatBlocksDao.upsertAndMergeConnectedChatBlocks(newChatBlock)
         } catch (e: SQLiteConstraintException) {
-            Log.w(TAG, "Skip chat block update: conversation ${target.internalConversationId} gone. Swallowed: $e")
+            Log.w(TAG, "Skip chat block update: conversation gone. Swallowed: $e")
             return emptyList()
         }
 

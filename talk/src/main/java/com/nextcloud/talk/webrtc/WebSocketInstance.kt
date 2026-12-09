@@ -325,7 +325,7 @@ class WebSocketInstance internal constructor(conversationUser: User, connectionU
 
     @Throws(IOException::class)
     private fun processErrorMessage(webSocket: WebSocket, text: String) {
-        Log.e(TAG, "Received error: $text")
+        Log.e(TAG, "Received an error frame from the signaling server")
         val (_, message) = LoganSquare.parse(text, ErrorOverallWebSocketMessage::class.java)
         if (message != null) {
             if ("no_such_session" == message.code) {

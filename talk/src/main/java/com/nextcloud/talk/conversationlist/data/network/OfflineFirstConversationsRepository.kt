@@ -132,7 +132,7 @@ class OfflineFirstConversationsRepository @Inject constructor(
                 try {
                     dao.upsertConversations(user.id!!, entityList)
                 } catch (e: SQLiteConstraintException) {
-                    Log.w(TAG, "Skipping conversation upsert for removed account ${user.id}", e)
+                    Log.w(TAG, "Skipping conversation upsert for a removed account", e)
                 }
             } catch (e: Exception) {
                 // In case network is offline, the call fails, or getRoom can't resolve a supported
@@ -142,7 +142,7 @@ class OfflineFirstConversationsRepository @Inject constructor(
         }
 
     private suspend fun fallBackToLocalConversation(user: User, roomToken: String, e: Throwable) {
-        logger.e(TAG, "Failed to fetch room $roomToken from server", e)
+        logger.e(TAG, "Failed to fetch room from server", e)
         val id = user.id!!
         val model = getConversation(id, roomToken)
         if (model != null) {
@@ -273,7 +273,7 @@ class OfflineFirstConversationsRepository @Inject constructor(
                                 unreadMessages = room.unreadMessages
                             )
                         }
-                            .onFailure { Log.e(TAG, "Message catch-up failed for room ${room.token}", it) }
+                            .onFailure { Log.e(TAG, "Message catch-up failed for a room", it) }
                     }
                 }
             }

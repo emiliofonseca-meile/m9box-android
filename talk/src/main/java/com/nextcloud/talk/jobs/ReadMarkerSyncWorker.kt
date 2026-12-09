@@ -76,7 +76,7 @@ class ReadMarkerSyncWorker(context: Context, workerParams: WorkerParameters) :
         val user = userManager.getUserWithId(userId).blockingGet()
         val credentials = user?.let { ApiUtils.getCredentials(it.username, it.token) }
         if (user == null || credentials == null) {
-            Log.e(TAG, "No user or credentials found for user id $userId, dropping read marker sync")
+            Log.e(TAG, "No user or credentials found, dropping read marker sync")
             return fail(userId, roomToken, lastReadMessage)
         }
 

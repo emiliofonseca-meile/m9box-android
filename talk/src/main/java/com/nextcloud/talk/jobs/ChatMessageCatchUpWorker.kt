@@ -84,7 +84,7 @@ class ChatMessageCatchUpWorker(context: Context, workerParams: WorkerParameters)
         val user = userManager.getUserWithId(userId).blockingGet()
         val credentials = user?.let { ApiUtils.getCredentials(it.username, it.token) }
         if (user == null || credentials == null) {
-            Log.e(TAG, "No user or credentials found for user id $userId, dropping message catch-up")
+            Log.e(TAG, "No user or credentials found, dropping message catch-up")
             return Result.failure()
         }
 

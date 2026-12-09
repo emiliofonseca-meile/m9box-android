@@ -354,7 +354,7 @@ object NotificationUtils {
                     error?.let {
                         avatarBitmap = (error as BitmapDrawable).bitmap
                     }
-                    Log.w(TAG, "Can't load avatar for URL: $avatarUrl")
+                    Log.w(TAG, "Can't load avatar")
                 }
             )
 

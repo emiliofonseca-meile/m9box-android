@@ -57,6 +57,9 @@ class PickImage(private val activity: Activity, private var currentUser: User?) 
             .cropSquare()
             .compress(MAX_SIZE)
             .maxResultSize(MAX_SIZE, MAX_SIZE)
+            // M9: the crop and the compressed copy go to the cache folder the account wipe clears (the library's default
+            // is Android/data/<app>/files/DCIM, which no account removal touched)
+            .saveDir(com.nextcloud.talk.m9.TalkCaches.tmpDir(activity))
             .createIntent { intent ->
                 startImagePickerForResult.launch(intent)
             }
@@ -69,6 +72,9 @@ class PickImage(private val activity: Activity, private var currentUser: User?) 
             .cropSquare()
             .compress(MAX_SIZE)
             .maxResultSize(MAX_SIZE, MAX_SIZE)
+            // M9: the crop and the compressed copy go to the cache folder the account wipe clears (the library's default
+            // is Android/data/<app>/files/DCIM, which no account removal touched)
+            .saveDir(com.nextcloud.talk.m9.TalkCaches.tmpDir(activity))
             .setUri(Uri.fromFile(file))
             .createIntent { intent ->
                 startImagePickerForResult.launch(intent)

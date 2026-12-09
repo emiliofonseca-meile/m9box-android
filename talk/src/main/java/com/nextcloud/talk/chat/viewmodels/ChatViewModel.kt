@@ -862,7 +862,7 @@ class ChatViewModel @AssistedInject constructor(
             } catch (_: CancellationException) {
                 // Ignore cancellation; request was superseded by a newer one.
             } catch (@Suppress("Detekt.TooGenericExceptionCaught") throwable: Throwable) {
-                logger.e(TAG, "Message search failed for query \"$query\"", throwable)
+                logger.e(TAG, "Message search failed", throwable)
                 _searchUiState.update { state -> state.copy(isLoading = false, error = true) }
             }
         }
@@ -1768,7 +1768,7 @@ class ChatViewModel @AssistedInject constructor(
         if (conversationModel.remoteServer.isNullOrEmpty()) {
             val spreedCapability = user.capabilities?.spreedCapability
             if (spreedCapability == null) {
-                Log.w(TAG, "No local spreed capabilities available yet for user ${user.id}, skipping update")
+                Log.w(TAG, "No local spreed capabilities available yet, skipping update")
                 return
             }
             participantPermissions = ParticipantPermissions(
@@ -1922,7 +1922,7 @@ class ChatViewModel @AssistedInject constructor(
                 val thread = threadsRepository.getThread(credentials, url)
                 _threadRetrieveState.value = ThreadRetrieveUiState.Success(thread.ocs?.data)
             } catch (exception: Exception) {
-                logger.e(TAG, "Failed to retrieve thread for $url", exception)
+                logger.e(TAG, "Failed to retrieve thread", exception)
                 _threadRetrieveState.value = ThreadRetrieveUiState.Error(exception)
             }
         }
@@ -1950,7 +1950,7 @@ class ChatViewModel @AssistedInject constructor(
                 updateFollowedThreadsIndicator(thread.ocs?.data?.attendee?.notificationLevel)
                 _threadRetrieveState.value = ThreadRetrieveUiState.Success(thread.ocs?.data)
             } catch (exception: Exception) {
-                logger.e(TAG, "Failed to set thread notification level for $url", exception)
+                logger.e(TAG, "Failed to set thread notification level", exception)
                 _threadRetrieveState.value = ThreadRetrieveUiState.Error(exception)
             }
         }
@@ -2521,7 +2521,7 @@ class ChatViewModel @AssistedInject constructor(
                 val response = chatNetworkDataSource.getOutOfOfficeStatusForUser(credentials, baseUrl, userId)
                 _outOfOfficeViewState.value = OutOfOfficeUIState.Success(response.ocs?.data!!)
             } catch (exception: Exception) {
-                logger.e(TAG, "Failed to fetch out-of-office status for user $userId", exception)
+                logger.e(TAG, "Failed to fetch out-of-office status", exception)
                 _outOfOfficeViewState.value = OutOfOfficeUIState.Error(exception)
             }
         }
@@ -2540,7 +2540,7 @@ class ChatViewModel @AssistedInject constructor(
                     _upcomingEventViewState.value = UpcomingEventUIState.None
                 }
             } catch (exception: Exception) {
-                logger.e(TAG, "Failed to fetch upcoming event for room $roomToken", exception)
+                logger.e(TAG, "Failed to fetch upcoming event", exception)
                 _upcomingEventViewState.value = UpcomingEventUIState.Error(exception)
             }
         }
@@ -2559,7 +2559,7 @@ class ChatViewModel @AssistedInject constructor(
                 val response = chatNetworkDataSource.unbindRoom(credentials, baseUrl, roomToken)
                 _unbindRoomResult.value = UnbindRoomUiState.Success(response.ocs?.meta?.statusCode!!)
             } catch (exception: Exception) {
-                logger.e(TAG, "Failed to unbind room $roomToken", exception)
+                logger.e(TAG, "Failed to unbind room", exception)
                 _unbindRoomResult.value = UnbindRoomUiState.Error(exception.message.toString())
             }
         }

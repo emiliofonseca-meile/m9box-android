@@ -95,7 +95,7 @@ fun ProfileModalBottomSheet(
             actions = result.ocs!!.data!!.actions!!.filter { allowedAppIds.contains(it.appId) }
             displayName = result.ocs!!.data!!.displayName!!
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to load hover card for $actorId", e)
+            Log.e(TAG, "Failed to load hover card", e)
             onDismiss()
         }
     }

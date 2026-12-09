@@ -513,7 +513,7 @@ class ProfileActivity : BaseActivity() {
                                 Snackbar.LENGTH_LONG
                             ).show()
                             syncFilteredItems()
-                            Log.e(TAG, "Failed to save: ${item.text} as ${item.field}", e)
+                            Log.e(TAG, "Failed to save the profile field ${item.field}", e)
                         }
 
                         override fun onComplete() = Unit
@@ -557,7 +557,7 @@ class ProfileActivity : BaseActivity() {
                             ),
                             Snackbar.LENGTH_LONG
                         ).show()
-                        Log.e(TAG, "Failed to save: $newValue as ${Field.PROFILE_ENABLED.fieldName}", e)
+                        Log.e(TAG, "Failed to save ${Field.PROFILE_ENABLED.fieldName}", e)
                     }
 
                     override fun onComplete() = Unit

@@ -88,7 +88,7 @@ class MessageUtils(val context: Context) {
                             try {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                             } catch (e: ActivityNotFoundException) {
-                                Log.w(TAG, "No activity found to open markdown link: $url", e)
+                                Log.w(TAG, "No activity found to open markdown link", e)
                             }
                         }
                     }

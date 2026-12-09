@@ -196,7 +196,7 @@ object FileUtils {
                 // Most notably the system Photo Picker's ephemeral uris, whose read grant can be
                 // revoked at any point after it was first handed to us, well before we're done
                 // using it - this must never crash the caller, just leave the file uncopied.
-                Log.w(TAG, "no longer permitted to read $sourceFileUri", e)
+                Log.w(TAG, "no longer permitted to read the source file", e)
             }
         }
         return cachedFile
@@ -236,7 +236,7 @@ object FileUtils {
                 }
             }
         } catch (e: Exception) {
-            Log.w(TAG, "failed to query display name for $uri", e)
+            Log.w(TAG, "failed to query display name", e)
             null
         }
 
@@ -251,7 +251,7 @@ object FileUtils {
         try {
             context.contentResolver.getType(uri)
         } catch (e: Exception) {
-            Log.w(TAG, "failed to resolve mime type for $uri", e)
+            Log.w(TAG, "failed to resolve mime type", e)
             null
         } ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(
             MimeTypeMap.getFileExtensionFromUrl(uri.toString()).lowercase()

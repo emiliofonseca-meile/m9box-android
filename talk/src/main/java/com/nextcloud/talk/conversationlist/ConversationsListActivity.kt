@@ -27,9 +27,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.core.content.pm.ShortcutInfoCompat
-import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -72,6 +69,7 @@ import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.ARCHIVE
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.MENTION
 import com.nextcloud.talk.ui.dialog.FilterConversationFragment.Companion.UNREAD
 import com.nextcloud.talk.m9.M9Host
+import com.nextcloud.talk.m9.M9Shortcuts
 import com.nextcloud.talk.users.UserManager
 import com.nextcloud.talk.utils.ApiUtils
 import com.nextcloud.talk.utils.BrandingUtils
@@ -415,11 +413,7 @@ class ConversationsListActivity : BaseActivity() {
         lifecycleScope.launch {
             conversationsListViewModel.getRoomsFlow
                 .onEach { list ->
-                    // Add app shortcut for note to self
-                    val noteToSelf = list
-                        .firstOrNull { ConversationUtils.isNoteToSelfConversation(it) }
-                    val isNoteToSelfAvailable = noteToSelf != null
-                    handleNoteToSelfShortcut(isNoteToSelfAvailable, noteToSelf?.token ?: "")
+                    handleNoteToSelfShortcut()
 
                     // Update Direct Share targets
                     if (currentUser != null) {
@@ -537,27 +531,12 @@ class ConversationsListActivity : BaseActivity() {
         }
     }
 
-    private fun handleNoteToSelfShortcut(noteToSelfAvailable: Boolean, noteToSelfToken: String) {
-        if (noteToSelfAvailable) {
-            val bundle = Bundle()
-            bundle.putString(KEY_ROOM_TOKEN, noteToSelfToken)
-            bundle.putBoolean(BundleKeys.KEY_FOCUS_INPUT, true)
-            val intent = Intent(context, ChatActivity::class.java)
-            intent.putExtras(bundle)
-            intent.action = Intent.ACTION_VIEW
-            val openNotesString = resources.getString(R.string.open_notes)
-
-            val shortcut = ShortcutInfoCompat.Builder(context, NOTE_TO_SELF_SHORTCUT_ID)
-                .setShortLabel(openNotesString)
-                .setLongLabel(openNotesString)
-                .setIcon(IconCompat.createWithResource(context, R.drawable.ic_pencil_grey600_24dp))
-                .setIntent(intent)
-                .build()
-
-            ShortcutManagerCompat.pushDynamicShortcut(context, shortcut)
-        } else {
-            ShortcutManagerCompat.removeDynamicShortcuts(context, listOf(NOTE_TO_SELF_SHORTCUT_ID))
-        }
+    /**
+     * M9: the "open notes" launcher shortcut is not published: it started the chat without the account bridge and
+     * the plan gate, and outlived account changes. Installs that already have it lose it (see M9Shortcuts.sweep).
+     */
+    private fun handleNoteToSelfShortcut() {
+        M9Shortcuts.sweep(context)
     }
 
     fun showOnlyNearFutureEvents() {
@@ -888,7 +867,7 @@ class ConversationsListActivity : BaseActivity() {
         if (uri != null && ContentResolver.SCHEME_CONTENT == uri.scheme && uri.authority != packageName) {
             filesToShare!!.add(uri.toString())
         } else {
-            Log.w(TAG, "Rejecting untrusted uri from share intent: $uri")
+            Log.w(TAG, "Rejecting untrusted uri from share intent")
         }
     }
 
@@ -1233,7 +1212,7 @@ class ConversationsListActivity : BaseActivity() {
                     fetchRooms()
                 }
                 WorkInfo.State.FAILED -> {
-                    logger.e(TAG, "LeaveConversationWorker failed for token $token")
+                    logger.e(TAG, "LeaveConversationWorker failed")
                     conversationsListViewModel.clearConversationPendingLeave(token)
                     showSnackbar(resources.getString(R.string.nc_common_error_sorry))
                 }
@@ -1440,7 +1419,7 @@ class ConversationsListActivity : BaseActivity() {
                         }
 
                         WorkInfo.State.FAILED -> {
-                            logger.e(TAG, "DeleteConversationWorker failed for token ${conversation.token}")
+                            logger.e(TAG, "DeleteConversationWorker failed")
                             showSnackbar(context.resources.getString(R.string.nc_common_error_sorry))
                         }
 
@@ -1479,7 +1458,6 @@ class ConversationsListActivity : BaseActivity() {
         const val DAYS_FOR_NOTIFICATION_WARNING = 5L
         const val NOTIFICATION_WARNING_DATE_NOT_SET = 0L
         const val ROOM_TYPE_ONE_ONE = "1"
-        private const val NOTE_TO_SELF_SHORTCUT_ID = "NOTE_TO_SELF_SHORTCUT_ID"
         private const val KEY_ACCOUNT_DIALOG_VISIBLE = "account_dialog_visible"
     }
 }
