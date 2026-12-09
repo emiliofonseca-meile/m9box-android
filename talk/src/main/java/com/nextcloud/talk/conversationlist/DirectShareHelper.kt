@@ -213,7 +213,8 @@ object DirectShareHelper {
         // ACTION_VIEW is used so that tapping this shortcut on the home screen opens the
         // conversation directly. When used from the share sheet, Android delivers ACTION_SEND
         // with the shared content and EXTRA_SHORTCUT_ID, not this intent.
-        val intent = Intent(Intent.ACTION_VIEW, null, context, ConversationsListActivity::class.java).apply {
+        // M9: through the entry activity (account bridge and plan gate first), like the notification tap
+        val intent = Intent(Intent.ACTION_VIEW, null, context, com.nextcloud.talk.m9.M9EntryActivity::class.java).apply {
             putExtra(BundleKeys.KEY_ROOM_TOKEN, token)
             putExtra(BundleKeys.KEY_INTERNAL_USER_ID, user.id)
         }

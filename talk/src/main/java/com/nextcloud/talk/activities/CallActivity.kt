@@ -453,7 +453,18 @@ class CallActivity : CallBaseActivity() {
             return
         }
         processExtras(intent.extras!!)
-        conversationUser = currentUserProviderOld.currentUser.blockingGet()
+        // M9: the account that took the call (the notification's Talk user), not whichever the Talk has current
+        val callUser = com.nextcloud.talk.m9.M9CallUser.resolve(
+            extras.getLong(com.nextcloud.talk.utils.bundle.BundleKeys.KEY_INTERNAL_USER_ID),
+            { userManager!!.getUserWithInternalId(it).blockingGet() },
+            { currentUserProviderOld.currentUser.blockingGet() }
+        )
+        if (callUser == null) {
+            Log.w(TAG, "the Talk user of this call is gone")
+            finish()
+            return
+        }
+        conversationUser = callUser
 
         if (warnAndFinishIfCallEndToEndEncryptionUnsupported()) {
             return
@@ -2342,7 +2353,7 @@ class CallActivity : CallBaseActivity() {
         for (participant in joined) {
             val sessionId = participant.sessionId
             if (sessionId == null) {
-                Log.w(TAG, "Null sessionId for call participant, this should not happen: $participant")
+                Log.w(TAG, "Null sessionId for call participant, this should not happen")
                 continue
             }
             if (sessionId == currentSessionId) {

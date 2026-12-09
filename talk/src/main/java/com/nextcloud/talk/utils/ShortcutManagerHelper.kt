@@ -42,16 +42,14 @@ object ShortcutManagerHelper {
     fun createConversationShortcut(context: Context, conversation: ConversationModel, user: User): ShortcutInfoCompat? {
         val userId = user.id
         val baseUrl = user.baseUrl
-        val uri = baseUrl?.let {
-            DeepLinkHandler.createConversationUri(conversation.token, it, user.username)
-                .takeIf { built -> built != Uri.EMPTY }
-        }
-        if (userId == null || uri == null) return null
+        if (userId == null || baseUrl == null) return null
 
         val displayName = conversation.displayName.ifBlank { conversation.name }
-        val intent = Intent(context, ConversationsListActivity::class.java).apply {
+        // M9: through the entry activity (account bridge and plan gate first), like the notification tap
+        val intent = Intent(context, com.nextcloud.talk.m9.M9EntryActivity::class.java).apply {
             action = Intent.ACTION_VIEW
-            data = uri
+            putExtra(com.nextcloud.talk.utils.bundle.BundleKeys.KEY_ROOM_TOKEN, conversation.token)
+            putExtra(com.nextcloud.talk.utils.bundle.BundleKeys.KEY_INTERNAL_USER_ID, userId)
         }
 
         return ShortcutInfoCompat.Builder(context, getShortcutId(conversation.token, userId))

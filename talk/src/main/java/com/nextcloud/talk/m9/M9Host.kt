@@ -60,6 +60,13 @@ object M9Host {
     @Volatile
     var openFromNotification: (Activity, android.content.Intent) -> Unit = { _, _ -> }
 
+    /** Extra every Talk notification carries with the app account name: the app cancels notifications per account. */
+    const val NOTIFICATION_ACCOUNT_EXTRA = "m9_account"
+
+    /** The app account name (user@host) of a Talk user (login name, base url), or null if the app no longer has it. */
+    @Volatile
+    var accountNameOf: (String?, String?) -> String? = { _, _ -> null }
+
     /** Is the app (any screen) in the foreground? False once it went to the background. */
     fun appInForeground(): Boolean =
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.currentState

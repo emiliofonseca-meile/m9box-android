@@ -417,7 +417,9 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             null
         }
 
-        if (conversation != null && userManager.setUserAsActive(userBeingCalled!!).blockingGet()) {
+        // M9: no setUserAsActive. It switched the Talk to this account behind the screens of another one (and behind the
+        // bridge's cache wipe and guard); the call screens resolve the user by the internal id of the intent.
+        if (conversation != null) {
             if (CapabilitiesUtil.isCallEndToEndEncryptionEnabled(userBeingCalled?.capabilities?.spreedCapability)) {
                 showEndToEndEncryptionUnsupportedNotification(conversation)
             } else {
@@ -960,7 +962,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             .addHeader("Authorization", credentials)
             .target(
                 onSuccess = { result -> bitmap = (result as BitmapDrawable).bitmap },
-                onError = { Log.w(TAG, "Failed to load notification image: $imageUrl") }
+                onError = { Log.w(TAG, "Failed to load notification image") }
             )
             .build()
         context!!.imageLoader.executeBlocking(request)
@@ -1173,9 +1175,17 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             // for ActivityCompat#requestPermissions for more details.
             return
         }
+        markWithAccount(notification)
         notificationManager.notify(notificationId, notification)
 
         return
+    }
+
+    /** M9: tags the notification with the app account, so cancels (server delete pushes, account switch) stay per account. */
+    private fun markWithAccount(notification: Notification) {
+        com.nextcloud.talk.m9.M9Host.accountNameOf(user.username, user.baseUrl)?.let {
+            notification.extras.putString(com.nextcloud.talk.m9.M9Host.NOTIFICATION_ACCOUNT_EXTRA, it)
+        }
     }
 
     private fun removeNotification(notificationId: Int) {
@@ -1303,6 +1313,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                 // for ActivityCompat#requestPermissions for more details.
                 return
             }
+            markWithAccount(notification)
             notificationManager.notify(notificationId, notification)
             Log.d(TAG, "'you missed a call' notification was created")
         }
