@@ -70,7 +70,8 @@ public class CapabilitiesWorker extends Worker {
             user.setServerVersion(capabilitiesOverall.getOcs().getData().getServerVersion());
 
             try {
-                int rowsCount = userManager.updateOrCreateUser(user).blockingGet();
+                // M9: only the capabilities columns; the whole-row write could undo the active account
+                int rowsCount = userManager.updateCapabilities(user);
                 if (rowsCount > 0) {
                     eventBus.post(new EventStatus(UserIdUtils.INSTANCE.getIdForUser(user),
                                                   EventStatus.EventType.CAPABILITIES_FETCH,

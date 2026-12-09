@@ -115,16 +115,22 @@ class TalkAccountBridge {
         val existing = userManager.users.blockingGet().firstOrNull { matches(it, account) }
         if (existing == null && !create) return null
         if (existing != null && existing.token == account.password) return existing
-        val user = (existing ?: User()).apply {
+        if (existing != null) {
+            // M9: only the password. A whole-row write from this (possibly stale) read could put back `current` = true
+            // on a row that [ensure] has just made inactive.
+            userManager.updateCredentials(existing.id!!, account.password, account.displayName ?: existing.displayName)
+            return find(account)
+        }
+        val user = User().apply {
             baseUrl = account.normalizedBaseUrl
             username = account.loginName
             userId = account.userId
             token = account.password
-            displayName = account.displayName ?: displayName
+            displayName = account.displayName
             scheduledForDeletion = false
         }
         userManager.updateOrCreateUser(user).blockingGet()
-        if (existing == null) refreshCapabilities(find(account))
+        refreshCapabilities(find(account))
         return find(account)
     }
 
@@ -146,6 +152,7 @@ class TalkAccountBridge {
      * caches that are not keyed by account. Blocking. Called when the app removes an account and before each [ensure].
      */
     fun prune(appAccounts: List<M9Account>) {
+        M9Shortcuts.sweep(NextcloudTalkApplication.sharedApplication!!.applicationContext)
         accountCookies.retainOnly(appAccounts.map { it.loginName to it.normalizedBaseUrl })
         val all = userManager.users.blockingGet()
         val stale = M9AccountPolicy.staleUsers(all.map { TalkUserRef(it.id!!, it.username, it.baseUrl) }, appAccounts).toSet()
@@ -189,7 +196,7 @@ class TalkAccountBridge {
             if (data?.capabilities != null) {
                 user.capabilities = data.capabilities
                 user.serverVersion = data.serverVersion
-                userManager.updateOrCreateUser(user).blockingGet()
+                userManager.updateCapabilities(user)
             }
         } catch (e: Exception) {
             // offline or server down: keep the last capabilities the row has (may be none on a new account)

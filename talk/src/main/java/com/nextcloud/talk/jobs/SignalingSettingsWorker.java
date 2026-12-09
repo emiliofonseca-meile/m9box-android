@@ -102,7 +102,8 @@ public class SignalingSettingsWorker extends Worker {
 
                         user.setExternalSignalingServer(externalSignalingServer);
 
-                        userManager.saveUser(user).subscribe(new SingleObserver<Integer>() {
+                        // M9: only the signaling column; the whole-row write could undo the active account
+                        io.reactivex.Single.fromCallable(() -> userManager.updateExternalSignaling(user)).subscribe(new SingleObserver<Integer>() {
                             @Override
                             public void onSubscribe(Disposable d) {
                                 // unused atm

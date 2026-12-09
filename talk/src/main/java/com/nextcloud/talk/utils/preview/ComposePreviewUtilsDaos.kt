@@ -15,6 +15,9 @@ import com.nextcloud.talk.data.database.model.ChatMessageEntity
 import com.nextcloud.talk.data.database.model.ConversationEntity
 import com.nextcloud.talk.data.user.UsersDao
 import com.nextcloud.talk.data.user.model.UserEntity
+import com.nextcloud.talk.models.ExternalSignalingServer
+import com.nextcloud.talk.models.json.capabilities.Capabilities
+import com.nextcloud.talk.models.json.capabilities.ServerVersion
 import com.nextcloud.talk.models.json.push.PushConfigurationState
 import io.reactivex.Maybe
 import io.reactivex.Observable
@@ -198,6 +201,27 @@ class DummyUserDaoImpl : UsersDao() {
         } else {
             0
         }
+    }
+
+    override fun updateCredentials(id: Long, token: String?, displayName: String?): Int {
+        val index = dummyUsers.indexOfFirst { it.id == id }
+        if (index == -1) return 0
+        dummyUsers[index] = dummyUsers[index].copy(token = token, displayName = displayName, scheduledForDeletion = false)
+        return 1
+    }
+
+    override fun updateCapabilities(id: Long, capabilities: Capabilities?, serverVersion: ServerVersion?): Int {
+        val index = dummyUsers.indexOfFirst { it.id == id }
+        if (index == -1) return 0
+        dummyUsers[index] = dummyUsers[index].copy(capabilities = capabilities, serverVersion = serverVersion)
+        return 1
+    }
+
+    override fun updateExternalSignaling(id: Long, server: ExternalSignalingServer?): Int {
+        val index = dummyUsers.indexOfFirst { it.id == id }
+        if (index == -1) return 0
+        dummyUsers[index] = dummyUsers[index].copy(externalSignalingServer = server)
+        return 1
     }
 
     override fun saveUser(user: UserEntity): Long {

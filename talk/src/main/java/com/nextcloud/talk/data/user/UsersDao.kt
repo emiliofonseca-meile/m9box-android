@@ -14,6 +14,9 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.nextcloud.talk.data.user.model.UserEntity
+import com.nextcloud.talk.models.ExternalSignalingServer
+import com.nextcloud.talk.models.json.capabilities.Capabilities
+import com.nextcloud.talk.models.json.capabilities.ServerVersion
 import com.nextcloud.talk.models.json.push.PushConfigurationState
 import io.reactivex.Maybe
 import io.reactivex.Observable
@@ -76,6 +79,17 @@ abstract class UsersDao {
             "END"
     )
     abstract fun setUserAsActiveWithId(id: Long): Int
+
+    // M9: the credentials only; a whole-row update from a stale read would put back an old `current` flag
+    @Query("UPDATE User SET token = :token, displayName = :displayName, scheduledForDeletion = 0 WHERE id = :id")
+    abstract fun updateCredentials(id: Long, token: String?, displayName: String?): Int
+
+    // M9: one column group each, so a background refresh never writes back a stale `current` flag or password
+    @Query("UPDATE User SET capabilities = :capabilities, serverVersion = :serverVersion WHERE id = :id")
+    abstract fun updateCapabilities(id: Long, capabilities: Capabilities?, serverVersion: ServerVersion?): Int
+
+    @Query("UPDATE User SET externalSignalingServer = :server WHERE id = :id")
+    abstract fun updateExternalSignaling(id: Long, server: ExternalSignalingServer?): Int
 
     @Query("Update User SET pushConfigurationState = :state WHERE id == :id")
     abstract fun updatePushState(id: Long, state: PushConfigurationState): Single<Int>

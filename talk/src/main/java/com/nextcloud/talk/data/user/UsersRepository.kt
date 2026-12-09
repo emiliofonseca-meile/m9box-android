@@ -8,6 +8,9 @@
 package com.nextcloud.talk.data.user
 
 import com.nextcloud.talk.data.user.model.User
+import com.nextcloud.talk.models.ExternalSignalingServer
+import com.nextcloud.talk.models.json.capabilities.Capabilities
+import com.nextcloud.talk.models.json.capabilities.ServerVersion
 import com.nextcloud.talk.models.json.push.PushConfigurationState
 import io.reactivex.Maybe
 import io.reactivex.Observable
@@ -28,5 +31,8 @@ interface UsersRepository {
     fun insertUser(user: User): Long
     fun setUserAsActiveWithId(id: Long): Single<Boolean>
     fun deleteUser(user: User): Int
+    fun updateCredentials(id: Long, token: String?, displayName: String?): Int
+    fun updateCapabilities(id: Long, capabilities: Capabilities?, serverVersion: ServerVersion?): Int
+    fun updateExternalSignaling(id: Long, server: ExternalSignalingServer?): Int
     fun updatePushState(id: Long, state: PushConfigurationState): Single<Int>
 }

@@ -141,6 +141,22 @@ class UserManager internal constructor(private val userRepository: UsersReposito
             }
         }
 
+    /** M9: rewrites only the app password and display name of the row, never the `current` flag. */
+    fun updateCredentials(id: Long, token: String?, displayName: String?): Int =
+        userRepository.updateCredentials(id, token, displayName)
+
+    /**
+     * M9: capabilities and server version of the row only. The workers (CapabilitiesWorker every 12 h, right after the
+     * Talk starts) read the users, call the network and wrote the WHOLE row back, so a slow one could undo a
+     * setUserAsActive done in between (account A active inside the screen of account B) or restore an old password.
+     */
+    fun updateCapabilities(user: User): Int =
+        userRepository.updateCapabilities(user.id!!, user.capabilities, user.serverVersion)
+
+    /** M9: external signaling settings of the row only; see [updateCapabilities]. */
+    fun updateExternalSignaling(user: User): Int =
+        userRepository.updateExternalSignaling(user.id!!, user.externalSignalingServer)
+
     fun saveUser(user: User): Single<Int> =
         Single.fromCallable {
             userRepository.updateUser(user)

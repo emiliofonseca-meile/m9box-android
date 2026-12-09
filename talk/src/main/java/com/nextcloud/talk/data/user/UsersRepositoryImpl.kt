@@ -9,6 +9,9 @@ package com.nextcloud.talk.data.user
 
 import android.util.Log
 import com.nextcloud.talk.data.user.model.User
+import com.nextcloud.talk.models.ExternalSignalingServer
+import com.nextcloud.talk.models.json.capabilities.Capabilities
+import com.nextcloud.talk.models.json.capabilities.ServerVersion
 import com.nextcloud.talk.models.json.push.PushConfigurationState
 import io.reactivex.Maybe
 import io.reactivex.Observable
@@ -75,6 +78,15 @@ class UsersRepositoryImpl(private val usersDao: UsersDao) : UsersRepository {
     }
 
     override fun deleteUser(user: User): Int = usersDao.deleteUser(UserMapper.toEntity(user))
+
+    override fun updateCredentials(id: Long, token: String?, displayName: String?): Int =
+        usersDao.updateCredentials(id, token, displayName)
+
+    override fun updateCapabilities(id: Long, capabilities: Capabilities?, serverVersion: ServerVersion?): Int =
+        usersDao.updateCapabilities(id, capabilities, serverVersion)
+
+    override fun updateExternalSignaling(id: Long, server: ExternalSignalingServer?): Int =
+        usersDao.updateExternalSignaling(id, server)
 
     override fun updatePushState(id: Long, state: PushConfigurationState): Single<Int> =
         usersDao.updatePushState(id, state)
