@@ -167,6 +167,7 @@ object DisplayUtils {
         isFederated: Boolean
     ): Drawable {
         val chip = ChipDrawable.createFromResource(context, chipResource)
+        // M9: SafeEmoji instead of EmojiCompat.get() (downloadable font, may be missing or not loaded)
         chip.text = SafeEmoji.process(label)
         chip.ellipsize = TextUtils.TruncateAt.MIDDLE
         if (chipResource == R.xml.chip_you) {

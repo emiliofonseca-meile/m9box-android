@@ -11,8 +11,22 @@ import androidx.emoji2.text.EmojiCompat
  * still loading (cold start, push) or failed. get() throws when it is not configured and process() throws until
  * the load succeeded; both would crash the chat, the notification or the mention chip. Every use goes through
  * here: without the font the text comes back unchanged and the system draws the emoji.
+ *
+ * Without Play services (or its font provider) DefaultEmojiCompatConfig.create() is null. EmojiCompat must still be
+ * configured, in the FAILED state: the EmojiTextViews of the layouts call EmojiCompat.get() on every setText and throw
+ * "EmojiCompat is not initialized" otherwise (the EmojiCompatInitializer that did it is removed from the manifest).
  */
 object SafeEmoji {
+    /** [config] is DefaultEmojiCompatConfig.create(): null means no font provider, so the load fails on purpose. */
+    @JvmStatic
+    fun init(config: EmojiCompat.Config?) {
+        val c = config ?: object : EmojiCompat.Config(
+            EmojiCompat.MetadataRepoLoader { it.onFailed(IllegalStateException("no emoji font provider")) }
+        ) {}
+        c.setReplaceAll(true)
+        EmojiCompat.init(c)
+    }
+
     @JvmStatic
     fun ready(): Boolean =
         EmojiCompat.isConfigured() && EmojiCompat.get().loadState == EmojiCompat.LOAD_STATE_SUCCEEDED

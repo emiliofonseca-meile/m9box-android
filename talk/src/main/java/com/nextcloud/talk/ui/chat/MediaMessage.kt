@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -87,6 +88,11 @@ val LocalUploadProgressProvider = compositionLocalOf<(referenceId: String) -> In
 // between the upload placeholder disappearing and the server-side preview finishing its first load, so
 // we show the image we already have on disk instead of a generic mimetype icon.
 val LocalUploadedLocalPreviewProvider = compositionLocalOf<(referenceId: String) -> String?> { { null } }
+
+// M9: the Basic header for the server previews. The OkHttp client keeps no shared cookie jar (the session cookie was
+// what authenticated them upstream), so a preview or a GIF download without the header comes back 401 and the bubble
+// stays on the placeholder icon.
+val LocalPreviewCredentials = staticCompositionLocalOf<String?> { null }
 
 private const val FILE_PLACEHOLDER_MESSAGE = "{file}"
 private const val PREVIEW_MAX_RETRIES = 3
@@ -258,7 +264,8 @@ fun MediaMessage(
             }
         }
     }
-    val loadedImage = remember(retryAwarePreviewUrl, typeContent.isClassified) {
+    val previewCredentials = LocalPreviewCredentials.current
+    val loadedImage = remember(retryAwarePreviewUrl, typeContent.isClassified, previewCredentials) {
         if (typeContent.isClassified || retryAwarePreviewUrl == null) {
             null
         } else {
@@ -266,7 +273,8 @@ fun MediaMessage(
                 imageUri = retryAwarePreviewUrl,
                 context = context,
                 errorPlaceholderImage = typeContent.drawableResourceId,
-                animated = typeContent.animateGif
+                animated = typeContent.animateGif,
+                authHeader = previewCredentials
             )
         }
     }

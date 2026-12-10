@@ -389,6 +389,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     .setSubText(baseUrl)
                     .setShowWhen(true)
                     .setWhen(pushMessage.timestamp)
+                    // M9: SafeEmoji instead of EmojiCompat.get() (downloadable font, may be missing or not loaded)
                     .setContentTitle(SafeEmoji.process(pushMessage.subject))
                     // auto cancel is set to false because notification (including sound) should continue while
                     // CallNotificationActivity is active
@@ -697,6 +698,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
         var contentTitle: CharSequence? = ""
         if (!TextUtils.isEmpty(pushMessage.subject)) {
+            // M9: SafeEmoji instead of EmojiCompat.get() (downloadable font, may be missing or not loaded)
             contentTitle = SafeEmoji.process(pushMessage.subject)
         }
 
@@ -880,6 +882,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         }
         val personBuilder = Person.Builder()
             .setKey(user.id.toString() + "@" + notificationUser.id)
+            // M9: SafeEmoji instead of EmojiCompat.get() (downloadable font, may be missing or not loaded)
             .setName(SafeEmoji.process(notificationUser.name!!))
             .setBot("bot" == userType)
 
@@ -977,6 +980,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
         val personBuilder = Person.Builder()
             .setKey(user.id.toString() + "@" + notificationUser.id)
+            // M9: SafeEmoji instead of EmojiCompat.get() (downloadable font, may be missing or not loaded)
             .setName(SafeEmoji.process(notificationUser.name!!))
 
         if (avatarBitmap != null) {

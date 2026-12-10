@@ -12,7 +12,6 @@ import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.P
 import android.util.Log
 import androidx.emoji2.text.DefaultEmojiCompatConfig
-import androidx.emoji2.text.EmojiCompat
 import androidx.lifecycle.LifecycleObserver
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.OneTimeWorkRequest
@@ -41,6 +40,7 @@ import com.nextcloud.talk.jobs.CapabilitiesWorker
 import com.nextcloud.talk.jobs.SignalingSettingsWorker
 import com.nextcloud.talk.logger.LoggerImpl
 import com.nextcloud.talk.m9.M9Host
+import com.nextcloud.talk.m9.SafeEmoji
 import com.nextcloud.talk.ui.theme.ThemeModule
 import com.nextcloud.talk.users.UserManager
 import com.nextcloud.talk.utils.NotificationUtils
@@ -149,12 +149,10 @@ class NextcloudTalkApplication private constructor(host: Application) :
         initWorkers()
 
         // M9: the emoji font is the one Google Play services downloads, not the bundled one (9.4 MB in the app
-        // download). Without Play services create() returns null: no EmojiCompat, and the system draws the emoji.
-        // The load is asynchronous and may fail; every use goes through SafeEmoji.
-        DefaultEmojiCompatConfig.create(this)?.let { config ->
-            config.setReplaceAll(true)
-            EmojiCompat.init(config)
-        }
+        // download). Without Play services create() is null and EmojiCompat is configured in the FAILED state
+        // (the EmojiTextViews throw when it is not configured). The load is asynchronous and may fail; every
+        // direct use goes through SafeEmoji.
+        SafeEmoji.init(DefaultEmojiCompatConfig.create(this))
 
         NotificationUtils.registerNotificationChannels(applicationContext, appPreferences)
     }

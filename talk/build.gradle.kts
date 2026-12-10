@@ -36,6 +36,11 @@ android {
     namespace = "com.nextcloud.talk"
     compileSdk = 37
 
+    // M9: SafeEmojiTest runs the emoji2 classes (Paint, TextView) on the JVM
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     defaultConfig {
         minSdk = 28
         consumerProguardFiles("consumer-rules.pro")
@@ -107,6 +112,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.constraintlayout)
     implementation("androidx.emoji2:emoji2:$emojiVersion")
+    // M9: no emoji2-bundled (NotoColorEmojiCompat.ttf, 9.4 MB of the download): downloadable font, see SafeEmoji
     implementation("androidx.emoji2:emoji2-views:$emojiVersion")
     implementation("androidx.emoji2:emoji2-views-helper:$emojiVersion")
     implementation("androidx.emoji2:emoji2-emojipicker:$emojiVersion")

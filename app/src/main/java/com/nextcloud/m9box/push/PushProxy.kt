@@ -7,6 +7,10 @@
  */
 package com.nextcloud.m9box.push
 
+import com.google.gson.Gson
+import com.owncloud.android.datamodel.ArbitraryDataProvider
+import com.owncloud.android.datamodel.PushConfigurationState
+import com.owncloud.android.utils.PushUtils
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -75,6 +79,25 @@ object PushProxy {
     @JvmStatic
     fun unregister(baseUrl: String, deviceIdentifier: String, signature: String, userPublicKey: String): Boolean =
         send(unregisterRequest(baseUrl, deviceIdentifier, signature, userPublicKey), okWhen404 = true)
+
+    /**
+     * Conta removida do app: desfaz o registro no proxy e esquece o estado guardado (KEY_PUSH). Se o estado ficasse,
+     * ao readicionar a conta o pushRegistrationToServer veria o mesmo token já "registrado" e nunca mais registraria
+     * no proxy: a conta ficava sem push (o estado vale por nome de conta, não por login). Esquece mesmo se o proxy
+     * não respondeu: o servidor apaga o aparelho junto com a senha de app, e um estado velho só impede o registro.
+     */
+    fun forgetAccount(
+        provider: ArbitraryDataProvider,
+        accountName: String,
+        serverUrl: String,
+        unregister: (String, String, String, String) -> Boolean = ::unregister
+    ) {
+        val stored = provider.getValue(accountName, PushUtils.KEY_PUSH)
+        if (stored.isEmpty()) return
+        val state = Gson().fromJson(stored, PushConfigurationState::class.java)
+        unregister(serverUrl, state.deviceIdentifier, state.deviceIdentifierSignature, state.userPublicKey)
+        provider.deleteKeyForAccount(accountName, PushUtils.KEY_PUSH)
+    }
 
     private fun send(request: Request, okWhen404: Boolean = false): Boolean = try {
         http.newCall(request).execute().use { it.isSuccessful || (okWhen404 && it.code == 404) }

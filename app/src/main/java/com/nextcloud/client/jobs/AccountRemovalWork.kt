@@ -163,15 +163,7 @@ class AccountRemovalWork(
         if (BuildConfig.FLAVOR == "m9box") {
             // A conta já saiu do AccountManager, então o caminho abaixo (que percorre as contas) não a
             // alcança. O proxy só pede id, assinatura e chave pública do aparelho, sem login.
-            if (!TextUtils.isEmpty(arbitraryDataPushString)) {
-                val state = Gson().fromJson(arbitraryDataPushString, PushConfigurationState::class.java)
-                PushProxy.unregister(
-                    serverUrl,
-                    state.getDeviceIdentifier(),
-                    state.getDeviceIdentifierSignature(),
-                    state.getUserPublicKey()
-                )
-            }
+            PushProxy.forgetAccount(arbitraryDataProvider, user.accountName, serverUrl)
             return
         }
         val pushServerUrl = context.resources.getString(R.string.push_server_url)

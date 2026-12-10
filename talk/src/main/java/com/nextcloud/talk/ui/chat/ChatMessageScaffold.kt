@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.core.graphics.ColorUtils
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.nextcloud.talk.R
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.chat.ChatActivity
@@ -901,8 +902,13 @@ private fun QuoteMediaRow(message: ChatMessageUi, content: MessageTypeContent.Me
             contentAlignment = Alignment.Center
         ) {
             if (content.previewUrl != null) {
+                val previewCredentials = LocalPreviewCredentials.current
                 AsyncImage(
-                    model = content.previewUrl,
+                    // M9: Basic header, see LocalPreviewCredentials
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(content.previewUrl)
+                        .apply { previewCredentials?.let { addHeader("Authorization", it) } }
+                        .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize(),

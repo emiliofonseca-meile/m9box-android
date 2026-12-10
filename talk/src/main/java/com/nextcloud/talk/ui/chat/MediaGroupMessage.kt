@@ -426,7 +426,9 @@ private fun SyncedMediaTileContent(
     val basePainter = localVideoFramePainter ?: localPreviewPainter ?: blurhashPainter
     val showsGenericIcon = !hasServerPreview && basePainter == null
 
-    val loadedImage = remember(typeContent.previewUrl, typeContent.isClassified) {
+    // M9: Basic header for the server previews, see LocalPreviewCredentials
+    val previewCredentials = LocalPreviewCredentials.current
+    val loadedImage = remember(typeContent.previewUrl, typeContent.isClassified, previewCredentials) {
         if (typeContent.isClassified || typeContent.previewUrl.isNullOrEmpty()) {
             null
         } else {
@@ -434,7 +436,8 @@ private fun SyncedMediaTileContent(
                 imageUri = typeContent.previewUrl,
                 context = context,
                 errorPlaceholderImage = typeContent.drawableResourceId,
-                animated = typeContent.animateGif
+                animated = typeContent.animateGif,
+                authHeader = previewCredentials
             )
         }
     }
