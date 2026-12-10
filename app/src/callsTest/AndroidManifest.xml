@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  M9 Box
+  SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-only
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Call test build (talk_native_calls_enabled = true). The store manifest (src/m9boxRelease) removes the :talk call
+         service; here it stays, with the permissions its camera and microphone types need. phoneCall is not declared.
+         The Play Console asks for the foreground-service declarations for this build, so it is for the internal
+         track only and is never promoted. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+</manifest>

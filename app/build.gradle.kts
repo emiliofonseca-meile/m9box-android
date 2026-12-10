@@ -158,7 +158,22 @@ android {
             release {
                 buildConfigField("String", "NC_TEST_SERVER_DATA_STRING", "\"\"")
                 isMinifyEnabled = true
-                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro",
+                    "proguard-strip-logs.pro"
+                )
+            }
+
+            // M9 Box: call test build. Same R8 and flags as the store build (initWith release), but with the native
+            // call turned on (src/m9CallsTest/res) and the call service kept in the manifest (src/callsTest).
+            // Never uploaded to a store track by itself: versionName 1.0.14-calls1 / versionCode 18 are set in
+            // androidComponents below, and the store variant (m9boxRelease) does not read any of this.
+            create("callsTest") {
+                initWith(getByName("release"))
+                matchingFallbacks += listOf("release")
+                // same R8 as the store build, but its log lines stay: this build exists to be read with adb logcat
+                setProguardFiles(listOf(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"))
             }
 
             debug {
@@ -281,8 +296,23 @@ android {
                 res.srcDir("src/m9CallsTest/res")
             }
         }
+        // callsTest is a release clone: it takes the release dagger module (empty) and the calls-on overlay
+        getByName("callsTest") {
+            res.srcDir("src/m9CallsTest/res")
+            java.srcDir("src/release/java")
+        }
     }
 
+}
+
+// M9 Box: the call test build has its own version, reserved so a store upload never reuses it (store: 20 or more).
+androidComponents {
+    onVariants(selector().withBuildType("callsTest").withFlavor("default" to "m9box")) { variant ->
+        variant.outputs.forEach {
+            it.versionName.set("1.0.14-calls1")
+            it.versionCode.set(18)
+        }
+    }
 }
 
 ksp.arg("room.schemaLocation", "$projectDir/schemas")

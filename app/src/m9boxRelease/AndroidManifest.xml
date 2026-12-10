@@ -6,10 +6,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- talk_native_calls_enabled is off in the store build: the call runs on the WebView page. The :talk call service
-         (camera|microphone foreground-service types) would make the Play Console ask for those declarations for code
-         that never starts. Take it out here; the debug build, which tests the native call, keeps it. Put it back (and
-         FOREGROUND_SERVICE_CAMERA/MICROPHONE, BLUETOOTH_CONNECT, see src/debug) together with the Play declaration. -->
+    <!-- talk_native_calls_enabled is off in the store build: nothing starts the :talk call service (camera|microphone
+         foreground-service types), and it would make the Play Console ask for those declarations. Take it out here.
+         The call test build (src/callsTest) keeps it, with FOREGROUND_SERVICE_CAMERA/MICROPHONE and BLUETOOTH_CONNECT;
+         put all of that back here together with the Play declaration. -->
     <application>
         <service
             android:name="com.nextcloud.talk.services.CallForegroundService"
