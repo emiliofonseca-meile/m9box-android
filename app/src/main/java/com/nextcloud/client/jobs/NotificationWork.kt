@@ -29,9 +29,7 @@ import com.google.gson.Gson
 import com.nextcloud.client.account.User
 import com.nextcloud.client.account.UserAccountManager
 import com.nextcloud.client.integrations.deck.DeckApi
-import com.nextcloud.m9box.push.CallPush
 import kotlinx.coroutines.runBlocking
-import com.nextcloud.m9box.push.IncomingCall
 import com.nextcloud.m9box.talk.AccountNotifications
 import com.nextcloud.m9box.talk.ConversasGates
 import com.nextcloud.m9box.talk.ConversasNative
@@ -128,8 +126,7 @@ class NotificationWork constructor(
                                 false,
                                 false,
                                 false,
-                                ConversasNative.enabled(context),
-                                ConversasNative.callsEnabled(context)
+                                ConversasNative.enabled(context)
                             )
                             fetchCompleteNotification(user, decryptedPushMessage, rawPush, route)
                         }
@@ -300,6 +297,13 @@ class NotificationWork constructor(
             Log_OC.d(this, "Dropping a Talk push: this account has no Conversas")
             return
         }
+        // M9 Box: there is no web call page to send a call push to; without the Conversas it is dropped
+        if (BuildConfig.FLAVOR == "m9box" && decryptedPushMessage.app == "spreed" &&
+            decryptedPushMessage.type == "call" && route != ConversasPush.Route.PRESENT
+        ) {
+            Log_OC.d(this, "Dropping a call push: the Conversas are off")
+            return
+        }
         // M9 Box: chat and the rest of the spreed push go to the Conversas presentation (grouped, reply, mark as read)
         if (BuildConfig.FLAVOR == "m9box" && route == ConversasPush.Route.PRESENT &&
             ConversasPush.present(context, account.accountName, rawPush)
@@ -312,16 +316,7 @@ class NotificationWork constructor(
                 .execute(client)
             if (result.isSuccess) {
                 val notification = result.resultData
-                val ringing = BuildConfig.FLAVOR == "m9box" && CallPush.isRinging(
-                    decryptedPushMessage.app,
-                    decryptedPushMessage.type,
-                    notification.actions.map { it.link }
-                )
-                if (ringing) {
-                    IncomingCall.show(context, account.accountName, user.server.uri.toString(), notification)
-                } else {
-                    sendNotification(notification, account)
-                }
+                sendNotification(notification, account)
             }
         } catch (e: Exception) {
             Log_OC.e(this, "Error creating account", e)

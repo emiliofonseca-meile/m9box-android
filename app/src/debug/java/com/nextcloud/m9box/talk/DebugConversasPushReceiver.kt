@@ -57,8 +57,7 @@ class DebugConversasPushReceiver : BroadcastReceiver() {
                     delete,
                     deleteAll,
                     flags.deleteMultiple,
-                    ConversasNative.enabled(context),
-                    ConversasNative.callsEnabled(context)
+                    ConversasNative.enabled(context)
                 )
                 Log.i("M9DebugPush", "route=$route")
                 when (route) {

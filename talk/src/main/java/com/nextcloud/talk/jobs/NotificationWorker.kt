@@ -266,6 +266,11 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
     @Suppress("LongMethod", "TooGenericExceptionCaught")
     private fun handleCallPushMessage() {
+        // M9: calls off (the stores): no ring, no answer button, no call screen. A plain notice that opens the conversation.
+        if (!M9Host.nativeCalls) {
+            getNcDataAndShowNotification(createMainActivityIntent())
+            return
+        }
         val userBeingCalled = userManager.getUserWithId(user.id!!).blockingGet()
 
         fun createBundle(conversation: ConversationModel): Bundle {
@@ -671,7 +676,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                 category = Notification.CATEGORY_MESSAGE
 
             TYPE_CALL ->
-                category = Notification.CATEGORY_CALL
+                category = if (M9Host.nativeCalls) Notification.CATEGORY_CALL else Notification.CATEGORY_MESSAGE
 
             else -> Log.e(TAG, "unknown pushMessage.type")
         }
@@ -705,6 +710,10 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         var contentText: CharSequence? = ""
         if (!TextUtils.isEmpty(pushMessage.text)) {
             contentText = SafeEmoji.process(pushMessage.text)
+        }
+        // M9: the call notice (calls off) says what happened; the server's call notification has no text of its own
+        if (pushMessage.type == TYPE_CALL && !M9Host.nativeCalls && contentText.isNullOrEmpty()) {
+            contentText = context!!.getString(R.string.m9_call_notice)
         }
 
         val autoCancelOnClick = TYPE_RECORDING != pushMessage.type
@@ -813,6 +822,13 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             TYPE_REMINDER,
             TYPE_ADMIN_NOTIFICATIONS,
             TYPE_REMOTE_TALK_SHARE -> {
+                notificationBuilder.setChannelId(
+                    NotificationUtils.NotificationChannels.NOTIFICATION_CHANNEL_MESSAGES_V4.name
+                )
+            }
+
+            TYPE_CALL -> if (!M9Host.nativeCalls) {
+                // M9: calls off: the notice goes on the messages channel (no ring channel is registered)
                 notificationBuilder.setChannelId(
                     NotificationUtils.NotificationChannels.NOTIFICATION_CHANNEL_MESSAGES_V4.name
                 )

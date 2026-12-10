@@ -328,7 +328,9 @@ class MessageInputFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             chatActivity.chatViewModel.hasCall.collect { hasCall ->
-                binding.fragmentCallStarted.visibility = if (hasCall) View.VISIBLE else View.GONE
+                // M9: no join buttons while calls are off (there is no web call page to fall back to)
+                binding.fragmentCallStarted.visibility =
+                    if (hasCall && com.nextcloud.talk.m9.M9Host.nativeCalls) View.VISIBLE else View.GONE
             }
         }
     }

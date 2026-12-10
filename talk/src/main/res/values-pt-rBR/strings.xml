@@ -881,4 +881,8 @@
     <string name="default_error_msg">Algo deu errado</string>
     <!-- M9 -->
     <string name="m9_attachment_not_available">Compartilhar um arquivo do servidor ainda não está disponível</string>
+    <string name="m9_call_unavailable">As chamadas não estão disponíveis no momento.</string>
+    <string name="m9_call_start_failed">Não foi possível iniciar a chamada. Confira a conexão e tente de novo.</string>
+    <string name="m9_call_join_failed">Não foi possível entrar na chamada. Confira a conexão e tente de novo.</string>
+    <string name="m9_call_notice">Há uma chamada nesta conversa. Abra para ver as mensagens.</string>
 </resources>

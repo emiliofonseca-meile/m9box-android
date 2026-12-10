@@ -6,7 +6,7 @@
  *
  * O Talk não tem login nem troca de conta: o app é a fonte da verdade. Antes de abrir a lista, esta ponte
  * grava no banco do Talk a conta atual do app (servidor, usuário, senha de app) e apaga o que o app não tem
- * mais. Com a chave talk_native_enabled desligada, Conversas continua sendo a WebView (TalkActivity).
+ * mais. Com a chave talk_native_enabled desligada, Conversas continua sendo a WebView (TalkActivity), que não carrega chamada.
  */
 package com.nextcloud.m9box.talk
 
@@ -56,18 +56,6 @@ object ConversasNative {
             }
         }
         M9Host.openFromNotification = { activity, intent -> openFromNotification(activity, intent) }
-        M9Host.openCallInWebView = { activity, accountName, token ->
-            val account = accountName ?: currentAccountName(activity)
-            val base = account?.let { name ->
-                AccountManager.get(activity).accounts.firstOrNull { it.name == name }
-                    ?.let { AccountManager.get(activity).getUserData(it, AccountUtils.Constants.KEY_OC_BASE_URL) }
-            }
-            if (base != null) {
-                activity.startActivity(TalkActivity.intent(activity, account, base.trimEnd('/') + "/index.php/call/" + token))
-            } else {
-                Toast.makeText(activity, R.string.m9box_talk_open_failed, Toast.LENGTH_LONG).show()
-            }
-        }
     }
 
     /**
@@ -81,8 +69,9 @@ object ConversasNative {
     fun enabled(context: Context): Boolean = context.resources.getBoolean(R.bool.talk_native_enabled)
 
     /**
-     * Chamada nativa (CallActivity do módulo)? Chave talk_native_calls_enabled, DESLIGADA até a prova entre dois
-     * aparelhos. Desligada, ligar e atender usam a chamada da WebView e o toque do app (IncomingCall).
+     * Chamada nativa (CallActivity do módulo)? Chave talk_native_calls_enabled, DESLIGADA nas lojas até a prova entre
+     * dois aparelhos. Desligada, nenhum botão de chamada aparece e o push de chamada só abre a conversa. Não há chamada
+     * pela WebView.
      */
     @JvmStatic
     fun callsEnabled(context: Context): Boolean =

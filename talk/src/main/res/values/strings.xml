@@ -1120,4 +1120,8 @@ How to translate with transifex:
     <string name="default_error_msg">Something went wrong</string>
     <!-- M9 -->
     <string name="m9_attachment_not_available">Sharing a file from the server is not available yet</string>
+    <string name="m9_call_unavailable">Calls are not available right now.</string>
+    <string name="m9_call_start_failed">Could not start the call. Check your connection and try again.</string>
+    <string name="m9_call_join_failed">Could not join the call. Check your connection and try again.</string>
+    <string name="m9_call_notice">A call is happening in this conversation. Open it to see the messages.</string>
 </resources>

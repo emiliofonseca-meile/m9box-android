@@ -78,11 +78,11 @@ class TalkActivity : AppCompatActivity() {
         private const val EXTRA_ACCOUNT = "account"
         private const val EXTRA_URL = "url"
 
-        /** Id da notificação (chamada recebida) a tirar quando esta tela abre. */
-        const val EXTRA_CANCEL_NOTIFICATION = "cancel_notification"
         private const val TALK_PATH = "/index.php/apps/spreed/"
         private val STATIC = Regex("""\.(js|mjs|css|map|woff2?|ttf|otf|wasm)$""")
+        // Página de chamada do Talk: NUNCA abre aqui nem no navegador (a chamada é só a nativa, CallActivity)
         private val CALL_PATH = Regex("""/call/[A-Za-z0-9]+""")
+        private fun isCallLink(url: Uri) = url.path?.let { CALL_PATH.containsMatchIn(it) } == true
 
         // Mesma origem = mesmo esquema, host e porta. Só o host não basta: um link http:// (ou de
         // outra porta) do mesmo host levaria a senha de app em texto claro ou para outro serviço.
@@ -187,7 +187,7 @@ class TalkActivity : AppCompatActivity() {
 
         private fun isTalk(url: Uri): Boolean {
             val path = url.path ?: return false
-            return path.contains("/apps/spreed") || CALL_PATH.containsMatchIn(path)
+            return path.contains("/apps/spreed")
         }
 
         fun intent(context: Context, accountName: String?, url: String? = null): Intent =
@@ -195,15 +195,31 @@ class TalkActivity : AppCompatActivity() {
                 .putExtra(EXTRA_ACCOUNT, accountName)
                 .putExtra(EXTRA_URL, url)
 
-        /** Link do Talk no servidor da conta (notificação, perfil)? Abre aqui e devolve true. */
+        /**
+         * Link do Talk no servidor da conta (notificação, perfil)? Devolve true se tratou: o chamador não o abre no
+         * navegador. Com as Conversas nativas ligadas abre a lista nativa (a WebView do Talk não é usada); link de
+         * chamada nunca abre página web, em nenhum caso.
+         */
         fun openIfTalkLink(activity: Activity, link: String?, accountName: String? = null): Boolean {
             if (link.isNullOrEmpty()) return false
             val uri = runCatching { Uri.parse(link) }.getOrNull() ?: return false
-            if (!isTalk(uri)) return false
+            if (!isTalk(uri) && !isCallLink(uri)) return false
             val account = fileAccount(activity, accountName) ?: return false
             val base = AccountManager.get(activity).getUserData(account, AccountUtils.Constants.KEY_OC_BASE_URL)
                 ?: return false
             if (!sameOrigin(Uri.parse(base), uri)) return false
+            if (ConversasNative.enabled(activity)) {
+                if (activity is AppCompatActivity) {
+                    ConversasNative.open(activity, account.name)
+                } else {
+                    Toast.makeText(activity, R.string.m9box_talk_open_failed, Toast.LENGTH_LONG).show()
+                }
+                return true
+            }
+            if (isCallLink(uri)) {
+                Toast.makeText(activity, com.nextcloud.talk.R.string.m9_call_unavailable, Toast.LENGTH_LONG).show()
+                return true
+            }
             // plano sem Conversas (Básico): o link não abre aqui
             if (!ConversasGates.isAvailable(activity, account.name)) return false
             activity.startActivity(intent(activity, account.name, link))
@@ -247,8 +263,6 @@ class TalkActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        intent.getIntExtra(EXTRA_CANCEL_NOTIFICATION, 0).takeIf { it != 0 }
-            ?.let { androidx.core.app.NotificationManagerCompat.from(this).cancel(it) }
         val account = fileAccount(this, intent.getStringExtra(EXTRA_ACCOUNT))
         accountName = account?.name
         if (account != null) AccountManager.get(this).addOnAccountsUpdatedListener(accountsListener, null, false)
@@ -332,6 +346,10 @@ class TalkActivity : AppCompatActivity() {
                 // Fica na tela só o Talk. Moldura interna (prévia, editor) e redirecionamento do servidor
                 // seguem como antes; arquivo do Box abre na tela de arquivos do app; outra página do
                 // Box (contatos, agenda, perfil, link público) vai pro navegador, como link de fora.
+                if (isCallLink(request.url)) {
+                    Toast.makeText(this@TalkActivity, com.nextcloud.talk.R.string.m9_call_unavailable, Toast.LENGTH_LONG).show()
+                    return true
+                }
                 if (sameOrigin(baseUri, request.url)) {
                     if (isTalk(request.url) || !request.isForMainFrame || request.isRedirect) return false
                     fileTarget(request.url)?.let { (id, dir) ->

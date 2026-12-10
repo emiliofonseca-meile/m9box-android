@@ -42,15 +42,12 @@ object M9Host {
     var activeAccountName: String? = null
 
     /**
-     * Native call (CallActivity) on? The host reads talk_native_calls_enabled. Off, every "call" entry point opens the
-     * call page the app already had (WebView) through [openCallInWebView] and no call screen of this module starts.
+     * Native call (CallActivity) on? The host reads talk_native_calls_enabled. Off, the app shows no call button at all
+     * (chat, list, banner) and a call push only opens the conversation. There is no web call page: a call is always
+     * the native CallActivity.
      */
     @Volatile
     var nativeCalls: Boolean = false
-
-    /** Opens the conversation [roomToken] of [accountName] on the web call page (the app's WebView). */
-    @Volatile
-    var openCallInWebView: (Activity, String?, String) -> Unit = { _, _, _ -> }
 
     /**
      * A notification of the Talk was tapped ([M9EntryActivity]): the host resolves the account (KEY_INTERNAL_USER_ID),

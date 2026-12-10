@@ -17,9 +17,8 @@ class ConversasPushTest {
         delete: Boolean = false,
         deleteAll: Boolean = false,
         deleteMultiple: Boolean = false,
-        nativeEnabled: Boolean = true,
-        nativeCalls: Boolean = false
-    ) = ConversasPush.route(app, type, delete, deleteAll, deleteMultiple, nativeEnabled, nativeCalls)
+        nativeEnabled: Boolean = true
+    ) = ConversasPush.route(app, type, delete, deleteAll, deleteMultiple, nativeEnabled)
 
     @Test
     fun chatGoesToTheConversasPresentation() = assertEquals(Route.PRESENT, route())
@@ -32,9 +31,11 @@ class ConversasPushTest {
     }
 
     @Test
-    fun callKeepsTodaysRingWhileNativeCallsAreOff() {
-        assertEquals(Route.TODAYS_PATH, route(type = "call"))
-        assertEquals(Route.PRESENT, route(type = "call", nativeCalls = true))
+    fun callGoesToThePresentationWhichRingsOrOnlyNotifiesByTheCallKey() {
+        // the web ring (IncomingCall) is gone: with the call key off the presentation shows a plain notice
+        assertEquals(Route.PRESENT, route(type = "call"))
+        // without the Conversas there is no call screen at all: the push is not a call path
+        assertEquals(Route.TODAYS_PATH, route(type = "call", nativeEnabled = false))
     }
 
     @Test

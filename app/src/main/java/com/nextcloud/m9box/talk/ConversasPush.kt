@@ -5,7 +5,8 @@
  * Push do app "spreed" (design, seção 4): um registro só, o do app (NotificationWork + /m9push). O NotificationWork
  * decifra e confere a assinatura; daqui o chat segue para a apresentação do Conversas (NotificationWorker do módulo
  * :talk: agrupado por conversa e por conta, responder, marcar como lida) e os "delete" cancelam só as notificações
- * da conta do push. Chamada: enquanto talk_native_calls_enabled estiver desligada fica o toque de hoje (IncomingCall).
+ * da conta do push. Chamada: com talk_native_calls_enabled ligada toca e atende na CallActivity; desligada vira um aviso
+ * simples que abre a conversa. Não existe chamada pela WebView.
  */
 package com.nextcloud.m9box.talk
 
@@ -36,7 +37,7 @@ object ConversasPush {
         /** delete, delete-all ou delete-multiple do servidor: cancela só as notificações da conta. */
         CANCEL,
 
-        /** Chat/sala/lembrete/gravação (e chamada, com a chave ligada): apresentação do Conversas. */
+        /** Chat/sala/lembrete/gravação/chamada: apresentação do Conversas (chamada: toque ou aviso, pela chave). */
         PRESENT
     }
 
@@ -48,14 +49,12 @@ object ConversasPush {
         delete: Boolean,
         deleteAll: Boolean,
         deleteMultiple: Boolean,
-        nativeEnabled: Boolean,
-        nativeCalls: Boolean
+        nativeEnabled: Boolean
     ): Route = when {
         // the server's delete pushes carry no "app" ({"nid":N,"delete":true}), so they are matched before it
         delete || deleteAll || deleteMultiple -> Route.CANCEL
         app != APP -> Route.TODAYS_PATH
         !nativeEnabled -> Route.TODAYS_PATH
-        type == "call" && !nativeCalls -> Route.TODAYS_PATH
         else -> Route.PRESENT
     }
 

@@ -729,7 +729,7 @@ class ConversationsListActivity : BaseActivity() {
                 } else {
                     showSnackbar(getString(R.string.send_to_forbidden))
                 }
-            } else if (conversation.checkIfVoiceRoom()) {
+            } else if (conversation.checkIfVoiceRoom() && M9Host.nativeCalls) {
                 showStartCallDialog()
             } else {
                 openConversation()
@@ -982,6 +982,8 @@ class ConversationsListActivity : BaseActivity() {
             bundle.putString(BundleKeys.KEY_CONVERSATION_PASSWORD, "")
             bundle.putString(BundleKeys.KEY_MODIFIED_BASE_URL, currentUser?.baseUrl!!)
             bundle.putString(KEY_CONVERSATION_NAME, it.displayName)
+            // M9: the call runs as the account of this list (the Talk's current user may be another one)
+            bundle.putLong(KEY_INTERNAL_USER_ID, currentUser?.id!!)
             bundle.putInt(KEY_RECORDING_STATE, it.callRecording)
             bundle.putBoolean(KEY_IS_MODERATOR, ConversationUtils.isParticipantOwnerOrModerator(it))
             bundle.putBoolean(
@@ -1014,9 +1016,10 @@ class ConversationsListActivity : BaseActivity() {
     }
 
     private fun startACall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean) {
-        // M9: native call is off until it is proven between two devices; the web call page is what the app had
+        // M9: with the call key off there is no call at all (no web page either); say so instead of doing nothing
         if (!M9Host.nativeCalls) {
-            selectedConversation?.token?.let { M9Host.openCallInWebView(this, M9Host.activeAccountName, it) }
+            Log.w(TAG, "a call was asked for while calls are off")
+            showSnackbar(context.getString(R.string.m9_call_unavailable))
             return
         }
         selectedConversation?.let {
@@ -1028,6 +1031,7 @@ class ConversationsListActivity : BaseActivity() {
                 selectedMessageId = null
             }
 
+            currentUser?.id?.let { id -> bundle.putLong(KEY_INTERNAL_USER_ID, id) }
             val chatIntent = Intent(context, ChatActivity::class.java)
             chatIntent.putExtras(bundle)
 
@@ -1039,15 +1043,27 @@ class ConversationsListActivity : BaseActivity() {
                 val pp = ParticipantPermissions(currentUser?.capabilities?.spreedCapability, it)
                 if (!pp.canStartCall() && selectedConversation?.hasCall == false) {
                     Log.e(TAG, "Error starting call from conversations list: call is forbidden")
+                    showSnackbar(context.getString(R.string.startCallForbidden))
                 } else {
                     ApplicationWideCurrentRoomHolder.getInstance().isDialing = true
                     val callIntent = getIntentForCall(isVoiceOnlyCall, callWithoutNotification)
                     if (callIntent != null) {
                         startActivities(arrayOf(chatIntent, callIntent))
+                    } else {
+                        failToStartCall("no call intent")
                     }
                 }
+            } else {
+                failToStartCall("no current user")
             }
-        }
+        } ?: failToStartCall("no selected conversation")
+    }
+
+    /** M9: a call that cannot start says so (never a silent tap) and the reason goes to the log. */
+    private fun failToStartCall(reason: String) {
+        ApplicationWideCurrentRoomHolder.getInstance().isDialing = false
+        Log.e(TAG, "could not start the call: $reason")
+        showSnackbar(context.getString(R.string.m9_call_start_failed))
     }
 
     private fun openConversation(textToPaste: String? = "") {

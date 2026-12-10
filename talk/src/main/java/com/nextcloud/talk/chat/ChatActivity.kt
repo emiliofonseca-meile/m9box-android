@@ -2140,8 +2140,8 @@ class ChatActivity :
             avatarUrl = buildAvatarUrl(user, conversation),
             credentials = user?.let { ApiUtils.getCredentials(it.username, it.token) },
             userStatus = if (isOneToOne) conversation?.status else null,
-            showVoiceCall = isCallsEnabled(capabilitiesReady, conversation),
-            showVideoCall = isCallsEnabled(capabilitiesReady, conversation),
+            showVoiceCall = M9Host.nativeCalls && isCallsEnabled(capabilitiesReady, conversation),
+            showVideoCall = M9Host.nativeCalls && isCallsEnabled(capabilitiesReady, conversation),
             titleClickable = user?.userId != "?" && !chatToolbarState.isSearchMode,
             overflowItems = buildOverflowItems(),
             threadNotificationIcon = buildThreadNotificationIcon(capabilitiesReady),
@@ -3440,9 +3440,10 @@ class ChatActivity :
     }
 
     private fun startACall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean) {
-        // M9: native call is off until it is proven between two devices; the web call page is what the app had
+        // M9: with the call key off there is no call at all (no web page either); say so instead of doing nothing
         if (!M9Host.nativeCalls) {
-            M9Host.openCallInWebView(this, M9Host.activeAccountName, roomToken)
+            Log.w(TAG, "a call was asked for while calls are off")
+            Snackbar.make(binding.root, R.string.m9_call_unavailable, Snackbar.LENGTH_LONG).show()
             return
         }
         currentConversation?.let {
@@ -3459,10 +3460,21 @@ class ChatActivity :
                     val callIntent = getIntentForCall(isVoiceOnlyCall, callWithoutNotification)
                     if (callIntent != null) {
                         startActivity(callIntent)
+                    } else {
+                        failToStartCall("no call intent")
                     }
                 }
+            } else {
+                failToStartCall("no conversation user")
             }
-        }
+        } ?: failToStartCall("no conversation")
+    }
+
+    /** M9: a call that cannot start says so (never a silent tap) and the reason goes to the log. */
+    private fun failToStartCall(reason: String) {
+        ApplicationWideCurrentRoomHolder.getInstance().isDialing = false
+        Log.e(TAG, "could not start the call: $reason")
+        Snackbar.make(binding.root, R.string.m9_call_start_failed, Snackbar.LENGTH_LONG).show()
     }
 
     private fun getIntentForCall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean): Intent? {
@@ -3472,6 +3484,8 @@ class ChatActivity :
             bundle.putString(BundleKeys.KEY_CONVERSATION_PASSWORD, roomPassword)
             bundle.putString(BundleKeys.KEY_MODIFIED_BASE_URL, conversationUser?.baseUrl!!)
             bundle.putString(KEY_CONVERSATION_NAME, it.displayName)
+            // M9: the call runs as the account of this chat (the Talk's current user may be another one)
+            bundle.putLong(KEY_INTERNAL_USER_ID, conversationUser.id!!)
             bundle.putInt(KEY_RECORDING_STATE, it.callRecording)
             bundle.putBoolean(KEY_IS_MODERATOR, ConversationUtils.isParticipantOwnerOrModerator(it))
             bundle.putBoolean(
