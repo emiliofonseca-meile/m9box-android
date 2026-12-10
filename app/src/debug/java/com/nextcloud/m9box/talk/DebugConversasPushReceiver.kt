@@ -7,7 +7,7 @@
  * NotificationWork o confere antes de chegar aqui). Mesmas funções do NotificationWork: route, present e cancel.
  * Uso: adb shell am broadcast -n <pacote>/com.nextcloud.m9box.talk.DebugConversasPushReceiver
  *        --es account <user@host> --es json '<payload>'
- *      ou, com talk_native_calls_enabled ligada, --es call <token> [--ez voice false] para abrir a CallActivity
+ *      ou, com talk_native_calls_enabled ligada, --es call <token> [--ez voice false] [--ez notif true] para abrir a CallActivity
  */
 package com.nextcloud.m9box.talk
 
@@ -29,7 +29,7 @@ class DebugConversasPushReceiver : BroadcastReceiver() {
             Thread {
                 try {
                     val m9 = ConversasNative.m9Account(context, account) ?: return@Thread
-                    TalkAccountBridge().ensure(m9)
+                    val talkUser = TalkAccountBridge().ensure(m9)
                     val callIntent = Intent(context, CallActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .putExtra(BundleKeys.KEY_ROOM_TOKEN, token)
@@ -37,6 +37,13 @@ class DebugConversasPushReceiver : BroadcastReceiver() {
                         .putExtra(BundleKeys.KEY_CONVERSATION_NAME, "Teste Conversas nativo")
                         .putExtra(BundleKeys.KEY_ROOM_ONE_TO_ONE, false)
                         .putExtra(BundleKeys.KEY_CALL_VOICE_ONLY, intent.getBooleanExtra("voice", true))
+                    // --ez notif true: as "Atender" of the call notification does (internal user id of the account, flag)
+                    if (intent.getBooleanExtra("notif", false)) {
+                        callIntent.putExtra(BundleKeys.KEY_INTERNAL_USER_ID, talkUser.id)
+                            .putExtra(BundleKeys.KEY_FROM_NOTIFICATION_START_CALL, true)
+                            .putExtra(BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_AUDIO, true)
+                            .putExtra(BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_VIDEO, true)
+                    }
                     context.startActivity(callIntent)
                 } finally {
                     pending.finish()
