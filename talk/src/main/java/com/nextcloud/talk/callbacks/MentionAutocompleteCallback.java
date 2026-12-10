@@ -12,7 +12,6 @@ import android.text.Editable;
 import android.text.Spanned;
 import android.widget.EditText;
 
-import androidx.emoji2.text.EmojiCompat;
 import androidx.emoji2.text.EmojiSpan;
 
 import com.nextcloud.talk.R;
@@ -22,6 +21,7 @@ import com.nextcloud.talk.ui.theme.ViewThemeUtils;
 import com.nextcloud.talk.utils.DisplayUtils;
 import com.nextcloud.talk.utils.CharPolicy;
 import com.nextcloud.talk.utils.text.Spans;
+import com.nextcloud.talk.m9.SafeEmoji;
 import com.nextcloud.talk.m9.autocomplete.AutocompleteCallback;
 
 import java.util.ArrayList;
@@ -58,9 +58,9 @@ public class MentionAutocompleteCallback implements AutocompleteCallback<Mention
         String replacement = item.getLabel();
 
         StringBuilder replacementStringBuilder = new StringBuilder(Objects.requireNonNull(item.getLabel()));
-        final EmojiCompat emojiCompat = EmojiCompat.get();
-        if (emojiCompat.getLoadState() == EmojiCompat.LOAD_STATE_SUCCEEDED) {
-            final CharSequence processed = emojiCompat.process(replacement);
+        // M9: the emoji font is downloadable; SafeEmoji.process returns the text unchanged until it is loaded
+        if (SafeEmoji.ready()) {
+            final CharSequence processed = SafeEmoji.process(replacement);
             if (processed instanceof Spanned) {
                 final Spanned spannedReplacement = (Spanned) processed;
                 final EmojiSpan[] emojiSpans =

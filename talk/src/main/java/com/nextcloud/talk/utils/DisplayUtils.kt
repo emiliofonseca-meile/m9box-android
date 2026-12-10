@@ -48,7 +48,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.net.toUri
-import androidx.emoji2.text.EmojiCompat
 import coil.Coil.imageLoader
 import coil.request.ImageRequest
 import coil.target.Target
@@ -59,6 +58,7 @@ import com.nextcloud.talk.R
 import com.nextcloud.talk.application.NextcloudTalkApplication.Companion.sharedApplication
 import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.extensions.loadUserAvatar
+import com.nextcloud.talk.m9.SafeEmoji
 import com.nextcloud.talk.ui.theme.ViewThemeUtils
 import com.nextcloud.talk.utils.ApiUtils.getUrlForAvatar
 import com.nextcloud.talk.utils.ApiUtils.getUrlForFederatedAvatar
@@ -167,7 +167,7 @@ object DisplayUtils {
         isFederated: Boolean
     ): Drawable {
         val chip = ChipDrawable.createFromResource(context, chipResource)
-        chip.text = EmojiCompat.get().process(label)
+        chip.text = SafeEmoji.process(label)
         chip.ellipsize = TextUtils.TruncateAt.MIDDLE
         if (chipResource == R.xml.chip_you) {
             viewThemeUtils.material.colorChipDrawable(context, chip)

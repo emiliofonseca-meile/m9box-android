@@ -80,7 +80,6 @@ import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.emoji2.text.EmojiCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
@@ -106,6 +105,7 @@ import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.BaseActivity
 import com.nextcloud.talk.activities.CallActivity
+import com.nextcloud.talk.m9.SafeEmoji
 import com.nextcloud.talk.m9.VisibleChat
 import com.nextcloud.talk.adapters.messages.CallStartedMessageInterface
 import com.nextcloud.talk.api.NcApi
@@ -2154,12 +2154,8 @@ class ChatActivity :
         when {
             isChatThread() -> conversationThreadInfo?.thread?.title.orEmpty()
             conversation?.displayName != null -> {
-                try {
-                    EmojiCompat.get().process(conversation.displayName!! as CharSequence).toString()
-                } catch (e: IllegalStateException) {
-                    Log.e(TAG, "buildToolbarTitle EmojiCompat processing failed", e)
-                    conversation.displayName!!
-                }
+                // M9: SafeEmoji returns the name as is while the downloadable emoji font is not loaded
+                SafeEmoji.process(conversation.displayName!!).toString()
             }
             else -> ""
         }

@@ -107,7 +107,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.constraintlayout)
     implementation("androidx.emoji2:emoji2:$emojiVersion")
-    implementation("androidx.emoji2:emoji2-bundled:$emojiVersion")
     implementation("androidx.emoji2:emoji2-views:$emojiVersion")
     implementation("androidx.emoji2:emoji2-views-helper:$emojiVersion")
     implementation("androidx.emoji2:emoji2-emojipicker:$emojiVersion")

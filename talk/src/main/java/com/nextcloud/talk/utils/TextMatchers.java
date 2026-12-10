@@ -12,8 +12,9 @@ package com.nextcloud.talk.utils;
 import android.text.Spanned;
 
 import androidx.annotation.Nullable;
-import androidx.emoji2.text.EmojiCompat;
 import androidx.emoji2.text.EmojiSpan;
+
+import com.nextcloud.talk.m9.SafeEmoji;
 
 public final class TextMatchers {
 
@@ -27,12 +28,12 @@ public final class TextMatchers {
             return false;
         }
 
-        final EmojiCompat emojiCompat = EmojiCompat.get();
-        if (emojiCompat.getLoadState() != EmojiCompat.LOAD_STATE_SUCCEEDED) {
+        // M9: the emoji font is downloadable; without it there is no emoji span to look for
+        if (!SafeEmoji.ready()) {
             return false;
         }
 
-        final CharSequence processed = emojiCompat.process(trimmed);
+        final CharSequence processed = SafeEmoji.process(trimmed);
         if (!(processed instanceof Spanned)) {
             return false;
         }

@@ -38,7 +38,6 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
-import androidx.emoji2.text.EmojiCompat
 import androidx.work.Data
 import androidx.work.Worker
 import androidx.work.WorkerParameters
@@ -50,6 +49,7 @@ import com.bluelinelabs.logansquare.LoganSquare
 import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.m9.M9EntryActivity
 import com.nextcloud.talk.m9.M9Host
+import com.nextcloud.talk.m9.SafeEmoji
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.CallActivity
 import com.nextcloud.talk.api.NcApi
@@ -389,7 +389,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     .setSubText(baseUrl)
                     .setShowWhen(true)
                     .setWhen(pushMessage.timestamp)
-                    .setContentTitle(EmojiCompat.get().process(pushMessage.subject))
+                    .setContentTitle(SafeEmoji.process(pushMessage.subject))
                     // auto cancel is set to false because notification (including sound) should continue while
                     // CallNotificationActivity is active
                     .setAutoCancel(false)
@@ -697,12 +697,12 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
         var contentTitle: CharSequence? = ""
         if (!TextUtils.isEmpty(pushMessage.subject)) {
-            contentTitle = EmojiCompat.get().process(pushMessage.subject)
+            contentTitle = SafeEmoji.process(pushMessage.subject)
         }
 
         var contentText: CharSequence? = ""
         if (!TextUtils.isEmpty(pushMessage.text)) {
-            contentText = EmojiCompat.get().process(pushMessage.text)
+            contentText = SafeEmoji.process(pushMessage.text)
         }
 
         val autoCancelOnClick = TYPE_RECORDING != pushMessage.type
@@ -880,7 +880,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         }
         val personBuilder = Person.Builder()
             .setKey(user.id.toString() + "@" + notificationUser.id)
-            .setName(EmojiCompat.get().process(notificationUser.name!!))
+            .setName(SafeEmoji.process(notificationUser.name!!))
             .setBot("bot" == userType)
 
         if (senderAvatar != null) {
@@ -977,7 +977,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
         val personBuilder = Person.Builder()
             .setKey(user.id.toString() + "@" + notificationUser.id)
-            .setName(EmojiCompat.get().process(notificationUser.name!!))
+            .setName(SafeEmoji.process(notificationUser.name!!))
 
         if (avatarBitmap != null) {
             personBuilder.setIcon(IconCompat.createWithBitmap(avatarBitmap))

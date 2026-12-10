@@ -587,6 +587,12 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
+            <!-- M9: emoji2 (no longer hidden by emoji2-bundled) would start EmojiCompat on its own, before
+                 NextcloudTalkApplication, and EmojiCompat.init there would then be ignored (no replaceAll). -->
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
         </provider>
 
         <activity

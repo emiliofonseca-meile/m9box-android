@@ -11,7 +11,7 @@ import android.content.ContextWrapper
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.P
 import android.util.Log
-import androidx.emoji2.bundled.BundledEmojiCompatConfig
+import androidx.emoji2.text.DefaultEmojiCompatConfig
 import androidx.emoji2.text.EmojiCompat
 import androidx.lifecycle.LifecycleObserver
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -148,9 +148,13 @@ class NextcloudTalkApplication private constructor(host: Application) :
         Coil.setImageLoader(imageLoader())
         initWorkers()
 
-        val config = BundledEmojiCompatConfig(this)
-        config.setReplaceAll(true)
-        EmojiCompat.init(config)
+        // M9: the emoji font is the one Google Play services downloads, not the bundled one (9.4 MB in the app
+        // download). Without Play services create() returns null: no EmojiCompat, and the system draws the emoji.
+        // The load is asynchronous and may fail; every use goes through SafeEmoji.
+        DefaultEmojiCompatConfig.create(this)?.let { config ->
+            config.setReplaceAll(true)
+            EmojiCompat.init(config)
+        }
 
         NotificationUtils.registerNotificationChannels(applicationContext, appPreferences)
     }

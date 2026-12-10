@@ -209,7 +209,7 @@ android {
                 //   versionCode: + 1; Play rejects a reused code.
                 // The User-Agent still carries BuildConfig.UPSTREAM_VERSION, not versionName.
                 versionName = "1.0.12"
-                versionCode = 16
+                versionCode = 17
             }
         }
     }
