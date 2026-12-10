@@ -20,7 +20,10 @@ object M9Work {
     fun tag(talkUserId: Long) = "m9-talk-user-$talkUserId"
 
     fun cancelAll(context: Context, talkUserId: Long) {
-        WorkManager.getInstance(context).cancelAllWorkByTag(tag(talkUserId))
+        val wm = WorkManager.getInstance(context)
+        wm.cancelAllWorkByTag(tag(talkUserId))
+        // finished jobs keep their input (push text) in the WorkManager database until pruned
+        wm.pruneWork()
     }
 }
 

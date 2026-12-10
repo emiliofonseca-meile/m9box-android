@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.nextcloud.talk.R
 import com.nextcloud.talk.contacts.CompanionClass
 import com.nextcloud.talk.contacts.ContactsViewModel
 
@@ -46,12 +48,11 @@ fun ContactsList(contactsUiState: ContactsViewModel.ContactsUiState, contactsVie
         }
 
         is ContactsViewModel.ContactsUiState.Error -> {
-            val errorMessage = contactsUiState.message
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "Error: $errorMessage", color = Color.Red)
+                Text(text = stringResource(R.string.nc_common_error_sorry), color = Color.Red) // M9: no exception text (host) on screen
             }
         }
     }

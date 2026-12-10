@@ -1896,7 +1896,7 @@ class ChatActivity :
                 }
 
                 is ChatViewModel.UnbindRoomUiState.Error -> {
-                    logger.e(TAG, "Failed to unbind room: ${uiState.message}")
+                    logger.e(TAG, "Failed to unbind room")
                     Snackbar.make(
                         binding.root,
                         context.getString(R.string.nc_common_error_sorry),

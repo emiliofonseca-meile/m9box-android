@@ -45,13 +45,9 @@ object ConversasNative {
         M9Host.currentAccountName = { currentAccountName(app) }
         M9Host.nativeCalls = callsEnabled(app)
         // account removed outside AccountRemovalWork (Android settings, invalid credentials): same cleanup
-        AccountManager.get(app).addOnAccountsUpdatedListener({ accounts ->
-            val names = accounts.filter { it.type == app.getString(R.string.account_type) }.map { it.name }.toSet()
-            Thread {
-                runCatching { ConversasGates.retainOnly(app, names) }
-                pruneIfMounted(app)
-            }.start()
-        }, null, false)
+        AccountManager.get(app).addOnAccountsUpdatedListener({ Thread { reconcile(app) }.start() }, null, false)
+        // the process may have been dead when the account left (Android settings): reconcile once per process too
+        Thread { reconcile(app) }.start()
         M9Host.accountNameOf = { login, base ->
             AccountManager.get(app).accounts.firstNotNullOfOrNull { account ->
                 toM9Account(app, account)?.takeIf {
@@ -175,6 +171,23 @@ object ConversasNative {
         } else {
             currentName?.let { name -> all.firstOrNull { it.accountName == name } }
         }
+
+    /** Tudo do Talk que pertence a conta que o app não tem mais: portão, notificações do app e dados do Talk. */
+    private fun reconcile(app: android.app.Application) {
+        runCatching {
+            val names = AccountManager.get(app).getAccountsByType(app.getString(R.string.account_type)).map { it.name }.toSet()
+            runCatching { ConversasGates.retainOnly(app, names) }
+            runCatching {
+                val nm = app.getSystemService(android.app.NotificationManager::class.java)
+                nm.activeNotifications
+                    .mapNotNull { it.notification.extras?.getString(ConversasPush.EXTRA_ACCOUNT) }
+                    .filter { it.isNotEmpty() && it !in names }
+                    .toSet()
+                    .forEach { AccountNotifications.cancelAll(nm, it) }
+            }
+            pruneIfMounted(app)
+        }.onFailure { Log.e(TAG, "reconciling the accounts failed", it) }
+    }
 
     /**
      * A conta [removedAccountName] saiu do app: apaga tudo do Talk dela (usuário e senha de app, conversas, histórico,

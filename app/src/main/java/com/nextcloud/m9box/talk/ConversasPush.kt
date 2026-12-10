@@ -15,6 +15,7 @@ import android.util.Log
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+import com.nextcloud.talk.m9.forAccountOf
 import com.google.gson.JsonParser
 import com.nextcloud.talk.jobs.NotificationWorker
 import com.nextcloud.talk.utils.NotificationUtils
@@ -114,7 +115,7 @@ object ConversasPush {
             .putString(BundleKeys.KEY_NOTIFICATION_CLEARTEXT_SUBJECT, rawJson)
             .putLong(BundleKeys.KEY_NOTIFICATION_USER_ID, user.id!!)
             .build()
-        WorkManager.getInstance(context).enqueue(OneTimeWorkRequest.Builder(NotificationWorker::class.java).setInputData(data).build())
+        WorkManager.getInstance(context).enqueue(OneTimeWorkRequest.Builder(NotificationWorker::class.java).setInputData(data).forAccountOf(data).build())
         true
     }.onFailure { Log.e(TAG, "handing the push to Conversas failed", it) }.getOrDefault(false)
 }

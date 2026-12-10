@@ -108,12 +108,11 @@ fun ContactItemRow(contact: AutocompleteUser, contactsViewModel: ContactsViewMod
             context.startActivity(chatIntent)
         }
         is ContactsViewModel.RoomUiState.Error -> {
-            val errorMessage = (roomUiState as ContactsViewModel.RoomUiState.Error).message
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "Error: $errorMessage", color = Color.Red)
+                Text(text = stringResource(R.string.nc_common_error_sorry), color = Color.Red) // M9: no exception text (host) on screen
             }
         }
         is ContactsViewModel.RoomUiState.None -> {}

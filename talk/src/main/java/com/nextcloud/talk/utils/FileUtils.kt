@@ -168,36 +168,21 @@ object FileUtils {
         return file
     }
 
-    @Suppress("NestedBlockDepth")
+    // M9: always a fresh copy, in a folder of its own inside TalkCaches.tmpDir (wiped with the account). Upstream
+    // reused cacheDir/<name> when it existed, so a second file with the same name got the first one's size and bytes.
     fun copyFileToCache(context: Context, sourceFileUri: Uri, filename: String): File? {
-        val cachedFile = File(context.cacheDir, filename)
-
-        if (!cachedFile.toPath().normalize().startsWith(context.cacheDir.toPath())) {
-            Log.w(TAG, "cachedFile was not created in cacheDir. Aborting for security reasons.")
-            cachedFile.delete()
-            return null
-        }
-
-        if (cachedFile.exists()) {
-            Log.d(TAG, "file is already in cache")
-        } else {
-            val outputStream = FileOutputStream(cachedFile)
-            try {
-                val inputStream: InputStream? = context.contentResolver.openInputStream(sourceFileUri)
-                inputStream?.use { input ->
-                    outputStream.use { output ->
-                        input.copyTo(output)
-                    }
-                }
-                outputStream.flush()
-            } catch (e: FileNotFoundException) {
-                Log.w(TAG, "failed to copy file to cache", e)
-            } catch (e: SecurityException) {
-                // Most notably the system Photo Picker's ephemeral uris, whose read grant can be
-                // revoked at any point after it was first handed to us, well before we're done
-                // using it - this must never crash the caller, just leave the file uncopied.
-                Log.w(TAG, "no longer permitted to read the source file", e)
+        val dir = File(com.nextcloud.talk.m9.TalkCaches.tmpDir(context), java.util.UUID.randomUUID().toString()).also { it.mkdirs() }
+        val cachedFile = File(dir, File(filename).name)
+        try {
+            context.contentResolver.openInputStream(sourceFileUri)?.use { input ->
+                FileOutputStream(cachedFile).use { output -> input.copyTo(output) }
             }
+        } catch (e: FileNotFoundException) {
+            Log.w(TAG, "failed to copy file to cache", e)
+        } catch (e: SecurityException) {
+            // Most notably the system Photo Picker's ephemeral uris, whose read grant can be revoked at any point;
+            // this must never crash the caller, just leave the file uncopied.
+            Log.w(TAG, "no longer permitted to read the source file", e)
         }
         return cachedFile
     }

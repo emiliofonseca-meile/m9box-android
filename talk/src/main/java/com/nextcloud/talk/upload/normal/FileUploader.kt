@@ -79,7 +79,6 @@ class FileUploader(
             .observeOn(AndroidSchedulers.mainThread())
             .flatMap { response ->
                 if (response.isSuccessful) {
-                    FileUtils.copyFileToCache(context, sourceFileUri, fileName)
                     Observable.just(true)
                 } else {
                     if (response.code() == HTTP_CODE_NOT_FOUND ||

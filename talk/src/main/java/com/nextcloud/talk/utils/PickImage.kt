@@ -192,8 +192,8 @@ class PickImage(private val activity: Activity, private var currentUser: User?) 
     companion object {
         private const val TAG: String = "PickImage"
         private const val MAX_SIZE: Int = 1024
-        private const val AVATAR_PATH = "photos/avatar.png"
-        private const val CAMERA_CAPTURE_PATH = "photos/camera_capture.jpg"
+        private const val AVATAR_PATH = "m9_conversas/tmp/avatar.png" // M9: inside TalkCaches.tmpDir, wiped with the account
+        private const val CAMERA_CAPTURE_PATH = "m9_conversas/tmp/camera_capture.jpg" // M9: inside TalkCaches.tmpDir
         private const val FULL_QUALITY: Int = 100
         const val REQUEST_PERMISSION_CAMERA: Int = 1
     }
