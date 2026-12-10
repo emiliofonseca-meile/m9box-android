@@ -172,7 +172,9 @@ android {
             create("callsTest") {
                 initWith(getByName("release"))
                 matchingFallbacks += listOf("release")
-                // same R8 as the store build, but its log lines stay: this build exists to be read with adb logcat
+                // same R8 as the store build, but its log lines stay: this build exists to be read with adb logcat.
+                // Those logs carry the room token, user id, websocket frames and the server host: this build must
+                // NOT go past the internal test track (never promote it to closed/open/production).
                 setProguardFiles(listOf(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"))
             }
 

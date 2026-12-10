@@ -208,6 +208,12 @@ class TalkActivity : AppCompatActivity() {
             val base = AccountManager.get(activity).getUserData(account, AccountUtils.Constants.KEY_OC_BASE_URL)
                 ?: return false
             if (!sameOrigin(Uri.parse(base), uri)) return false
+            // plano sem Conversas (Básico): link de chamada avisa; qualquer outro segue o caminho de antes
+            if (!ConversasGates.isAvailable(activity, account.name)) {
+                if (!isCallLink(uri)) return false
+                Toast.makeText(activity, com.nextcloud.talk.R.string.m9_call_unavailable, Toast.LENGTH_LONG).show()
+                return true
+            }
             if (ConversasNative.enabled(activity)) {
                 if (activity is AppCompatActivity) {
                     ConversasNative.open(activity, account.name)
@@ -220,8 +226,6 @@ class TalkActivity : AppCompatActivity() {
                 Toast.makeText(activity, com.nextcloud.talk.R.string.m9_call_unavailable, Toast.LENGTH_LONG).show()
                 return true
             }
-            // plano sem Conversas (Básico): o link não abre aqui
-            if (!ConversasGates.isAvailable(activity, account.name)) return false
             activity.startActivity(intent(activity, account.name, link))
             return true
         }

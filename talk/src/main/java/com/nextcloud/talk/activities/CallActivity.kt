@@ -1802,8 +1802,16 @@ class CallActivity : CallBaseActivity() {
             })
     }
 
+    private var hasBeenInConversation = false
+
     /** M9: starting or joining the call failed: say so (a Toast outlives this screen) and leave; never a silent screen. */
     private fun failToJoin() {
+        // reconnection (Wi-Fi to 4G) reruns joinRoom/getRoom/joinCall: a transient error there is only logged,
+        // the reconnect flow retries; the alert and the exit are for the first entry only
+        if (hasBeenInConversation || currentCallStatus === CallStatus.RECONNECTING) {
+            Log.w(TAG, "join error during reconnection, retrying")
+            return
+        }
         Toast.makeText(context, R.string.m9_call_join_failed, Toast.LENGTH_LONG).show()
         if (currentCallStatus !== CallStatus.LEAVING) {
             leaveCallSafely("failToJoin")
@@ -2749,6 +2757,7 @@ class CallActivity : CallBaseActivity() {
     private fun setCallState(callState: CallStatus) {
         if (currentCallStatus == null || currentCallStatus !== callState) {
             currentCallStatus = callState
+            if (callState == CallStatus.IN_CONVERSATION) hasBeenInConversation = true
             if (handler == null) {
                 handler = Handler(Looper.getMainLooper())
             } else {
