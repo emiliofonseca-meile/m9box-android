@@ -61,7 +61,7 @@
 
         <activity
             android:name=".activities.CallActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation|uiMode|density|layoutDirection|locale|fontScale|colorMode"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"

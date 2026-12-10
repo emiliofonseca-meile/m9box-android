@@ -302,11 +302,17 @@ class CallActivity : CallBaseActivity() {
         )
     }
     private val offerMessageListener = OfferMessageListener { sessionId, roomType, sdp, nick ->
-        getOrCreatePeerConnectionWrapperForSessionIdAndType(
-            sessionId,
-            roomType,
-            false
-        )
+        // M9: a failure on one subscription (a screen share, one remote participant) is logged and dropped: it never
+        // ends the call of everybody else
+        try {
+            getOrCreatePeerConnectionWrapperForSessionIdAndType(
+                sessionId,
+                roomType,
+                false
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not handle an offer of type $roomType", e)
+        }
     }
     private var externalSignalingServer: ExternalSignalingServer? = null
     private var webSocketClient: WebSocketInstance? = null
@@ -449,6 +455,7 @@ class CallActivity : CallBaseActivity() {
             processExtras(extras)
         } else {
             Log.d(TAG, "extras is null")
+            Toast.makeText(this, R.string.m9_call_start_failed, Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -461,6 +468,7 @@ class CallActivity : CallBaseActivity() {
         )
         if (callUser == null) {
             Log.w(TAG, "the Talk user of this call is gone")
+            Toast.makeText(this, R.string.m9_call_start_failed, Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -722,6 +730,12 @@ class CallActivity : CallBaseActivity() {
     override fun onStop() {
         super.onStop()
         active = false
+        // M9: leaving the call screen for good (finish() called) leaves the call now: onDestroy can come late or never
+        // when the system is short on memory, and the session would stay "in call" on the server for 30 s
+        Log.d(TAG, "onStop isFinishing=$isFinishing status=$currentCallStatus")
+        if (isFinishing && currentCallStatus !== CallStatus.LEAVING) {
+            leaveCallSafely("onStop")
+        }
 
         if (isMicInputAudioThreadRunning) {
             stopMicInputDetection()
@@ -1095,8 +1109,8 @@ class CallActivity : CallBaseActivity() {
             binding!!.selfVideoViewWrapper.visibility = View.GONE
         } else if (permissionUtil!!.isCameraPermissionGranted()) {
             binding!!.selfVideoViewWrapper.visibility = View.VISIBLE
-            // don't enable the camera if call was answered via notification
-            if (!isIncomingCallFromNotification) {
+            // M9: a video call answered from the heads-up notification also starts with the camera on
+            if (!videoOn) {
                 onCameraClick()
             }
             if (cameraEnumerator!!.deviceNames.isEmpty()) {
@@ -1417,12 +1431,35 @@ class CallActivity : CallBaseActivity() {
         } else {
             Log.d(TAG, "localStream is null")
         }
+        Log.d(TAG, "onDestroy isFinishing=$isFinishing changingConfigurations=$isChangingConfigurations")
+        // M9: every way out leaves the call, finishing or not (a destroyed screen has no call left to show)
         if (currentCallStatus !== CallStatus.LEAVING) {
-            hangup(true, false)
+            leaveCallSafely("onDestroy")
         }
         CallForegroundService.stop(applicationContext)
-        powerManagerUtils!!.updatePhoneState(PowerManagerUtils.PhoneState.IDLE)
+        powerManagerUtils?.updatePhoneState(PowerManagerUtils.PhoneState.IDLE)
         super.onDestroy()
+    }
+
+    /** M9: hangup() for the exits the app controls; a failure in it is logged and must not stop the rest of the exit. */
+    @Suppress("TooGenericExceptionCaught")
+    private fun leaveCallSafely(from: String) {
+        try {
+            hangup(true, false)
+        } catch (e: Exception) {
+            Log.e(TAG, "Leaving the call from $from failed", e)
+        }
+    }
+
+    // M9: item 12 of the call test (the call screen vanished without a hang-up): who called finish(), and why memory
+    override fun finish() {
+        Log.i(TAG, "finish() called, status=$currentCallStatus", Throwable("finish() caller"))
+        super.finish()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        Log.w(TAG, "onTrimMemory level=$level status=$currentCallStatus")
+        super.onTrimMemory(level)
     }
 
     private fun fetchSignalingSettings() {
@@ -1609,6 +1646,7 @@ class CallActivity : CallBaseActivity() {
 
                     override fun onError(e: Throwable) {
                         Log.e(TAG, "joinRoom onError", e)
+                        failToJoin()
                     }
 
                     override fun onComplete() {
@@ -1697,6 +1735,7 @@ class CallActivity : CallBaseActivity() {
 
                     override fun onError(e: Throwable) {
                         Log.e(TAG, "Failed to get room", e)
+                        failToJoin()
                     }
 
                     override fun onComplete() {
@@ -1754,14 +1793,23 @@ class CallActivity : CallBaseActivity() {
                         return
                     }
                     logger.e(TAG, "Failed to join call", e)
-                    Snackbar.make(binding!!.root, R.string.nc_common_error_sorry, Snackbar.LENGTH_LONG).show()
-                    hangup(true, false)
+                    failToJoin()
                 }
 
                 override fun onComplete() {
                     // unused atm
                 }
             })
+    }
+
+    /** M9: starting or joining the call failed: say so (a Toast outlives this screen) and leave; never a silent screen. */
+    private fun failToJoin() {
+        Toast.makeText(context, R.string.m9_call_join_failed, Toast.LENGTH_LONG).show()
+        if (currentCallStatus !== CallStatus.LEAVING) {
+            leaveCallSafely("failToJoin")
+        } else {
+            finish()
+        }
     }
 
     private fun setInitialApplicationWideCurrentRoomHolderValues(conversation: Conversation) {
@@ -2457,13 +2505,8 @@ class CallActivity : CallBaseActivity() {
             peerConnectionWrapper
         } else {
             if (peerConnectionFactory == null) {
-                logger.e(TAG, "peerConnectionFactory was null in getOrCreatePeerConnectionWrapperForSessionIdAndType")
-                Snackbar.make(
-                    binding!!.root,
-                    context.resources.getString(R.string.nc_common_error_sorry),
-                    Snackbar.LENGTH_LONG
-                ).show()
-                hangup(shutDownView = true, endCallForAll = false)
+                // M9: never hang up because one connection could not be built (after leaving it is the normal state)
+                Log.e(TAG, "peerConnectionFactory was null (type=$type, status=$currentCallStatus)")
                 return null
             }
             peerConnectionWrapper = createPeerConnectionWrapperForSessionIdAndType(publisher, sessionId, type)

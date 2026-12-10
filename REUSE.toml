@@ -46,3 +46,9 @@ path = [".idea/**", "app/schemas/com.nextcloud.client.database.NextcloudDatabase
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2016-2025 Nextcloud GmbH and Nextcloud contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = "talk/src/main/res/raw/tr110_1_kap8_3_freiton1.ogg"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2007 arvedkrynil"
+SPDX-License-Identifier = "CC-BY-SA-3.0"
