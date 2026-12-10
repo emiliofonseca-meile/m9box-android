@@ -1780,6 +1780,8 @@ class CallActivity : CallBaseActivity() {
                 }
 
                 override fun onNext(genericOverall: GenericOverall) {
+                    hasJoinedCallOnce = true
+                    consecutiveJoinFailures = 0
                     getRoomAndContinue()
                 }
 
@@ -1802,14 +1804,17 @@ class CallActivity : CallBaseActivity() {
             })
     }
 
-    private var hasBeenInConversation = false
+    // M9: a joinCall already succeeded (the call is ringing or running); later join errors are reconnection errors
+    private var hasJoinedCallOnce = false
+    private var consecutiveJoinFailures = 0
 
     /** M9: starting or joining the call failed: say so (a Toast outlives this screen) and leave; never a silent screen. */
     private fun failToJoin() {
-        // reconnection (Wi-Fi to 4G) reruns joinRoom/getRoom/joinCall: a transient error there is only logged,
-        // the reconnect flow retries; the alert and the exit are for the first entry only
-        if (hasBeenInConversation || currentCallStatus === CallStatus.RECONNECTING) {
-            Log.w(TAG, "join error during reconnection, retrying")
+        // reconnection (Wi-Fi to 4G, publisher restart) reruns joinRoom/getRoom/joinCall: a transient error there is
+        // only logged and the reconnect flow retries, but after MAX_JOIN_FAILURES in a row we leave with the alert
+        consecutiveJoinFailures++
+        if (!shouldLeaveOnJoinFailure(hasJoinedCallOnce, consecutiveJoinFailures)) {
+            Log.w(TAG, "join error during reconnection ($consecutiveJoinFailures), retrying")
             return
         }
         Toast.makeText(context, R.string.m9_call_join_failed, Toast.LENGTH_LONG).show()
@@ -2757,7 +2762,6 @@ class CallActivity : CallBaseActivity() {
     private fun setCallState(callState: CallStatus) {
         if (currentCallStatus == null || currentCallStatus !== callState) {
             currentCallStatus = callState
-            if (callState == CallStatus.IN_CONVERSATION) hasBeenInConversation = true
             if (handler == null) {
                 handler = Handler(Looper.getMainLooper())
             } else {
@@ -3363,6 +3367,11 @@ class CallActivity : CallBaseActivity() {
 
         private const val MAX_ROOM_JOIN_REFRESHES: Int = 2
         private const val HTTP_NOT_FOUND: Int = 404
+        private const val MAX_JOIN_FAILURES: Int = 3
+
+        /** First entry: any failure leaves. After a successful join: only [MAX_JOIN_FAILURES] failures in a row. */
+        internal fun shouldLeaveOnJoinFailure(joinedOnce: Boolean, consecutiveFailures: Int): Boolean =
+            !joinedOnce || consecutiveFailures >= MAX_JOIN_FAILURES
 
         internal fun shouldRefreshRoomSession(callStatus: CallStatus?, refreshesDone: Int): Boolean =
             callStatus !== CallStatus.IN_CONVERSATION && refreshesDone < MAX_ROOM_JOIN_REFRESHES
