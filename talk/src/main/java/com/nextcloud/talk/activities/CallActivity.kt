@@ -2135,7 +2135,7 @@ class CallActivity : CallBaseActivity() {
             }
             switchHandler.removeCallbacksAndMessages(null)
             switchToRoomToken = token
-            val (silent, silentFor) = switchJoinParams(isOneToOneConversation, currentConversation?.name)
+            val (silent, silentFor) = switchJoinParams(isOneToOneNow(), currentConversation?.name)
             isCallWithoutNotification = silent
             silentForUsers = silentFor
             M9CallLog.i(SWITCH_TAG, "switch start from=$from silent=$silent silentFor=${silentFor.size} video=$videoOn mic=$microphoneOn")
@@ -2199,11 +2199,19 @@ class CallActivity : CallBaseActivity() {
 
     /** "Add person" is offered in a 1:1 (it becomes a group) or, in a group, to a moderator; never in a breakout room. */
     val canAddPerson: Boolean
-        get() = !isBreakoutRoom && (isOneToOneConversation || isModerator)
+        get() = !isBreakoutRoom && (isOneToOneNow() || isModerator)
+
+    /**
+     * The room as the server reports it wins over the launch extra: the chat that started the call may have run
+     * before its own conversation was loaded and then passes "not 1:1" for a real 1:1.
+     */
+    private fun isOneToOneNow(): Boolean =
+        currentConversation?.type?.let { it == ConversationEnums.ConversationType.ROOM_TYPE_ONE_TO_ONE_CALL }
+            ?: isOneToOneConversation
 
     fun onAddPersonClick() {
         val conversation = currentConversation ?: return
-        if (isOneToOneConversation) {
+        if (isOneToOneNow()) {
             openAddPersonPicker(arrayListOf(AutocompleteUser(conversation.name, conversation.displayName, "users")))
             return
         }
@@ -2252,11 +2260,11 @@ class CallActivity : CallBaseActivity() {
     private fun addPeopleToCall(picked: List<AutocompleteUser>) {
         val conversation = currentConversation ?: return
         val oldToken = roomToken ?: return
-        if (addPersonMode(isOneToOneConversation, picked.size) == AddPersonMode.NOTHING) {
+        if (addPersonMode(isOneToOneNow(), picked.size) == AddPersonMode.NOTHING) {
             M9CallLog.i(SWITCH_TAG, "add person: nobody picked")
             return
         }
-        if (isOneToOneConversation) {
+        if (isOneToOneNow()) {
             val peer = AutocompleteUser(conversation.name, conversation.displayName, "users")
             val all = (picked + peer).distinctBy { it.id }
             if (all.size < 2) return
