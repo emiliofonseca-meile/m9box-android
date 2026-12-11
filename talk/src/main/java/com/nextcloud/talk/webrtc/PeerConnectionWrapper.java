@@ -58,9 +58,9 @@ public class PeerConnectionWrapper {
     private PeerConnection peerConnection;
     private Runnable statsStop; // M9: debug call stats
 
-    // M9: cap the camera sender (publisher only) so a weak uplink degrades the picture instead of freezing it.
+    // M9: cap the camera sender (MCU publisher and P2P; a subscriber has no video sender, so it is a no-op) so a weak uplink degrades the picture instead of freezing it.
     private void applyVideoCaps() {
-        if (!isMCUPublisher || peerConnection == null) {
+        if (peerConnection == null) { // no MCU gate: P2P wrappers also own a camera sender; apply() skips non-video
             return;
         }
         try {
@@ -141,7 +141,7 @@ public class PeerConnectionWrapper {
         peerConnection = peerConnectionFactory.createPeerConnection(configuration, new InitialPeerConnectionObserver());
         // M9: debug builds log the call bytes and the candidate pair (see M9CallStats)
         if (com.nextcloud.talk.m9.M9CallStats.enabled() && peerConnection != null) {
-            statsStop = com.nextcloud.talk.m9.M9CallStats.start(peerConnection, isMCUPublisher ? "pub" : "sub");
+            statsStop = com.nextcloud.talk.m9.M9CallStats.start(peerConnection, (isMCUPublisher || localStream != null) ? "pub" : "sub");
         }
 
         this.signalingMessageReceiver = signalingMessageReceiver;

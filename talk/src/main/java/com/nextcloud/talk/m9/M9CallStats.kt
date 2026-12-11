@@ -38,6 +38,7 @@ object M9CallStats {
         var stopped = false
         var lastBytes = -1L
         var lastAt = 0L
+        val prev = longArrayOf(-1L, -1L) // media-source frames, framesEncoded
         val tick = object : Runnable {
             override fun run() {
                 if (stopped) return
@@ -45,7 +46,7 @@ object M9CallStats {
                     val senderInfo = senderInfo(pc)
                     pc.getStats { r: RTCStatsReport ->
                         val now = System.currentTimeMillis()
-                        val line = summarize(label, r, senderInfo, lastBytes, now - lastAt)
+                        val line = summarize(label, r, senderInfo, lastBytes, now - lastAt, prev)
                         lastBytes = line.second
                         lastAt = now
                         emit(line.first)
@@ -72,7 +73,7 @@ object M9CallStats {
     }
 
     /** Pure on the report: returns the log line and the video bytes sent (for the next bitrate delta). */
-    internal fun summarize(label: String, r: RTCStatsReport, senderInfo: String, prevBytes: Long, dtMs: Long): Pair<String, Long> {
+    internal fun summarize(label: String, r: RTCStatsReport, senderInfo: String, prevBytes: Long, dtMs: Long, prev: LongArray = longArrayOf(-1L, -1L)): Pair<String, Long> {
         val s = r.statsMap
         val sums = HashMap<String, Long>()
         var v: Map<String, Any>? = null
@@ -90,6 +91,18 @@ object M9CallStats {
                         "jitter=${st.members["jitter"]}"
                 }
             }
+        }
+        // framesDropped is not exposed on outbound-rtp here: dropped = captured (media-source) - encoded, per window
+        val captured = s.values.firstOrNull { it.type == "media-source" && it.members["kind"] == "video" }
+            ?.let { num(it.members["frames"]) }
+        val encoded = v?.let { num(it["framesEncoded"]) }
+        var dropped = "null"
+        if (captured != null && encoded != null) {
+            if (prev[0] >= 0 && captured >= prev[0] && encoded >= prev[1]) {
+                dropped = ((captured - prev[0]) - (encoded - prev[1])).coerceAtLeast(0).toString()
+            }
+            prev[0] = captured
+            prev[1] = encoded
         }
         var pair = "none"
         var rtt = ""
@@ -109,7 +122,7 @@ object M9CallStats {
         val kbps = if (prevBytes >= 0 && dtMs > 0 && outVideo >= prevBytes) (outVideo - prevBytes) * 8 / dtMs else -1
         val video = v?.let {
             " | vOut ${it["frameWidth"]}x${it["frameHeight"]} fps=${it["framesPerSecond"]} kbps=$kbps " +
-                "limit=${it["qualityLimitationReason"]} dropped=${it["framesDropped"]} " +
+                "limit=${it["qualityLimitationReason"]} dropped=$dropped " +
                 "encoded=${it["framesEncoded"]} $senderInfo"
         } ?: ""
         val line = "$label inAudio=${sums["in-audio"] ?: 0} inVideo=${sums["in-video"] ?: 0} " +
