@@ -292,7 +292,11 @@ class NotificationWork constructor(
         // M9 Box: push (chat or call) of the Talk app for an account whose plan has no Conversas (Basic) is dropped.
         // This runs on the worker's background thread; the gate only probes when the account has no answer yet.
         if (BuildConfig.FLAVOR == "m9box" && decryptedPushMessage.app == "spreed" &&
-            !runBlocking { ConversasGates.checkForPush(context, account.accountName) }
+            !runBlocking {
+                // a call push is never dropped for an unanswered probe (cold radio): the server only sends it to a
+                // participant of the room
+                ConversasGates.checkForPush(context, account.accountName, failOpen = decryptedPushMessage.type == "call")
+            }
         ) {
             Log_OC.d(this, "Dropping a Talk push: this account has no Conversas")
             return
@@ -305,10 +309,14 @@ class NotificationWork constructor(
             return
         }
         // M9 Box: chat and the rest of the spreed push go to the Conversas presentation (grouped, reply, mark as read)
-        if (BuildConfig.FLAVOR == "m9box" && route == ConversasPush.Route.PRESENT &&
-            ConversasPush.present(context, account.accountName, rawPush)
-        ) {
-            return
+        if (BuildConfig.FLAVOR == "m9box" && route == ConversasPush.Route.PRESENT) {
+            val isCall = decryptedPushMessage.app == "spreed" && decryptedPushMessage.type == "call"
+            if (isCall) {
+                // a call ends in the native ring (the Conversas, or the floor): never in the generic notification
+                ConversasPush.presentCall(context, account.accountName, rawPush)
+                return
+            }
+            if (ConversasPush.present(context, account.accountName, rawPush)) return
         }
         try {
             val client = OwnCloudClientFactory.createNextcloudClient(user, context)

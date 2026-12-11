@@ -40,6 +40,7 @@ import com.nextcloud.talk.jobs.CapabilitiesWorker
 import com.nextcloud.talk.jobs.SignalingSettingsWorker
 import com.nextcloud.talk.logger.LoggerImpl
 import com.nextcloud.talk.m9.M9Host
+import com.nextcloud.talk.m9.PublishAfterInit
 import com.nextcloud.talk.m9.SafeEmoji
 import com.nextcloud.talk.ui.theme.ThemeModule
 import com.nextcloud.talk.users.UserManager
@@ -228,22 +229,18 @@ class NextcloudTalkApplication private constructor(host: Application) :
         const val HALF_DAY: Long = 12
         const val CIPHER_V4_MIGRATION: Int = 7
 
-        @Volatile
-        private var instance: NextcloudTalkApplication? = null
-
         /**
          * M9: the Talk context, built on first use from the host app registered in [M9Host.application].
          * Null only when the host never registered (a bug in the host, not a state to handle).
+         * Published only after initialize() finished, see [PublishAfterInit].
          */
+        private val holder = PublishAfterInit(
+            create = { M9Host.application?.let { NextcloudTalkApplication(it) } },
+            init = { it.initialize() }
+        )
+
         val sharedApplication: NextcloudTalkApplication?
-            get() = instance ?: synchronized(this) {
-                instance ?: M9Host.application?.let { host ->
-                    NextcloudTalkApplication(host).also {
-                        instance = it // before initialize(): the graph being built asks for sharedApplication
-                        it.initialize()
-                    }
-                }
-            }
+            get() = holder.get()
 
         @Volatile
         var pendingLockCheck = true

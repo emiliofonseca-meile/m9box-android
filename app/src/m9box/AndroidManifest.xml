@@ -40,6 +40,13 @@
         tools:node="remove" />
 
     <application>
+        <!-- Atender/toque do piso do toque de chamada (CallFloor): sem tela, monta o usuario do Talk e abre a chamada -->
+        <activity
+            android:name="com.nextcloud.m9box.talk.CallFloorActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Direct share (androidx.sharetarget): the app declares no share target, so this exported chooser service
              would serve nothing. -->
         <service

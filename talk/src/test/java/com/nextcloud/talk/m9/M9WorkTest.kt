@@ -30,4 +30,12 @@ class M9WorkTest {
         assertNull(accountIdOfConversation("room"))
         assertEquals(7L, accountIdOfConversation("7@a@b"))
     }
+
+    @Test fun `the push worker input names its account under KEY_NOTIFICATION_USER_ID and the tag matches`() {
+        val push = androidx.work.Data.Builder().putLong(com.nextcloud.talk.utils.bundle.BundleKeys.KEY_NOTIFICATION_USER_ID, 7L).build()
+        assertEquals(7L, accountIdOfData(push))
+        val other = androidx.work.Data.Builder().putLong(com.nextcloud.talk.utils.bundle.BundleKeys.KEY_INTERNAL_USER_ID, 3L).build()
+        assertEquals(3L, accountIdOfData(other))
+        assertEquals(-1L, accountIdOfData(androidx.work.Data.EMPTY))
+    }
 }

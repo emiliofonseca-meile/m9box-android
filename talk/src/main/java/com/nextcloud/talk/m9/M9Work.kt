@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.users.UserManager
 import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_INTERNAL_USER_ID
+import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_NOTIFICATION_USER_ID
 
 /**
  * M9: every WorkManager job that acts for one Talk account carries this tag, so removing the account cancels what is
@@ -27,9 +28,15 @@ object M9Work {
     }
 }
 
-/** Tags the job with the account in its input [data] (KEY_INTERNAL_USER_ID). */
+/**
+ * Tags the job with the account in its input [data]: KEY_INTERNAL_USER_ID, or KEY_NOTIFICATION_USER_ID for the
+ * push worker (which gets its account under that key).
+ */
 fun OneTimeWorkRequest.Builder.forAccountOf(data: Data): OneTimeWorkRequest.Builder =
-    addTag(M9Work.tag(data.getLong(KEY_INTERNAL_USER_ID, -1L)))
+    addTag(M9Work.tag(accountIdOfData(data)))
+
+fun accountIdOfData(data: Data): Long =
+    data.getLong(KEY_INTERNAL_USER_ID, -1L).takeIf { it >= 0 } ?: data.getLong(KEY_NOTIFICATION_USER_ID, -1L)
 
 /** Tags the job with the account of a conversation id (`<talk user id>@<token>`, as the upload queue uses). */
 fun OneTimeWorkRequest.Builder.forConversation(internalConversationId: String): OneTimeWorkRequest.Builder =

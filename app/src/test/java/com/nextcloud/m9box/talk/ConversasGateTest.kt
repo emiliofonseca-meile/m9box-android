@@ -135,4 +135,35 @@ class ConversasGateTest {
 
     @Test fun `capabilities that are not OCS json do not decide`() =
         assertEquals(ProbeResult.AVAILABLE, probe(200 to "<html>proxy</html>", 200 to "{}"))
+
+    @Test fun `call push with no result and an unanswered probe is not dropped, a chat push still is`() = runBlocking {
+        // no answers: the probe is UNKNOWN (cold radio)
+        assertFalse(gate.checkForPush("a@x"))
+        assertTrue(gate.checkForPush("a@x", failOpen = true))
+    }
+
+    @Test fun `call push with a stored or probed no-Conversas answer is dropped`() = runBlocking {
+        answers["a@x"] = ProbeResult.UNAVAILABLE
+        assertFalse(gate.checkForPush("a@x", failOpen = true)) // probed UNAVAILABLE
+        answers["a@x"] = ProbeResult.UNKNOWN
+        assertFalse(gate.checkForPush("a@x", failOpen = true)) // stored UNAVAILABLE
+    }
+
+    @Test fun `floor decision enters only when the Conversas presentation fails or throws`() {
+        val log = mutableListOf<String>()
+        var floors = 0
+        assertTrue(ConversasPush.presentOrFloor({ true }, { floors++; true }, { log += it }))
+        assertEquals(0, floors)
+        assertTrue(ConversasPush.presentOrFloor({ false }, { floors++; true }, { log += it }))
+        assertTrue(ConversasPush.presentOrFloor({ error("boom") }, { floors++; true }, { log += it }))
+        assertEquals(2, floors)
+        assertEquals(2, log.size)
+        assertFalse(ConversasPush.presentOrFloor({ false }, { false }, { }))
+    }
+
+    @Test fun `floor parses the call push and survives a push without a token`() {
+        val push = CallFloor.parse("""{"app":"spreed","type":"call","subject":"Ana","id":"tok123","nid":42}""")
+        assertEquals(CallFloor.Push("tok123", "Ana", 42), push)
+        assertEquals(null, CallFloor.parse("""{"app":"spreed","type":"call"}"""))
+    }
 }

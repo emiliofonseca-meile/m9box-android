@@ -118,5 +118,6 @@ object ConversasGates {
     suspend fun check(context: Context, accountName: String): Boolean = get(context).check(accountName)
 
     /** Push: como [check], mas um "sem Conversas" com mais de 2 min é re-sondado (upgrade de plano). */
-    suspend fun checkForPush(context: Context, accountName: String): Boolean = get(context).checkForPush(accountName)
+    suspend fun checkForPush(context: Context, accountName: String, failOpen: Boolean = false): Boolean =
+        get(context).checkForPush(accountName, failOpen)
 }

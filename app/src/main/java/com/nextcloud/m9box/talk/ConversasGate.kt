@@ -63,10 +63,15 @@ class ConversasGate(
     /**
      * Push do Talk chegou: o servidor só manda para quem tem Conversas, então "sem Conversas" guardado há mais de
      * [pushRetryMs] é sinal de upgrade de plano: sonda de novo antes de descartar a mensagem ou a chamada.
+     * [failOpen] (chamada): conta sem resultado nenhum e sonda inconclusiva (rádio ainda acordando) vale como
+     * "tem Conversas", porque o servidor só manda a chamada a quem está na sala; só resultado guardado ou sondado
+     * dizendo "sem Conversas" descarta.
      */
-    suspend fun checkForPush(account: String): Boolean {
+    suspend fun checkForPush(account: String, failOpen: Boolean = false): Boolean {
         val state = store.get(account)
-        return if (state != null && !state.available && now() - state.checkedAt >= pushRetryMs) refresh(account) else check(account)
+        val available =
+            if (state != null && !state.available && now() - state.checkedAt >= pushRetryMs) refresh(account) else check(account)
+        return available || (failOpen && store.get(account) == null)
     }
 
     /** Conta removida: o resultado dela não fica. */
