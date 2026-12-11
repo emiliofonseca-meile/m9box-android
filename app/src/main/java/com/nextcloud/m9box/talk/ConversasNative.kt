@@ -58,6 +58,9 @@ object ConversasNative {
                 }?.accountName
             }
         }
+        M9Host.onCallPushFailed = { ctx, accountName, raw ->
+            m9Account(ctx, accountName)?.let { CallFloor.show(ctx, it, raw) }
+        }
         M9Host.openFromNotification = { activity, intent -> openFromNotification(activity, intent) }
     }
 

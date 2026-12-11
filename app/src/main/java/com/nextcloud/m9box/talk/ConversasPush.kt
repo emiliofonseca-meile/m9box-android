@@ -22,6 +22,7 @@ import com.nextcloud.talk.jobs.NotificationWorker
 import com.nextcloud.talk.utils.NotificationUtils
 import com.nextcloud.talk.utils.bundle.BundleKeys
 import com.nextcloud.talk.m9.M9Diag
+import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.m9.TalkAccountBridge
 
 object ConversasPush {
@@ -116,6 +117,7 @@ object ConversasPush {
         val data = Data.Builder()
             .putString(BundleKeys.KEY_NOTIFICATION_CLEARTEXT_SUBJECT, rawJson)
             .putLong(BundleKeys.KEY_NOTIFICATION_USER_ID, user.id!!)
+            .putString(M9Host.PUSH_ACCOUNT_KEY, accountName)
             .build()
         Log.d(TAG, "handing the push to the Conversas worker for talk user ${user.id}")
         WorkManager.getInstance(context).enqueue(OneTimeWorkRequest.Builder(NotificationWorker::class.java).setInputData(data).forAccountOf(data).build())

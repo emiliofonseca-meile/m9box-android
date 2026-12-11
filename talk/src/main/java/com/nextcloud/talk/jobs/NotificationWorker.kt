@@ -48,6 +48,7 @@ import coil.request.ImageRequest
 import com.bluelinelabs.logansquare.LoganSquare
 import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.m9.M9EntryActivity
+import com.nextcloud.talk.m9.CallPushText
 import com.nextcloud.talk.m9.M9Diag
 import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.m9.SafeEmoji
@@ -111,7 +112,6 @@ import io.reactivex.Observer
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.JavaNetCookieJar
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -162,7 +162,32 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     private var imagePreviewUrl: String? = null
     private var imageMimeType: String? = null
 
+    /**
+     * M9: a call push must never end without a ring. Anything that stops the real work (no application, no user,
+     * a throw) hands the push to the host's native floor.
+     */
+    @Suppress("TooGenericExceptionCaught")
     override fun doWork(): Result {
+        val failure: Throwable? = try {
+            if (M9Diag.forced(applicationContext, "workerfail")) error("forced: worker failure")
+            val result = doWorkInner()
+            if (result is Result.Failure) IllegalStateException("worker returned failure") else return result
+        } catch (t: Throwable) {
+            t
+        }
+        val raw = inputData.getString(BundleKeys.KEY_NOTIFICATION_CLEARTEXT_SUBJECT)
+        val account = inputData.getString(M9Host.PUSH_ACCOUNT_KEY)
+        if (raw != null && account != null && CallPushText.isRinging(raw)) {
+            M9Diag.log(applicationContext, TAG, "call push: the worker failed, using the floor", failure)
+            runCatching { M9Host.onCallPushFailed(applicationContext, account, raw) }
+                .onFailure { M9Diag.log(applicationContext, TAG, "call push: the floor failed too", it) }
+            return Result.success()
+        }
+        M9Diag.log(applicationContext, TAG, "push worker failed", failure)
+        return Result.failure()
+    }
+
+    private fun doWorkInner(): Result {
         sharedApplication!!.componentApplication.inject(this)
         context = applicationContext
 
@@ -437,16 +462,20 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         }
 
         // M9: a short, bounded room fetch (cold radio): the ring never waits for a slow server
+        // (withTimeoutOrNull alone cannot interrupt the blocking socket read: the ring waited 23 s on a cold radio)
+        val fetch = java.util.concurrent.Executors.newSingleThreadExecutor()
         val conversation = try {
-            runBlocking {
-                withTimeoutOrNull(ROOM_FETCH_TIMEOUT_MS) {
+            fetch.submit<ConversationModel?> {
+                runBlocking {
                     if (M9Diag.forced(applicationContext, "noroom")) error("forced: no room")
                     chatNetworkDataSource?.getRoom(userBeingCalled, roomToken = pushMessage.id!!)
                 }
-            }
+            }.get(ROOM_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         } catch (e: Exception) {
-            M9Diag.log(applicationContext, TAG, "call push: room fetch failed", e)
+            M9Diag.log(applicationContext, TAG, "call push: room fetch failed or timed out", e)
             null
+        } finally {
+            fetch.shutdownNow()
         }
         if (conversation == null) {
             M9Diag.log(applicationContext, TAG, "call push: no room, ringing from the push alone")
@@ -1284,6 +1313,8 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     .flatMap { Observable.timer(TIMER_DELAY, TimeUnit.SECONDS) }
                     .takeWhile { isCallNotificationVisible && hasParticipantsInCall && !inCallOnDifferentDevice }
             }
+            // M9: a network blip must not take the ring away; a few retries, then the usual end (onComplete)
+            .retryWhen { errors -> errors.take(TIMER_COUNT.toLong()).delay(TIMER_DELAY, TimeUnit.SECONDS) }
             .subscribeOn(Schedulers.io())
             .subscribe(object : Observer<ParticipantsOverall> {
                 override fun onSubscribe(d: Disposable) = Unit

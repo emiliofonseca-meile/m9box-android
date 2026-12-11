@@ -6,6 +6,7 @@ package com.nextcloud.talk.m9
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 
 /**
  * M9: what the Talk code needs from the app that hosts it (the M9 Box app). The app fills it in
@@ -63,6 +64,16 @@ object M9Host {
     /** The app account name (user@host) of a Talk user (login name, base url), or null if the app no longer has it. */
     @Volatile
     var accountNameOf: (String?, String?) -> String? = { _, _ -> null }
+
+    /** Input key of the push worker: app account name (user@host) the push was handed over for. */
+    const val PUSH_ACCOUNT_KEY = "m9_push_account"
+
+    /**
+     * The push worker could not ring a call push (any throw or early failure): the host rings it natively from the
+     * push alone (account name, cleartext push json). Never throws.
+     */
+    @Volatile
+    var onCallPushFailed: (Context, String, String) -> Unit = { _, _, _ -> }
 
     /** Is the app (any screen) in the foreground? False once it went to the background. */
     fun appInForeground(): Boolean =

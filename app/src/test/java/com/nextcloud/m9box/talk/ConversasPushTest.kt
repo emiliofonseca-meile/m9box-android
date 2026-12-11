@@ -5,6 +5,13 @@
 package com.nextcloud.m9box.talk
 
 import com.nextcloud.m9box.talk.ConversasPush.Route
+import android.app.Notification
+import android.app.NotificationManager
+import android.os.Bundle
+import android.service.notification.StatusBarNotification
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -87,5 +94,31 @@ class ConversasPushTest {
         // an unmarked notification is no account's: another account's Talk notification must survive
         assertFalse(AccountNotifications.belongs(null, "a@x.com"))
         assertFalse(AccountNotifications.belongs("", "a@x.com"))
+    }
+
+    // the floor ring is posted under id = nid with the account extra: the server's delete push removes it
+    private fun ringFor(id: Int, account: String?): Pair<NotificationManager, StatusBarNotification> {
+        val extras = mockk<Bundle> { every { getString(ConversasPush.EXTRA_ACCOUNT) } returns account }
+        val note = Notification().also { it.extras = extras }
+        val sbn = mockk<StatusBarNotification> {
+            every { this@mockk.id } returns id
+            every { notification } returns note
+        }
+        val nm = mockk<NotificationManager>(relaxed = true) { every { activeNotifications } returns arrayOf(sbn) }
+        return nm to sbn
+    }
+
+    @Test
+    fun deletePushCancelsTheFloorRingOfTheAccount() {
+        val (nm, _) = ringFor(77, "a@x.com")
+        AccountNotifications.cancel(nm, "a@x.com", 77)
+        verify { nm.cancel(77) }
+    }
+
+    @Test
+    fun deletePushNeverCancelsAnotherAccountsRing() {
+        val (nm, _) = ringFor(77, "b@x.com")
+        AccountNotifications.cancel(nm, "a@x.com", 77)
+        verify(exactly = 0) { nm.cancel(77) }
     }
 }
