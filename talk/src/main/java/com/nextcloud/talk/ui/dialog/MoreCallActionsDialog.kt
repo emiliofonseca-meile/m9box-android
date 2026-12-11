@@ -79,6 +79,8 @@ class MoreCallActionsDialog(private val callActivity: CallActivity) : BottomShee
             binding.raiseHand.visibility = View.GONE
         }
 
+        binding.addPerson.visibility = if (callActivity.canAddPerson) View.VISIBLE else View.GONE
+
         if (!ImageSegmenterHelper.isAvailable()) {
             binding.backgroundBlur.visibility = View.GONE
         }
@@ -91,6 +93,11 @@ class MoreCallActionsDialog(private val callActivity: CallActivity) : BottomShee
 
         binding.raiseHand.setOnClickListener {
             callActivity.clickRaiseOrLowerHandButton()
+        }
+
+        binding.addPerson.setOnClickListener {
+            dismiss()
+            callActivity.onAddPersonClick()
         }
 
         binding.backgroundBlur.setOnClickListener {
