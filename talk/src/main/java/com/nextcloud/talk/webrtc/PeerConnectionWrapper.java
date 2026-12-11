@@ -57,6 +57,22 @@ public class PeerConnectionWrapper {
     private List<IceCandidate> iceCandidates = new ArrayList<>();
     private PeerConnection peerConnection;
     private Runnable statsStop; // M9: debug call stats
+
+    // M9: cap the camera sender (MCU publisher and P2P; a subscriber has no video sender, so it is a no-op) so a weak uplink degrades the picture instead of freezing it.
+    private void applyVideoCaps() {
+        if (peerConnection == null) { // no MCU gate: P2P wrappers also own a camera sender; apply() skips non-video
+            return;
+        }
+        try {
+            android.content.Context ctx = com.nextcloud.talk.application.NextcloudTalkApplication
+                .Companion.getSharedApplication();
+            boolean cellular = ctx != null && com.nextcloud.talk.m9.M9VideoCaps.isCellular(ctx);
+            com.nextcloud.talk.m9.M9VideoCaps.apply(peerConnection,
+                com.nextcloud.talk.m9.M9VideoCaps.senderCap(cellular), cellular ? 24 : 30);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not set the video sender parameters", e);
+        }
+    }
     private String sessionId;
     private final MediaConstraints mediaConstraints;
     private final Map<String, DataChannel> dataChannels = new HashMap<>();
@@ -124,8 +140,8 @@ public class PeerConnectionWrapper {
         configuration.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN;
         peerConnection = peerConnectionFactory.createPeerConnection(configuration, new InitialPeerConnectionObserver());
         // M9: debug builds log the call bytes and the candidate pair (see M9CallStats)
-        if (com.nextcloud.talk.BuildConfig.DEBUG && peerConnection != null) {
-            statsStop = com.nextcloud.talk.m9.M9CallStats.start(peerConnection, isMCUPublisher ? "pub" : "sub");
+        if (com.nextcloud.talk.m9.M9CallStats.enabled() && peerConnection != null) {
+            statsStop = com.nextcloud.talk.m9.M9CallStats.start(peerConnection, (isMCUPublisher || localStream != null) ? "pub" : "sub");
         }
 
         this.signalingMessageReceiver = signalingMessageReceiver;
@@ -142,6 +158,7 @@ public class PeerConnectionWrapper {
                 for(VideoTrack track : localStream.videoTracks) {
                     peerConnection.addTrack(track, localStreamIds);
                 }
+                applyVideoCaps(); // M9: bitrate cap + degradation preference
             }
 
             if (hasMCU || hasInitiated) {
@@ -703,6 +720,7 @@ public class PeerConnectionWrapper {
         @Override
         public void onSetSuccess() {
             if (peerConnection != null) {
+                applyVideoCaps(); // M9: renegotiation can reset the sender parameters
                 if (peerConnection.getLocalDescription() == null) {
 
                     if (shouldNotReceiveVideo()) {

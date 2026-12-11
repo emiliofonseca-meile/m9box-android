@@ -8,4 +8,6 @@
 <resources>
     <bool name="value_true">true</bool>
     <bool name="value_false">false</bool>
+    <!-- M9: call stats log; true only in the callsTest overlay (app/src/m9CallsTest), never in the store build -->
+    <bool name="m9_call_stats_enabled">false</bool>
 </resources>
