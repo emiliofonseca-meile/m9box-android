@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.nextcloud.talk.BuildConfig
+import com.nextcloud.talk.R
 import com.nextcloud.talk.application.NextcloudTalkApplication
 import org.webrtc.PeerConnection
 import org.webrtc.RTCStatsReport
@@ -28,7 +29,8 @@ object M9CallStats {
     private val handler = Handler(Looper.getMainLooper())
 
     @JvmStatic
-    fun enabled(): Boolean = BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "callsTest"
+    fun enabled(): Boolean = BuildConfig.DEBUG ||
+        NextcloudTalkApplication.sharedApplication?.resources?.getBoolean(R.bool.m9_call_stats_enabled) == true
 
     /** Starts the periodic log for [pc]; [label] is a short tag ("pub" or "sub"). Returns the stop action. */
     @JvmStatic
