@@ -48,6 +48,8 @@ import coil.request.ImageRequest
 import com.bluelinelabs.logansquare.LoganSquare
 import com.nextcloud.talk.BuildConfig
 import com.nextcloud.talk.m9.M9EntryActivity
+import com.nextcloud.talk.m9.CallPushText
+import com.nextcloud.talk.m9.M9Diag
 import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.m9.SafeEmoji
 import com.nextcloud.talk.R
@@ -160,7 +162,32 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
     private var imagePreviewUrl: String? = null
     private var imageMimeType: String? = null
 
+    /**
+     * M9: a call push must never end without a ring. Anything that stops the real work (no application, no user,
+     * a throw) hands the push to the host's native floor.
+     */
+    @Suppress("TooGenericExceptionCaught")
     override fun doWork(): Result {
+        val failure: Throwable? = try {
+            if (M9Diag.forced(applicationContext, "workerfail")) error("forced: worker failure")
+            val result = doWorkInner()
+            if (result is Result.Failure) IllegalStateException("worker returned failure") else return result
+        } catch (t: Throwable) {
+            t
+        }
+        val raw = inputData.getString(BundleKeys.KEY_NOTIFICATION_CLEARTEXT_SUBJECT)
+        val account = inputData.getString(M9Host.PUSH_ACCOUNT_KEY)
+        if (raw != null && account != null && CallPushText.isRinging(raw)) {
+            M9Diag.log(applicationContext, TAG, "call push: the worker failed, using the floor", failure)
+            runCatching { M9Host.onCallPushFailed(applicationContext, account, raw) }
+                .onFailure { M9Diag.log(applicationContext, TAG, "call push: the floor failed too", it) }
+            return Result.success()
+        }
+        M9Diag.log(applicationContext, TAG, "push worker failed", failure)
+        return Result.failure()
+    }
+
+    private fun doWorkInner(): Result {
         sharedApplication!!.componentApplication.inject(this)
         context = applicationContext
 
@@ -273,41 +300,48 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         }
         val userBeingCalled = userManager.getUserWithId(user.id!!).blockingGet()
 
-        fun createBundle(conversation: ConversationModel): Bundle {
+        fun createBundle(conversation: ConversationModel?): Bundle {
             val bundle = Bundle()
             bundle.putString(KEY_ROOM_TOKEN, pushMessage.id)
             bundle.putInt(KEY_NOTIFICATION_TIMESTAMP, pushMessage.timestamp.toInt())
             bundle.putLong(KEY_INTERNAL_USER_ID, user.id!!)
             bundle.putBoolean(KEY_FROM_NOTIFICATION_START_CALL, true)
 
-            val isOneToOneCall = conversation.type == ConversationEnums.ConversationType.ROOM_TYPE_ONE_TO_ONE_CALL
+            // M9: no room (the fetch failed): the call screen reads the room itself once it joins; the push alone
+            // gives the token and the caller
+            val isOneToOneCall = conversation?.type == ConversationEnums.ConversationType.ROOM_TYPE_ONE_TO_ONE_CALL
 
             bundle.putBoolean(KEY_ROOM_ONE_TO_ONE, isOneToOneCall) // ggf change in Activity? not necessary????
-            bundle.putString(BundleKeys.KEY_CONVERSATION_NAME, conversation.name)
-            bundle.putString(BundleKeys.KEY_CONVERSATION_DISPLAY_NAME, conversation.displayName)
-            bundle.putInt(BundleKeys.KEY_CALL_FLAG, conversation.callFlag)
+            bundle.putString(BundleKeys.KEY_CONVERSATION_NAME, conversation?.name ?: callerName())
+            bundle.putString(BundleKeys.KEY_CONVERSATION_DISPLAY_NAME, conversation?.displayName ?: callerName())
+            bundle.putInt(BundleKeys.KEY_CALL_FLAG, conversation?.callFlag ?: 0)
 
-            val participantPermission = ParticipantPermissions(
-                userBeingCalled?.capabilities?.spreedCapability,
-                conversation
-            )
-            bundle.putBoolean(
-                BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_AUDIO,
-                participantPermission.canPublishAudio()
-            )
-            bundle.putBoolean(
-                BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_VIDEO,
-                participantPermission.canPublishVideo()
-            )
-            bundle.putBoolean(
-                BundleKeys.KEY_IS_MODERATOR,
-                ConversationUtils.isParticipantOwnerOrModerator(conversation)
-            )
+            if (conversation != null) {
+                val participantPermission = ParticipantPermissions(
+                    userBeingCalled?.capabilities?.spreedCapability,
+                    conversation
+                )
+                bundle.putBoolean(
+                    BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_AUDIO,
+                    participantPermission.canPublishAudio()
+                )
+                bundle.putBoolean(
+                    BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_VIDEO,
+                    participantPermission.canPublishVideo()
+                )
+                bundle.putBoolean(
+                    BundleKeys.KEY_IS_MODERATOR,
+                    ConversationUtils.isParticipantOwnerOrModerator(conversation)
+                )
+            } else {
+                bundle.putBoolean(BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_AUDIO, true)
+                bundle.putBoolean(BundleKeys.KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_VIDEO, true)
+            }
             return bundle
         }
 
         @Suppress("LongMethod")
-        fun prepareCallNotificationScreen(conversation: ConversationModel) {
+        fun prepareCallNotificationScreen(conversation: ConversationModel?) {
             val fullScreenIntent = Intent(context, CallNotificationActivity::class.java)
             val bundle = createBundle(conversation)
 
@@ -370,9 +404,11 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             val baseUrl = uri.host
 
             val callerPersonBuilder = Person.Builder()
-                .setName(conversation.displayName)
+                .setName(conversation?.displayName ?: callerName())
                 .setImportant(true)
-            if (conversation.type == ConversationEnums.ConversationType.ROOM_TYPE_ONE_TO_ONE_CALL) {
+            if (conversation != null &&
+                conversation.type == ConversationEnums.ConversationType.ROOM_TYPE_ONE_TO_ONE_CALL
+            ) {
                 val avatarUrl = ApiUtils.getUrlForAvatar(
                     user.baseUrl!!,
                     conversation.name,
@@ -383,7 +419,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
             }
             val callerPerson = callerPersonBuilder.build()
 
-            val isVideoCall = (conversation.callFlag and Participant.InCallFlags.WITH_VIDEO) > 0
+            val isVideoCall = conversation != null && (conversation.callFlag and Participant.InCallFlags.WITH_VIDEO) > 0
             val primaryAnswerIntent = if (isVideoCall) answerVideoPendingIntent else answerVoicePendingIntent
 
             val notification =
@@ -395,7 +431,15 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     .setShowWhen(true)
                     .setWhen(pushMessage.timestamp)
                     // M9: SafeEmoji instead of EmojiCompat.get() (downloadable font, may be missing or not loaded)
-                    .setContentTitle(SafeEmoji.process(pushMessage.subject))
+                    // M9: the caller's display name (the room name of a 1:1), the push subject only without the room
+                    .setContentTitle(SafeEmoji.process(conversation?.displayName ?: pushMessage.subject))
+                    .addExtras(
+                        Bundle().apply {
+                            // a server delete push (call ended elsewhere) finds the ring by these two
+                            putLong(KEY_INTERNAL_USER_ID, user.id!!)
+                            pushMessage.notificationId?.let { putLong(KEY_NOTIFICATION_ID, it) }
+                        }
+                    )
                     // auto cancel is set to false because notification (including sound) should continue while
                     // CallNotificationActivity is active
                     .setAutoCancel(false)
@@ -411,26 +455,57 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     .build()
             notification.flags = notification.flags or Notification.FLAG_INSISTENT
 
+            logFullScreenIntentUse()
             sendNotification(pushMessage.timestamp.toInt(), notification)
 
             checkIfCallIsActive(conversation)
         }
 
+        // M9: a short, bounded room fetch (cold radio): the ring never waits for a slow server
+        // (withTimeoutOrNull alone cannot interrupt the blocking socket read: the ring waited 23 s on a cold radio)
+        val fetch = java.util.concurrent.Executors.newSingleThreadExecutor()
         val conversation = try {
-            runBlocking { chatNetworkDataSource?.getRoom(userBeingCalled, roomToken = pushMessage.id!!) }
+            fetch.submit<ConversationModel?> {
+                runBlocking {
+                    if (M9Diag.forced(applicationContext, "noroom")) error("forced: no room")
+                    chatNetworkDataSource?.getRoom(userBeingCalled, roomToken = pushMessage.id!!)
+                }
+            }.get(ROOM_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to get room", e)
+            M9Diag.log(applicationContext, TAG, "call push: room fetch failed or timed out", e)
             null
+        } finally {
+            fetch.shutdownNow()
+        }
+        if (conversation == null) {
+            M9Diag.log(applicationContext, TAG, "call push: no room, ringing from the push alone")
         }
 
         // M9: no setUserAsActive. It switched the Talk to this account behind the screens of another one (and behind the
         // bridge's cache wipe and guard); the call screens resolve the user by the internal id of the intent.
-        if (conversation != null) {
-            if (CapabilitiesUtil.isCallEndToEndEncryptionEnabled(userBeingCalled?.capabilities?.spreedCapability)) {
-                showEndToEndEncryptionUnsupportedNotification(conversation)
-            } else {
+        if (conversation != null &&
+            CapabilitiesUtil.isCallEndToEndEncryptionEnabled(userBeingCalled?.capabilities?.spreedCapability)
+        ) {
+            showEndToEndEncryptionUnsupportedNotification(conversation)
+        } else {
+            try {
                 prepareCallNotificationScreen(conversation)
+            } catch (e: Exception) {
+                M9Diag.log(applicationContext, TAG, "call ring failed, ringing from the push alone", e)
+                if (conversation != null) prepareCallNotificationScreen(null)
             }
+        }
+    }
+
+    /** M9: what the ring shows when the room is unknown: the push subject (the server's own text for the call). */
+    private fun callerName(): String = pushMessage.subject
+
+    /** M9: Android 14+ lets the user take the full-screen call away; the ring is then a heads-up, which is logged. */
+    private fun logFullScreenIntentUse() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            !notificationManager.canUseFullScreenIntent()
+        ) {
+            M9Diag.log(applicationContext, TAG, "call ring: full-screen intent not allowed, heads-up only")
         }
     }
 
@@ -1213,7 +1288,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         notificationManager.cancel(notificationId)
     }
 
-    private fun checkIfCallIsActive(conversation: ConversationModel) {
+    private fun checkIfCallIsActive(conversation: ConversationModel?) {
         Log.d(TAG, "checkIfCallIsActive")
         var hasParticipantsInCall = true
         var inCallOnDifferentDevice = false
@@ -1238,6 +1313,8 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     .flatMap { Observable.timer(TIMER_DELAY, TimeUnit.SECONDS) }
                     .takeWhile { isCallNotificationVisible && hasParticipantsInCall && !inCallOnDifferentDevice }
             }
+            // M9: a network blip must not take the ring away; a few retries, then the usual end (onComplete)
+            .retryWhen { errors -> errors.take(TIMER_COUNT.toLong()).delay(TIMER_DELAY, TimeUnit.SECONDS) }
             .subscribeOn(Schedulers.io())
             .subscribe(object : Observer<ParticipantsOverall> {
                 override fun onSubscribe(d: Disposable) = Unit
@@ -1261,7 +1338,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     }
 
                     if (!hasParticipantsInCall) {
-                        showMissedCallNotification(conversation)
+                        conversation?.let { showMissedCallNotification(it) }
                         Log.d(TAG, "no participants in call")
                         removeNotification(pushMessage.timestamp.toInt())
                     }
@@ -1275,7 +1352,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                 override fun onError(e: Throwable) {
                     Log.e(TAG, "Error in getPeersForCall", e)
                     if (isCallNotificationVisible) {
-                        showMissedCallNotification(conversation)
+                        conversation?.let { showMissedCallNotification(it) }
                     }
                     removeNotification(pushMessage.timestamp.toInt())
                 }
@@ -1283,7 +1360,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                 override fun onComplete() {
                     if (isCallNotificationVisible) {
                         // this state can be reached when call timeout is reached.
-                        showMissedCallNotification(conversation)
+                        conversation?.let { showMissedCallNotification(it) }
                     }
 
                     removeNotification(pushMessage.timestamp.toInt())
@@ -1405,6 +1482,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         private const val SPREED_APP = "spreed"
         private const val INTERNAL = "internal"
         private const val ADMIN_NOTIFICATION_TALK = "admin_notification_talk"
+        private const val ROOM_FETCH_TIMEOUT_MS = 4000L
         private const val TIMER_START = 1
         private const val TIMER_COUNT = 12
         private const val TIMER_DELAY: Long = 5

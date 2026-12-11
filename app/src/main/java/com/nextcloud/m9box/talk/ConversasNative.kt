@@ -23,8 +23,10 @@ import com.nextcloud.talk.chat.ChatActivity
 import com.nextcloud.talk.utils.bundle.BundleKeys
 import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.m9.M9Account
+import com.nextcloud.talk.m9.M9Diag
 import com.nextcloud.talk.m9.M9Host
 import com.nextcloud.talk.m9.TalkAccountBridge
+import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.lib.common.accounts.AccountUtils
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +43,7 @@ object ConversasNative {
     @JvmStatic
     fun attach(app: android.app.Application) {
         M9Host.application = app
+        M9Diag.enabled = BuildConfig.BUILD_TYPE == "callsTest" // persisted push diagnostics: the call test build only
         M9Host.versionName = TALK_CLIENT_VERSION
         M9Host.currentAccountName = { currentAccountName(app) }
         M9Host.nativeCalls = callsEnabled(app)
@@ -54,6 +57,9 @@ object ConversasNative {
                     it.loginName == login && it.normalizedBaseUrl == base?.trim()?.trimEnd('/')
                 }?.accountName
             }
+        }
+        M9Host.onCallPushFailed = { ctx, accountName, raw ->
+            m9Account(ctx, accountName)?.let { CallFloor.show(ctx, it, raw) }
         }
         M9Host.openFromNotification = { activity, intent -> openFromNotification(activity, intent) }
     }
