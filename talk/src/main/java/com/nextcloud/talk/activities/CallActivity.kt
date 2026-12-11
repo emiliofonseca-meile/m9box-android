@@ -43,6 +43,24 @@ import android.view.View
 import android.view.View.OnTouchListener
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import com.nextcloud.talk.contacts.CompanionClass.Companion.KEY_HIDE_ALREADY_EXISTING_PARTICIPANTS
+import com.nextcloud.talk.contacts.ContactsActivity
+import com.nextcloud.talk.conversationinfo.viewmodel.ConversationInfoViewModel
+import com.nextcloud.talk.jobs.AddParticipantsToConversationWorker
+import com.nextcloud.talk.m9.M9CallLog
+import com.nextcloud.talk.m9.forAccountOf
+import com.nextcloud.talk.models.json.autocomplete.AutocompleteUser
+import com.nextcloud.talk.repositories.conversations.ConversationsRepository
+import com.nextcloud.talk.utils.ConversationUtils
+import com.nextcloud.talk.utils.setExpeditedIfSupported
+import com.nextcloud.talk.utils.bundle.BundleKeys
+import com.nextcloud.talk.extensions.getParcelableArrayListExtraProvider
+import com.nextcloud.talk.models.json.conversations.ConversationEnums
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +98,6 @@ import com.nextcloud.talk.camera.BackgroundBlurFrameProcessor
 import com.nextcloud.talk.camera.ImageSegmenterHelper
 import com.nextcloud.talk.camera.BlurBackgroundViewModel
 import com.nextcloud.talk.camera.BlurBackgroundViewModel.BackgroundBlurOn
-import com.nextcloud.talk.chat.ChatActivity
 import com.nextcloud.talk.callnotification.CallNotificationActivity
 import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.data.user.model.User
@@ -138,8 +155,6 @@ import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_RECORDING_STATE
 import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_ROOM_ID
 import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_ROOM_ONE_TO_ONE
 import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_ROOM_TOKEN
-import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_START_CALL_AFTER_ROOM_SWITCH
-import com.nextcloud.talk.utils.bundle.BundleKeys.KEY_SWITCH_TO_ROOM
 import com.nextcloud.talk.utils.permissions.PlatformPermissionUtil
 import com.nextcloud.talk.utils.power.PowerManagerUtils
 import com.nextcloud.talk.utils.registerPermissionHandlerBroadcastReceiver
@@ -208,6 +223,9 @@ class CallActivity : CallBaseActivity() {
     @JvmField
     @Inject
     var userManager: UserManager? = null
+
+    @Inject
+    lateinit var conversationsRepository: ConversationsRepository
 
     @JvmField
     @Inject
@@ -294,12 +312,18 @@ class CallActivity : CallBaseActivity() {
     private var callParticipantList: CallParticipantList? = null
     private var switchToRoomToken = ""
     private var isBreakoutRoom = false
+    private var silentForUsers: List<String> = emptyList()
+    private val switchHandler = Handler(Looper.getMainLooper())
+
+    // Runs on the websocket reader thread: only hop to the main thread here, nothing may throw into the socket.
+    @Suppress("TooGenericExceptionCaught")
     private val localParticipantMessageListener = LocalParticipantMessageListener { token ->
-        switchToRoomToken = token
-        hangup(
-            shutDownView = true,
-            endCallForAll = false
-        )
+        M9CallLog.i(SWITCH_TAG, "switchto received, thread=${Thread.currentThread().name}")
+        try {
+            runOnUiThread { switchToRoom(token, "switchto") }
+        } catch (e: Exception) {
+            M9CallLog.e(SWITCH_TAG, "switchto could not be handed to the main thread", e)
+        }
     }
     private val offerMessageListener = OfferMessageListener { sessionId, roomType, sdp, nick ->
         // M9: a failure on one subscription (a screen share, one remote participant) is logged and dropped: it never
@@ -758,7 +782,7 @@ class CallActivity : CallBaseActivity() {
     }
 
     private fun initFeaturesVisibility() {
-        if (isAllowedToStartOrStopRecording || isAllowedToRaiseHand) {
+        if (isAllowedToStartOrStopRecording || isAllowedToRaiseHand || canAddPerson) {
             binding!!.moreCallActions.visibility = View.VISIBLE
         } else {
             binding!!.moreCallActions.visibility = View.GONE
@@ -1769,7 +1793,8 @@ class CallActivity : CallBaseActivity() {
             ApiUtils.getUrlForCall(apiVersion, baseUrl, roomToken!!),
             inCallFlag,
             isCallWithoutNotification,
-            recordingConsentGiven
+            recordingConsentGiven,
+            silentForUsers.ifEmpty { null }
         )
             .subscribeOn(Schedulers.io())
             .retry(API_RETRIES)
@@ -1782,6 +1807,10 @@ class CallActivity : CallBaseActivity() {
                 override fun onNext(genericOverall: GenericOverall) {
                     hasJoinedCallOnce = true
                     consecutiveJoinFailures = 0
+                    if (silentForUsers.isNotEmpty()) {
+                        M9CallLog.i(SWITCH_TAG, "joined the new room, silentFor=${silentForUsers.size}")
+                        silentForUsers = emptyList()
+                    }
                     getRoomAndContinue()
                 }
 
@@ -2092,8 +2121,229 @@ class CallActivity : CallBaseActivity() {
         }
     }
 
+    /**
+     * The server moved this call to [token] (a 1:1 extended with more people, or a breakout room). Same screen, same
+     * mic and camera: the media stays up, the old call is left through the API and the new room is joined the way a
+     * reconnection joins it. Never opens the chat and never shows a hang-up.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private fun switchToRoom(token: String, from: String) {
+        try {
+            if (!shouldSwitchTo(roomToken, switchToRoomToken, token, currentCallStatus === CallStatus.LEAVING)) {
+                M9CallLog.i(SWITCH_TAG, "switch ignored from=$from (same room, already switching or leaving)")
+                return
+            }
+            switchHandler.removeCallbacksAndMessages(null)
+            switchToRoomToken = token
+            val (silent, silentFor) = switchJoinParams(isOneToOneNow(), currentConversation?.name)
+            isCallWithoutNotification = silent
+            silentForUsers = silentFor
+            M9CallLog.i(SWITCH_TAG, "switch start from=$from silent=$silent silentFor=${silentFor.size} video=$videoOn mic=$microphoneOn")
+            // PUBLISHER_FAILED: the "reconnecting" screen without the calling sound; hangupNetworkCalls then rejoins
+            setCallState(CallStatus.PUBLISHER_FAILED)
+            hangup(false, false)
+        } catch (e: Exception) {
+            M9CallLog.e(SWITCH_TAG, "switch failed, leaving the call", e)
+            switchToRoomToken = ""
+            leaveCallSafely("switchToRoom")
+        }
+    }
+
+    /** The old call was left (or the leave failed: its session lapses by itself): load the new room and join it. */
+    private fun continueSwitch() {
+        val newToken = switchToRoomToken
+        M9CallLog.i(SWITCH_TAG, "old call left, loading the new room")
+        val version = ApiUtils.getConversationApiVersion(conversationUser, intArrayOf(ApiUtils.API_V4, 1))
+        ncApi!!.getRoom(credentials, ApiUtils.getUrlForRoom(version, baseUrl, newToken))
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { applySwitchedRoom(newToken, it.ocs?.data) },
+                {
+                    M9CallLog.w(SWITCH_TAG, "could not load the new room, joining it anyway", it)
+                    applySwitchedRoom(newToken, null)
+                }
+            )
+    }
+
+    private fun applySwitchedRoom(newToken: String, conversation: Conversation?) {
+        if (currentCallStatus === CallStatus.LEAVING || switchToRoomToken != newToken) {
+            return
+        }
+        roomToken = newToken
+        switchToRoomToken = ""
+        conversation?.let {
+            currentConversation = it
+            conversationName = it.displayName
+            isOneToOneConversation = it.type == ConversationEnums.ConversationType.ROOM_TYPE_ONE_TO_ONE_CALL
+            isBreakoutRoom = it.objectType == ConversationEnums.ObjectType.ROOM
+            isModerator = ConversationUtils.isParticipantOwnerOrModerator(
+                ConversationModel.mapToConversationModel(it, conversationUser)
+            )
+        } ?: run {
+            isOneToOneConversation = false
+        }
+        isIncomingCallFromNotification = false
+        binding!!.callConversationNameTextView.text = conversationName
+        ApplicationWideCurrentRoomHolder.getInstance().session = ""
+        ApplicationWideCurrentRoomHolder.getInstance().currentRoomToken = newToken
+        callSession = null
+        roomJoinRefreshes = 0
+        hasJoinedCallOnce = false
+        consecutiveJoinFailures = 0
+        initClickListeners(isModerator, isOneToOneConversation)
+        initFeaturesVisibility()
+        M9CallLog.i(SWITCH_TAG, "joining the new room, oneToOne=$isOneToOneConversation")
+        initiateCall()
+    }
+
+    /** "Add person" is offered in a 1:1 (it becomes a group) or, in a group, to a moderator; never in a breakout room. */
+    val canAddPerson: Boolean
+        get() = !isBreakoutRoom && (isOneToOneNow() || isModerator)
+
+    /**
+     * The room as the server reports it wins over the launch extra: the chat that started the call may have run
+     * before its own conversation was loaded and then passes "not 1:1" for a real 1:1.
+     */
+    private fun isOneToOneNow(): Boolean =
+        currentConversation?.type?.let { it == ConversationEnums.ConversationType.ROOM_TYPE_ONE_TO_ONE_CALL }
+            ?: isOneToOneConversation
+
+    fun onAddPersonClick() {
+        val conversation = currentConversation ?: return
+        if (isOneToOneNow()) {
+            openAddPersonPicker(arrayListOf(AutocompleteUser(conversation.name, conversation.displayName, "users")))
+            return
+        }
+        // a group: hide the people already in the room, like the conversation info screen does
+        val version = ApiUtils.getConversationApiVersion(conversationUser, intArrayOf(ApiUtils.API_V4, 1))
+        ncApi!!.getPeersForCall(credentials, ApiUtils.getUrlForParticipants(version, baseUrl, roomToken))
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { overall ->
+                    openAddPersonPicker(
+                        ArrayList(
+                            overall.ocs?.data.orEmpty().mapNotNull { p ->
+                                p.calculatedActorId?.let { AutocompleteUser(it, p.displayName, "users") }
+                            }
+                        )
+                    )
+                },
+                {
+                    M9CallLog.w(SWITCH_TAG, "could not load the participants, picker opens without hiding them", it)
+                    openAddPersonPicker(ArrayList())
+                }
+            )
+    }
+
+    private fun openAddPersonPicker(existing: ArrayList<AutocompleteUser>) {
+        addPersonResult.launch(
+            Intent(this, ContactsActivity::class.java).apply {
+                putExtra(BundleKeys.KEY_ADD_PARTICIPANTS, true)
+                putParcelableArrayListExtra("selectedParticipants", existing)
+                putExtra(KEY_HIDE_ALREADY_EXISTING_PARTICIPANTS, true)
+                putExtra(KEY_ROOM_TOKEN, roomToken)
+                putExtra(BundleKeys.KEY_ONLY_LOCAL_PARTICIPANTS, false)
+            }
+        )
+    }
+
+    private val addPersonResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK) {
+            val picked = r.data?.getParcelableArrayListExtraProvider<AutocompleteUser>("selectedParticipants")
+            addPeopleToCall(picked.orEmpty())
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun addPeopleToCall(picked: List<AutocompleteUser>) {
+        val conversation = currentConversation ?: return
+        val oldToken = roomToken ?: return
+        if (addPersonMode(isOneToOneNow(), picked.size) == AddPersonMode.NOTHING) {
+            M9CallLog.i(SWITCH_TAG, "add person: nobody picked")
+            return
+        }
+        if (isOneToOneNow()) {
+            val peer = AutocompleteUser(conversation.name, conversation.displayName, "users")
+            val all = (picked + peer).distinctBy { it.id }
+            if (all.size < 2) return
+            val body = ConversationInfoViewModel.buildExtendRoomBody(
+                listOf(conversationUser.displayName, conversation.displayName),
+                all,
+                oldToken
+            )
+            val url = ApiUtils.getUrlForRooms(
+                ApiUtils.getConversationApiVersion(conversationUser, intArrayOf(ApiUtils.API_V4, 1)),
+                conversationUser.baseUrl!!
+            )
+            lifecycleScope.launch {
+                try {
+                    val newToken = conversationsRepository.createRoom(credentials!!, url, body).ocs?.data?.token
+                    M9CallLog.i(SWITCH_TAG, "extended room created=${newToken != null}")
+                    if (newToken != null) {
+                        // the server sends "switchto" to this session too; if it never comes, move on our own
+                        switchHandler.postDelayed({ switchToRoom(newToken, "fallback") }, SWITCH_FALLBACK_MS)
+                    } else {
+                        Toast.makeText(context, R.string.nc_common_error_sorry, Toast.LENGTH_LONG).show()
+                    }
+                } catch (e: Exception) {
+                    M9CallLog.e(SWITCH_TAG, "could not create the extended room", e)
+                    Toast.makeText(context, R.string.nc_common_error_sorry, Toast.LENGTH_LONG).show()
+                }
+            }
+        } else {
+            val bySource = picked.groupBy { it.source?.lowercase() }
+            val groupAdd = groupAddPeople(picked)
+            val data = Data.Builder()
+                .putLong(BundleKeys.KEY_INTERNAL_USER_ID, conversationUser.id!!)
+                .putString(BundleKeys.KEY_TOKEN, oldToken)
+                .putStringArray(BundleKeys.KEY_SELECTED_GROUPS, groupAdd.groups)
+                .putStringArray(BundleKeys.KEY_SELECTED_EMAILS, groupAdd.emails)
+                .putStringArray(BundleKeys.KEY_SELECTED_CIRCLES, groupAdd.circles)
+                .putStringArray(BundleKeys.KEY_SELECTED_USERS, groupAdd.users)
+                .build()
+            M9CallLog.i(SWITCH_TAG, "adding ${picked.size} to the group call in place (${bySource.keys})")
+            val request = OneTimeWorkRequest.Builder(AddParticipantsToConversationWorker::class.java)
+                .setInputData(data)
+                .forAccountOf(data)
+                .setExpeditedIfSupported()
+                .build()
+            val names = picked.associate { it.id.orEmpty() to it.label.orEmpty() }
+            WorkManager.getInstance(context).enqueue(request)
+            WorkManager.getInstance(context).getWorkInfoByIdLiveData(request.id)
+                .observe(this) { info ->
+                    when (info?.state) {
+                        WorkInfo.State.SUCCEEDED, WorkInfo.State.FAILED -> {
+                            val failed = info.outputData
+                                .getStringArray(AddParticipantsToConversationWorker.KEY_FAILED_PARTICIPANTS)
+                                ?.map { names[it]?.takeIf(String::isNotEmpty) ?: it }
+                                .orEmpty()
+                            M9CallLog.i(SWITCH_TAG, "group add finished state=${info.state} failed=${failed.size}")
+                            if (failed.isNotEmpty() || info.state == WorkInfo.State.FAILED) {
+                                Toast.makeText(
+                                    context,
+                                    if (failed.isNotEmpty()) {
+                                        getString(R.string.nc_conversation_created_invalid_participants_named, failed.joinToString(", "))
+                                    } else {
+                                        getString(R.string.nc_common_error_sorry)
+                                    },
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                        else -> { /* running */ }
+                    }
+                }
+        }
+    }
+
     private fun hangup(shutDownView: Boolean, endCallForAll: Boolean) {
         Log.d(TAG, "hangup! shutDownView=$shutDownView")
+        if (shutDownView) {
+            switchToRoomToken = ""
+            switchHandler.removeCallbacksAndMessages(null)
+        }
         joinRoomInitiated = false
         if (shutDownView) {
             setCallState(CallStatus.LEAVING)
@@ -2198,20 +2448,12 @@ class CallActivity : CallBaseActivity() {
                         ConversationModel.mapToConversationModel(it, conversationUser)
                     }
 
-                    if (conversationModel?.checkIfVoiceRoom() == true) {
+                    if (switchToRoomToken.isNotEmpty() && !shutDownView) {
+                        M9CallLog.i(SWITCH_TAG, "old call left (API ok)")
+                        continueSwitch()
+                    } else if (conversationModel?.checkIfVoiceRoom() == true) {
                         openConversationListInPrimaryTask()
                         finishAndRemoveTask()
-                    } else if (switchToRoomToken.isNotEmpty()) {
-                        val intent = Intent(context, ChatActivity::class.java)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        val bundle = Bundle()
-                        bundle.putBoolean(KEY_SWITCH_TO_ROOM, true)
-                        bundle.putBoolean(KEY_START_CALL_AFTER_ROOM_SWITCH, true)
-                        bundle.putString(KEY_ROOM_TOKEN, switchToRoomToken)
-                        bundle.putBoolean(KEY_CALL_VOICE_ONLY, isVoiceOnlyCall)
-                        intent.putExtras(bundle)
-                        startActivity(intent)
-                        finish()
                     } else if (shutDownView) {
                         finish()
                     } else if (currentCallStatus === CallStatus.RECONNECTING ||
@@ -2223,7 +2465,12 @@ class CallActivity : CallBaseActivity() {
 
                 override fun onError(e: Throwable) {
                     Log.w(TAG, "Something went wrong when leaving the call", e)
-                    finish()
+                    if (switchToRoomToken.isNotEmpty() && !shutDownView) {
+                        M9CallLog.w(SWITCH_TAG, "leaving the old call failed, going on", e)
+                        continueSwitch()
+                    } else {
+                        finish()
+                    }
                 }
 
                 override fun onComplete() {
@@ -3372,6 +3619,50 @@ class CallActivity : CallBaseActivity() {
         /** First entry: any failure leaves. After a successful join: only [MAX_JOIN_FAILURES] failures in a row. */
         internal fun shouldLeaveOnJoinFailure(joinedOnce: Boolean, consecutiveFailures: Int): Boolean =
             !joinedOnce || consecutiveFailures >= MAX_JOIN_FAILURES
+
+        private const val SWITCH_TAG = "M9Switch"
+        private const val SWITCH_FALLBACK_MS = 5000L
+
+        internal enum class AddPersonMode { NOTHING, EXTEND_ONE_TO_ONE, ADD_IN_PLACE }
+
+        /** A 1:1 grows into a new extended room, a group gets the people in place; nobody picked = nothing. */
+        internal fun addPersonMode(oneToOne: Boolean, pickedCount: Int): AddPersonMode =
+            when {
+                pickedCount <= 0 -> AddPersonMode.NOTHING
+                oneToOne -> AddPersonMode.EXTEND_ONE_TO_ONE
+                else -> AddPersonMode.ADD_IN_PLACE
+            }
+
+        internal class GroupAdd(
+            val users: Array<String?>,
+            val groups: Array<String?>,
+            val emails: Array<String?>,
+            val circles: Array<String?>
+        )
+
+        /** Picked people sorted by source into the arrays the add-participants worker takes (anything else = user). */
+        internal fun groupAddPeople(picked: List<AutocompleteUser>): GroupAdd {
+            fun ids(vararg s: String): Array<String?> =
+                picked.filter { it.source?.lowercase() in s }.mapNotNull { it.id }.toTypedArray<String?>()
+            val other = setOf("groups", "emails", "circles")
+            return GroupAdd(
+                picked.filter { it.source?.lowercase() !in other }.mapNotNull { it.id }.toTypedArray<String?>(),
+                ids("groups"),
+                ids("emails"),
+                ids("circles")
+            )
+        }
+
+        /** A "switchto" is followed only for another room, once, and never while the call is being left. */
+        internal fun shouldSwitchTo(currentRoom: String?, pendingRoom: String, target: String, leaving: Boolean): Boolean =
+            target.isNotEmpty() && target != currentRoom && pendingRoom.isEmpty() && !leaving
+
+        /**
+         * How the new room is joined after a switch, as the iPhone does: a 1:1 that grew rings the NEW person (not
+         * silent) but never the old peer (silentFor), whoever joins first; any other switch is silent for everybody.
+         */
+        internal fun switchJoinParams(oneToOne: Boolean, peerUserId: String?): Pair<Boolean, List<String>> =
+            if (oneToOne && !peerUserId.isNullOrBlank()) Pair(false, listOf(peerUserId)) else Pair(true, emptyList())
 
         internal fun shouldRefreshRoomSession(callStatus: CallStatus?, refreshesDone: Int): Boolean =
             callStatus !== CallStatus.IN_CONVERSATION && refreshesDone < MAX_ROOM_JOIN_REFRESHES
