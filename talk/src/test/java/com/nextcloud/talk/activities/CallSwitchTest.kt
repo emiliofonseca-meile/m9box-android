@@ -54,4 +54,21 @@ class CallSwitchTest {
         assertEquals("2", body.roomType)
         assertEquals(listOf("iuri", "bia"), body.participants!!.users)
     }
+
+    @Test
+    fun pickedPeopleAreSortedBySourceForTheGroupWorker() {
+        val g = CallActivity.groupAddPeople(
+            listOf(
+                AutocompleteUser("ana", "Ana", "users"),
+                AutocompleteUser("devs", "Devs", "groups"),
+                AutocompleteUser("x@y.z", "X", "emails"),
+                AutocompleteUser("c1", "C", "circles"),
+                AutocompleteUser("bia", "Bia", null)
+            )
+        )
+        assertEquals(listOf("ana", "bia"), g.users.toList())
+        assertEquals(listOf("devs"), g.groups.toList())
+        assertEquals(listOf("x@y.z"), g.emails.toList())
+        assertEquals(listOf("c1"), g.circles.toList())
+    }
 }

@@ -2286,19 +2286,14 @@ class CallActivity : CallBaseActivity() {
             }
         } else {
             val bySource = picked.groupBy { it.source?.lowercase() }
-            fun ids(vararg s: String): Array<String?> =
-                picked.filter { it.source?.lowercase() in s }.mapNotNull { it.id }.toTypedArray<String?>()
+            val groupAdd = groupAddPeople(picked)
             val data = Data.Builder()
                 .putLong(BundleKeys.KEY_INTERNAL_USER_ID, conversationUser.id!!)
                 .putString(BundleKeys.KEY_TOKEN, oldToken)
-                .putStringArray(BundleKeys.KEY_SELECTED_GROUPS, ids("groups"))
-                .putStringArray(BundleKeys.KEY_SELECTED_EMAILS, ids("emails"))
-                .putStringArray(BundleKeys.KEY_SELECTED_CIRCLES, ids("circles"))
-                .putStringArray(
-                    BundleKeys.KEY_SELECTED_USERS,
-                    picked.filter { it.source?.lowercase() !in setOf("groups", "emails", "circles") }
-                        .mapNotNull { it.id }.toTypedArray<String?>()
-                )
+                .putStringArray(BundleKeys.KEY_SELECTED_GROUPS, groupAdd.groups)
+                .putStringArray(BundleKeys.KEY_SELECTED_EMAILS, groupAdd.emails)
+                .putStringArray(BundleKeys.KEY_SELECTED_CIRCLES, groupAdd.circles)
+                .putStringArray(BundleKeys.KEY_SELECTED_USERS, groupAdd.users)
                 .build()
             M9CallLog.i(SWITCH_TAG, "adding ${picked.size} to the group call in place (${bySource.keys})")
             val request = OneTimeWorkRequest.Builder(AddParticipantsToConversationWorker::class.java)
@@ -3629,6 +3624,26 @@ class CallActivity : CallBaseActivity() {
                 oneToOne -> AddPersonMode.EXTEND_ONE_TO_ONE
                 else -> AddPersonMode.ADD_IN_PLACE
             }
+
+        internal class GroupAdd(
+            val users: Array<String?>,
+            val groups: Array<String?>,
+            val emails: Array<String?>,
+            val circles: Array<String?>
+        )
+
+        /** Picked people sorted by source into the arrays the add-participants worker takes (anything else = user). */
+        internal fun groupAddPeople(picked: List<AutocompleteUser>): GroupAdd {
+            fun ids(vararg s: String): Array<String?> =
+                picked.filter { it.source?.lowercase() in s }.mapNotNull { it.id }.toTypedArray<String?>()
+            val other = setOf("groups", "emails", "circles")
+            return GroupAdd(
+                picked.filter { it.source?.lowercase() !in other }.mapNotNull { it.id }.toTypedArray<String?>(),
+                ids("groups"),
+                ids("emails"),
+                ids("circles")
+            )
+        }
 
         /** A "switchto" is followed only for another room, once, and never while the call is being left. */
         internal fun shouldSwitchTo(currentRoom: String?, pendingRoom: String, target: String, leaving: Boolean): Boolean =
