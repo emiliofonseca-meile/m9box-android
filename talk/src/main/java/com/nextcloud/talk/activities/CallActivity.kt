@@ -2181,6 +2181,8 @@ class CallActivity : CallBaseActivity() {
         } ?: run {
             isOneToOneConversation = false
         }
+        isIncomingCallFromNotification = false
+        binding!!.callConversationNameTextView.text = conversationName
         ApplicationWideCurrentRoomHolder.getInstance().session = ""
         ApplicationWideCurrentRoomHolder.getInstance().currentRoomToken = newToken
         callSession = null
