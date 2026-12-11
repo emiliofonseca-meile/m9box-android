@@ -24,6 +24,14 @@ object M9Diag {
     @Volatile
     var enabled = false
 
+    /**
+     * Test switch (call test build only): an empty file named force-<what> next to the log makes the code path
+     * [what] fail on purpose, so the fallbacks (floor, ring without the room) can be proven on an emulator.
+     */
+    fun forced(context: Context, what: String): Boolean =
+        enabled && runCatching { File(context.getExternalFilesDir(null) ?: context.filesDir, "force-$what").exists() }
+            .getOrDefault(false)
+
     @Synchronized
     fun log(context: Context, tag: String, message: String, error: Throwable? = null) {
         Log.w(tag, message, error)

@@ -117,6 +117,7 @@ object ConversasPush {
             .putString(BundleKeys.KEY_NOTIFICATION_CLEARTEXT_SUBJECT, rawJson)
             .putLong(BundleKeys.KEY_NOTIFICATION_USER_ID, user.id!!)
             .build()
+        Log.d(TAG, "handing the push to the Conversas worker for talk user ${user.id}")
         WorkManager.getInstance(context).enqueue(OneTimeWorkRequest.Builder(NotificationWorker::class.java).setInputData(data).forAccountOf(data).build())
         true
     }.onFailure { M9Diag.log(context, TAG, "handing the push to Conversas failed", it) }.getOrDefault(false)
@@ -127,7 +128,7 @@ object ConversasPush {
      */
     @JvmStatic
     fun presentCall(context: Context, accountName: String, rawJson: String): Boolean = presentOrFloor(
-        present = { present(context, accountName, rawJson) },
+        present = { !M9Diag.forced(context, "floor") && present(context, accountName, rawJson) },
         floor = {
             runCatching {
                 val account = ConversasNative.m9Account(context, accountName) ?: return@runCatching false

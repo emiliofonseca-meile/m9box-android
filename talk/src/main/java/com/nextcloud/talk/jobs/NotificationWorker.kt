@@ -440,6 +440,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         val conversation = try {
             runBlocking {
                 withTimeoutOrNull(ROOM_FETCH_TIMEOUT_MS) {
+                    if (M9Diag.forced(applicationContext, "noroom")) error("forced: no room")
                     chatNetworkDataSource?.getRoom(userBeingCalled, roomToken = pushMessage.id!!)
                 }
             }
