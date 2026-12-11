@@ -89,6 +89,7 @@ import com.nextcloud.talk.events.ConfigurationChangeEvent
 import com.nextcloud.talk.events.NetworkEvent
 import com.nextcloud.talk.events.ProximitySensorEvent
 import com.nextcloud.talk.events.WebSocketCommunicationEvent
+import com.nextcloud.talk.m9.M9VideoCaps
 import com.nextcloud.talk.models.ExternalSignalingServer
 import com.nextcloud.talk.models.domain.ConversationModel
 import com.nextcloud.talk.models.json.capabilities.CapabilitiesOverall
@@ -2281,15 +2282,12 @@ class CallActivity : CallBaseActivity() {
     }
 
     private fun startVideoCapture(isPortrait: Boolean) {
-        val (width, height) = if (isPortrait) {
-            WIDTH_4_TO_3_RATIO to HEIGHT_4_TO_3_RATIO
-        } else {
-            WIDTH_16_TO_9_RATIO to HEIGHT_16_TO_9_RATIO
-        }
+        // M9: smaller and slower capture on mobile data, same as before on Wi-Fi (see M9VideoCaps)
+        val caps = M9VideoCaps.forNetwork(M9VideoCaps.isCellular(this), isPortrait)
 
         videoCapturer?.let {
             it.stopCapture()
-            it.startCapture(width, height, FRAME_RATE)
+            it.startCapture(caps.width, caps.height, caps.fps)
         }
     }
 
@@ -3342,11 +3340,6 @@ class CallActivity : CallBaseActivity() {
         private const val MICROPHONE_VALUE_THRESHOLD = 20
         private const val MICROPHONE_VALUE_SLEEP: Long = 1000
 
-        private const val FRAME_RATE: Int = 30
-        private const val WIDTH_16_TO_9_RATIO: Int = 1280
-        private const val HEIGHT_16_TO_9_RATIO: Int = 720
-        private const val WIDTH_4_TO_3_RATIO: Int = 640
-        private const val HEIGHT_4_TO_3_RATIO: Int = 480
 
         private const val RATIO_4_TO_3 = "RATIO_4_TO_3"
         private const val RATIO_16_TO_9 = "RATIO_16_TO_9"
