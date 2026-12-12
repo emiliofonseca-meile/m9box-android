@@ -47,6 +47,23 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Link de reuniao m9box://call?host=..&token=.. (Chrome intent://, outros apps): sem tela, abre a conversa nativa.
+             Qualquer app pode registrar o esquema, entao o link e so uma dica (ver M9CallLink). -->
+        <activity
+            android:name="com.nextcloud.m9box.talk.M9LinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="m9box"
+                    android:host="call" />
+            </intent-filter>
+        </activity>
+
         <!-- Direct share (androidx.sharetarget): the app declares no share target, so this exported chooser service
              would serve nothing. -->
         <service

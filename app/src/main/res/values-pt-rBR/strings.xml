@@ -1476,4 +1476,6 @@
     <string name="call_unknown_caller">Alguém</string>
     <string name="call_answer">Atender</string>
     <string name="call_decline">Recusar</string>
+    <string name="m9box_call_link_no_account">Esta reunião é de uma conta que não está no app. Entre com essa conta no M9 Box e toque no link de novo.</string>
+    <string name="m9box_call_link_invalid">Este link de reunião não é válido.</string>
 </resources>

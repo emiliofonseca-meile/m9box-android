@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="m9box_call_link_no_account">This meeting belongs to an account that is not in the app. Sign in with that account in M9 Box and tap the link again.</string>
+    <string name="m9box_call_link_invalid">This meeting link is not valid.</string>
+</resources>

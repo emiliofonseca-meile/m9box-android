@@ -1,0 +1,87 @@
+/*
+ * M9 Box - Nextcloud client branded for M9 Box
+ * SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-only
+ */
+package com.nextcloud.m9box.talk
+
+import com.nextcloud.m9box.talk.M9CallLink.Pick
+import com.nextcloud.m9box.talk.M9CallLink.Room
+import com.nextcloud.talk.m9.M9Account
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class M9CallLinkTest {
+    private fun ok(raw: String) = M9CallLink.parse(raw)
+
+    @Test
+    fun parsesTheLink() {
+        assertEquals(M9CallLink.Link("box.a.com", "abc123XY"), ok("m9box://call?host=Box.A.com&token=abc123XY"))
+        assertEquals("box.a.com", ok("M9BOX://call?token=abcd&host=box.a.com&x=1")?.host)
+        assertEquals("box.a.com", ok("m9box://call/?host=box.a.com&token=abcd")?.host)
+    }
+
+    @Test
+    fun rejectsWhatIsNotAHintOfOurShape() {
+        listOf(
+            null, "", "https://call?host=box.a.com&token=abcd", "m9box://other?host=box.a.com&token=abcd",
+            "m9box://call", "m9box://call?host=box.a.com", "m9box://call?token=abcd",
+            "m9box://call?host=box.a.com&token=abc", // token curto
+            "m9box://call?host=box.a.com&token=abcd-efgh", // fora de [a-zA-Z0-9]
+            "m9box://call?host=box.a.com&token=" + "a".repeat(33),
+            "m9box://call?host=box.a.com/path&token=abcd", "m9box://call?host=box.a.com:8443&token=abcd",
+            "m9box://call?host=user@box.a.com&token=abcd", "m9box://call?host=-box.a.com&token=abcd",
+            "m9box://call?host=box..a.com&token=abcd", "m9box://call?host=&token=abcd",
+            "m9box://call?host=box.a.com&host=box.b.com&token=abcd", // repetido = ambíguo
+            "m9box://call/x?host=box.a.com&token=abcd", "m9box://call?host=box.a.com&token=%zz"
+        ).forEach { assertNull("deveria rejeitar: $it", M9CallLink.parse(it)) }
+    }
+
+    private fun acc(name: String, base: String) = M9Account("$name@x", base, name, name, "pw", null)
+    private val link = M9CallLink.Link("box.meile.com.br", "abcd")
+
+    @Test
+    fun exactHostWinsEvenIfAnotherAccountSeesTheRoom() {
+        val a = acc("a", "https://box.meile.com.br/")
+        val b = acc("b", "https://box.mav.com.br")
+        val probed = mutableListOf<String>()
+        val pick = M9CallLink.resolve(link, listOf(b, a)) { probed += it.userId; Room(true) }
+        assertEquals(Pick.Open(a, true), pick)
+        assertEquals(listOf("a"), probed) // never asked the others
+    }
+
+    @Test
+    fun exactHostWithoutVisibleRoomStillOpensTheChat() {
+        val a = acc("a", "https://box.meile.com.br")
+        assertEquals(Pick.Open(a, false), M9CallLink.resolve(link, listOf(a)) { null })
+    }
+
+    @Test
+    fun aliasProbesEachAccountOwnServerAndTheFirstThatSeesTheRoomWins() {
+        val a = acc("a", "https://box.other.com")
+        val b = acc("b", "https://box.mav.com.br")
+        val c = acc("c", "https://box.third.com")
+        val probed = mutableListOf<String>()
+        val pick = M9CallLink.resolve(link, listOf(a, b, c)) { probed += it.userId; if (it.userId == "b") Room(false) else null }
+        assertEquals(Pick.Open(b, false), pick)
+        assertEquals(listOf("a", "b"), probed)
+    }
+
+    @Test
+    fun aliasWithNoAccountSeeingTheRoomIsNoAccountAndNeverTheLinkHost() {
+        val all = listOf(acc("a", "https://box.other.com"), acc("b", "https://box.mav.com.br"))
+        val probed = mutableListOf<String>()
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, all) { probed += it.baseUrl; null })
+        assertEquals(2, probed.size) // at most one probe per logged-in account
+        assertTrue(probed.none { "meile" in it })
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, emptyList()) { Room(true) })
+    }
+
+    @Test
+    fun hostLookalikesDoNotCountAsExact() {
+        val evil = acc("e", "https://box.meile.com.br.evil.com")
+        assertEquals(null, M9CallLink.hostOf("not a url"))
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, listOf(evil)) { null })
+    }
+}

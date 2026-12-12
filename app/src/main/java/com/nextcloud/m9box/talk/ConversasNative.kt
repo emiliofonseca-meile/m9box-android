@@ -129,17 +129,7 @@ object ConversasNative {
             val target = pickNotificationTarget(talkUserId, ref, all, currentAccountName(ctx))
                 ?: return@runCatching Result.FAILED
             if (!kotlinx.coroutines.runBlocking { ConversasGates.check(ctx, target.accountName) }) return@runCatching Result.UNAVAILABLE
-            // the Talk screens close when the app is on another account (BaseActivity): move the app first
-            manager.setCurrentOwnCloudAccount(target.accountName)
-            val talkUser = bridge.ensure(target, all)
-            val token = source.getStringExtra(BundleKeys.KEY_ROOM_TOKEN)
-            val next = Intent(activity, if (token != null) ChatActivity::class.java else ConversationsListActivity::class.java)
-            source.extras?.let { next.putExtras(it) }
-            next.putExtra(BundleKeys.KEY_INTERNAL_USER_ID, talkUser.id)
-            // CLEAR_TOP alone recreates an existing instance. With SINGLE_TOP it would be reused through onNewIntent, which
-            // keeps the room and the user of the old screen: the tap on a push of account B never opened B's chat.
-            next.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            activity.startActivity(next)
+            startTalk(activity, manager, bridge, target, all, source.extras)
             Result.OPENED
         }.onFailure { Log.e(TAG, "opening from a notification failed", it) }.getOrDefault(Result.FAILED)
         val message = when (result) {
@@ -149,6 +139,87 @@ object ConversasNative {
         }
         activity.runOnUiThread { Toast.makeText(activity, message, Toast.LENGTH_LONG).show() }
     }
+
+    /**
+     * Torna [target] a conta atual do app e do Talk e abre a conversa do KEY_ROOM_TOKEN de [extras] (ou a lista). Chamar
+     * só depois do portão de plano.
+     */
+    private fun startTalk(
+        activity: android.app.Activity,
+        manager: UserAccountManagerImpl,
+        bridge: TalkAccountBridge,
+        target: M9Account,
+        all: List<M9Account>,
+        extras: android.os.Bundle?
+    ) {
+        // the Talk screens close when the app is on another account (BaseActivity): move the app first
+        manager.setCurrentOwnCloudAccount(target.accountName)
+        val talkUser = bridge.ensure(target, all)
+        val token = extras?.getString(BundleKeys.KEY_ROOM_TOKEN)
+        val next = Intent(activity, if (token != null) ChatActivity::class.java else ConversationsListActivity::class.java)
+        extras?.let { next.putExtras(it) }
+        next.putExtra(BundleKeys.KEY_INTERNAL_USER_ID, talkUser.id)
+        // CLEAR_TOP alone recreates an existing instance. With SINGLE_TOP it would be reused through onNewIntent, which
+        // keeps the room and the user of the old screen: the tap on a push of account B never opened B's chat.
+        next.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+        activity.startActivity(next)
+    }
+
+    /**
+     * Link m9box://call?host=..&token=.. ([M9LinkActivity]): resolve a conta ENTRE as logadas ([M9CallLink.resolve]),
+     * aplica o portão de plano e abre a conversa nativa; com chamada em andamento (e chamada nativa ligada) entra nela
+     * pelo mesmo caminho do botão de entrar. Nunca WebView nem navegador. Bloqueia (rede): fora da thread principal.
+     */
+    internal fun openCallLink(activity: android.app.Activity, raw: String?) {
+        val ctx = activity.applicationContext
+        val link = M9CallLink.parse(raw)
+        val message = if (link == null) {
+            R.string.m9box_call_link_invalid
+        } else runCatching {
+            val manager = UserAccountManagerImpl.fromContext(ctx)
+            val all = manager.allUsers.map { it.toPlatformAccount() }.mapNotNull { toM9Account(ctx, it) }
+            when (val pick = M9CallLink.resolve(link, all) { probeRoom(it, link.token) }) {
+                M9CallLink.Pick.NoAccount -> R.string.m9box_call_link_no_account
+                is M9CallLink.Pick.Open -> {
+                    val target = pick.account
+                    if (!kotlinx.coroutines.runBlocking { ConversasGates.check(ctx, target.accountName) }) {
+                        R.string.m9box_talk_unavailable
+                    } else {
+                        val extras = android.os.Bundle().apply {
+                            putString(BundleKeys.KEY_ROOM_TOKEN, link.token)
+                            if (pick.hasCall && M9Host.nativeCalls) putBoolean(BundleKeys.KEY_START_CALL_AFTER_ROOM_SWITCH, true)
+                        }
+                        startTalk(activity, manager, TalkAccountBridge(), target, all, extras)
+                        return
+                    }
+                }
+            }
+        }.onFailure { Log.e(TAG, "opening a call link failed", it) }.getOrDefault(R.string.m9box_talk_open_failed)
+        activity.runOnUiThread { Toast.makeText(activity, message, Toast.LENGTH_LONG).show() }
+    }
+
+    /**
+     * GET da sala no servidor da PRÓPRIA conta com as credenciais dela (nunca o host do link). Sem redirecionamento
+     * (a credencial não sai do servidor da conta) e com prazo curto. null = a conta não vê a sala.
+     */
+    private fun probeRoom(account: M9Account, token: String): M9CallLink.Room? = runCatching {
+        val url = java.net.URL("${account.normalizedBaseUrl}/ocs/v2.php/apps/spreed/api/v4/room/$token?format=json")
+        val c = url.openConnection() as java.net.HttpURLConnection
+        try {
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 4000
+            c.readTimeout = 4000
+            c.setRequestProperty("OCS-APIRequest", "true")
+            c.setRequestProperty("Accept", "application/json")
+            val basic = android.util.Base64.encodeToString("${account.loginName}:${account.password}".toByteArray(), android.util.Base64.NO_WRAP)
+            c.setRequestProperty("Authorization", "Basic $basic")
+            if (c.responseCode != 200) return@runCatching null
+            val data = org.json.JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getJSONObject("ocs").getJSONObject("data")
+            M9CallLink.Room(data.optBoolean("hasCall", false))
+        } finally {
+            c.disconnect()
+        }
+    }.getOrNull()
 
     /**
      * A conta que a notificação nomeia. Nomeou um usuário do Talk (id != 0) e a linha sumiu ou a conta saiu do app:

@@ -167,7 +167,7 @@ android {
 
             // M9 Box: call test build. Same R8 and flags as the store build (initWith release), but with the native
             // call turned on (src/m9CallsTest/res) and the call service kept in the manifest (src/callsTest).
-            // Never uploaded to a store track by itself: versionName 1.0.14-calls2 / versionCode 18 are set in
+            // Never uploaded to a store track by itself: versionName 1.0.14-calls3 / versionCode 20 are set in
             // androidComponents below, and the store variant (m9boxRelease) does not read any of this.
             create("callsTest") {
                 initWith(getByName("release"))
@@ -311,8 +311,8 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("callsTest").withFlavor("default" to "m9box")) { variant ->
         variant.outputs.forEach {
-            it.versionName.set("1.0.14-calls2")
-            it.versionCode.set(19)
+            it.versionName.set("1.0.14-calls3")
+            it.versionCode.set(20)
         }
     }
 }
