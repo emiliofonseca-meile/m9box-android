@@ -169,8 +169,9 @@ object ConversasNative {
      * Link m9box://call?host=..&token=.. ([M9LinkActivity]): resolve a conta ENTRE as logadas ([M9CallLink.resolve]),
      * aplica o portão de plano e abre a conversa nativa; com chamada em andamento (e chamada nativa ligada) entra nela
      * pelo mesmo caminho do botão de entrar. Nunca WebView nem navegador. Bloqueia (rede): fora da thread principal.
+     * Devolve o texto a mostrar quando NÃO abriu a conversa (a [M9LinkActivity] o mostra num diálogo), ou null.
      */
-    internal fun openCallLink(activity: android.app.Activity, raw: String?) {
+    internal fun openCallLink(activity: android.app.Activity, raw: String?): Int? {
         val ctx = activity.applicationContext
         val link = M9CallLink.parse(raw)
         val message = if (link == null) {
@@ -190,12 +191,12 @@ object ConversasNative {
                             if (pick.hasCall && M9Host.nativeCalls) putBoolean(BundleKeys.KEY_START_CALL_AFTER_ROOM_SWITCH, true)
                         }
                         startTalk(activity, manager, TalkAccountBridge(), target, all, extras)
-                        return
+                        return null
                     }
                 }
             }
         }.onFailure { Log.e(TAG, "opening a call link failed", it) }.getOrDefault(R.string.m9box_talk_open_failed)
-        activity.runOnUiThread { Toast.makeText(activity, message, Toast.LENGTH_LONG).show() }
+        return message
     }
 
     /**
