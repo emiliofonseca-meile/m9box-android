@@ -1122,6 +1122,12 @@ class CallActivity : CallBaseActivity() {
         stopCallingSound()
         basicInitialization()
         initViews()
+        if (joinMutedCameraOff) {
+            // M9 link: nothing toggled on purpose, so show the real state; the saved preferences stay as they were
+            binding!!.microphoneButton.setImageResource(R.drawable.ic_mic_off_white_24px)
+            binding!!.cameraButton.setImageResource(R.drawable.ic_videocam_off_white_24px)
+            M9CallLog.i(TAG, "joined from a link: microphone muted, camera off")
+        }
         // updateSelfVideoViewPosition(true)
         checkRecordingConsentAndInitiateCall()
 
