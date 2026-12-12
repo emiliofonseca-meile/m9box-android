@@ -270,6 +270,7 @@ class CallActivity : CallBaseActivity() {
     private val peerConnectionWrapperList: MutableList<PeerConnectionWrapper> = ArrayList()
     private var videoOn = false
     private var microphoneOn = false
+    private var joinMutedCameraOff = false
     var isVoiceOnlyCall = false
     private var isCallWithoutNotification = false
     private var isIncomingCallFromNotification = false
@@ -635,6 +636,7 @@ class CallActivity : CallBaseActivity() {
         conversationPassword = extras.getString(KEY_CONVERSATION_PASSWORD, "")
         conversationName = extras.getString(KEY_CONVERSATION_NAME, "")
         isVoiceOnlyCall = extras.getBoolean(KEY_CALL_VOICE_ONLY, false)
+        joinMutedCameraOff = extras.getBoolean(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF, false)
         isCallWithoutNotification = extras.getBoolean(KEY_CALL_WITHOUT_NOTIFICATION, false)
         canPublishAudioStream = extras.getBoolean(KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_AUDIO)
         canPublishVideoStream = extras.getBoolean(KEY_PARTICIPANT_PERMISSION_CAN_PUBLISH_VIDEO)
@@ -1125,7 +1127,7 @@ class CallActivity : CallBaseActivity() {
 
         if (permissionUtil!!.isMicrophonePermissionGranted()) {
             CallForegroundService.start(applicationContext, conversationName, intent.extras)
-            if (!microphoneOn && !appPreferences.callMicrophoneMuted) {
+            if (!microphoneOn && !appPreferences.callMicrophoneMuted && !joinMutedCameraOff) {
                 onMicrophoneClick()
             }
         }
@@ -1135,7 +1137,7 @@ class CallActivity : CallBaseActivity() {
         } else if (permissionUtil!!.isCameraPermissionGranted()) {
             binding!!.selfVideoViewWrapper.visibility = View.VISIBLE
             // M9: a video call answered from the heads-up notification also starts with the camera on
-            if (!videoOn) {
+            if (!videoOn && !joinMutedCameraOff) {
                 onCameraClick()
             }
             if (cameraEnumerator!!.deviceNames.isEmpty()) {

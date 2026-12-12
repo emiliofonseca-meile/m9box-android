@@ -16,13 +16,29 @@ import java.net.URLDecoder
 object M9CallLink {
     data class Link(val host: String, val token: String)
 
-    /** O que o servidor da conta diz da sala; null = a conta não vê a sala (ou o servidor não respondeu). */
+    /** A conta vê a sala; [hasCall] = chamada em andamento. */
     data class Room(val hasCall: Boolean)
+
+    /** Resposta de UMA consulta: viu a sala, o servidor respondeu 403/404, ou não respondeu (timeout, offline, 5xx...). */
+    sealed interface Probe {
+        data class Seen(val room: Room) : Probe
+        object NotFound : Probe
+        object Unreachable : Probe
+    }
 
     sealed interface Pick {
         data class Open(val account: M9Account, val hasCall: Boolean) : Pick
+        /** Os servidores responderam e nenhuma conta vê a sala, ou não há conta nenhuma. */
         object NoAccount : Pick
+        /** Conta do host exato: o servidor dela respondeu que a sala não existe / é proibida. */
+        object NotFound : Pick
+        /** Nenhum servidor respondeu (rede) e nenhuma conta viu a sala. */
+        object Unreachable : Pick
     }
+
+    const val MAX_ACCOUNTS = 8
+    const val BUDGET_MS = 10_000L
+    const val PROBE_MS = 4_000
 
     private val HOST = Regex("^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$")
     private val TOKEN = Regex("^[a-zA-Z0-9]{4,32}$")
@@ -50,17 +66,37 @@ object M9CallLink {
     fun hostOf(baseUrl: String): String? = runCatching { URI(baseUrl.trim()).host?.lowercase() }.getOrNull()
 
     /**
-     * Conta do link: a do host exato (a primeira que vê a sala; sem nenhuma que a veja, a primeira do host, que abre só
-     * o chat). Sem host exato (alias, ex. box.meile.com.br -> box.mav.com.br): consulta o servidor PRÓPRIO de cada conta
-     * logada, na ordem, e a primeira que vê a sala ganha; nenhuma = NoAccount. Limite: no máximo uma consulta por conta.
+     * Conta do link: a do host exato; sem host exato (alias, ex. box.meile.com.br -> box.mav.com.br), consulta o servidor
+     * PRÓPRIO de cada conta logada, na ordem, e a primeira que vê a sala ganha. Limites: no máximo [MAX_ACCOUNTS] contas e
+     * [BUDGET_MS] de relógio no total; [probe] recebe o prazo (ms) que ainda cabe. Ninguém viu a sala: host exato com
+     * resposta 403/404 = NotFound; qualquer consulta sem resposta = Unreachable (tentar de novo resolve); senão NoAccount.
      */
-    fun resolve(link: Link, accounts: List<M9Account>, probe: (M9Account) -> Room?): Pick {
+    fun resolve(
+        link: Link,
+        accounts: List<M9Account>,
+        clock: () -> Long = System::currentTimeMillis,
+        probe: (M9Account, Int) -> Probe
+    ): Pick {
         val exact = accounts.filter { hostOf(it.baseUrl) == link.host }
-        if (exact.isNotEmpty()) {
-            exact.forEach { a -> probe(a)?.let { return Pick.Open(a, it.hasCall) } }
-            return Pick.Open(exact.first(), false)
+        val candidates = (exact.ifEmpty { accounts }).take(MAX_ACCOUNTS)
+        val start = clock()
+        var unreachable = false
+        var notFound = false
+        for (a in candidates) {
+            val left = BUDGET_MS - (clock() - start)
+            if (left < MIN_PROBE_MS) { unreachable = true; break }
+            when (val r = probe(a, minOf(left, PROBE_MS.toLong()).toInt())) {
+                is Probe.Seen -> return Pick.Open(a, r.room.hasCall)
+                Probe.NotFound -> notFound = true
+                Probe.Unreachable -> unreachable = true
+            }
         }
-        accounts.forEach { a -> probe(a)?.let { return Pick.Open(a, it.hasCall) } }
-        return Pick.NoAccount
+        return when {
+            unreachable -> Pick.Unreachable
+            exact.isNotEmpty() && notFound -> Pick.NotFound
+            else -> Pick.NoAccount
+        }
     }
+
+    private const val MIN_PROBE_MS = 500
 }

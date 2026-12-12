@@ -41,20 +41,35 @@ class M9CallLinkTest {
     private fun acc(name: String, base: String) = M9Account("$name@x", base, name, name, "pw", null)
     private val link = M9CallLink.Link("box.meile.com.br", "abcd")
 
+    private val seen = M9CallLink.Probe.Seen(Room(true))
+    private val none = M9CallLink.Probe.NotFound
+    private val down = M9CallLink.Probe.Unreachable
+
     @Test
     fun exactHostWinsEvenIfAnotherAccountSeesTheRoom() {
         val a = acc("a", "https://box.meile.com.br/")
         val b = acc("b", "https://box.mav.com.br")
         val probed = mutableListOf<String>()
-        val pick = M9CallLink.resolve(link, listOf(b, a)) { probed += it.userId; Room(true) }
+        val pick = M9CallLink.resolve(link, listOf(b, a)) { x, _ -> probed += x.userId; seen }
         assertEquals(Pick.Open(a, true), pick)
         assertEquals(listOf("a"), probed) // never asked the others
     }
 
     @Test
-    fun exactHostWithoutVisibleRoomStillOpensTheChat() {
+    fun exactHostThatAnswersNotFoundIsNotFoundAndNeverOpensTheChat() {
         val a = acc("a", "https://box.meile.com.br")
-        assertEquals(Pick.Open(a, false), M9CallLink.resolve(link, listOf(a)) { null })
+        assertEquals(Pick.NotFound, M9CallLink.resolve(link, listOf(a)) { _, _ -> none })
+        // another account that does see the room is still preferred over the not found of the first exact one
+        val a2 = acc("a2", "https://box.meile.com.br")
+        assertEquals(Pick.Open(a2, true), M9CallLink.resolve(link, listOf(a, a2)) { x, _ -> if (x === a) none else seen })
+    }
+
+    @Test
+    fun exactHostUnreachableIsUnreachableNotNotFound() {
+        val a = acc("a", "https://box.meile.com.br")
+        assertEquals(Pick.Unreachable, M9CallLink.resolve(link, listOf(a)) { _, _ -> down })
+        val a2 = acc("a2", "https://box.meile.com.br")
+        assertEquals(Pick.Unreachable, M9CallLink.resolve(link, listOf(a, a2)) { x, _ -> if (x === a) none else down })
     }
 
     @Test
@@ -63,25 +78,65 @@ class M9CallLinkTest {
         val b = acc("b", "https://box.mav.com.br")
         val c = acc("c", "https://box.third.com")
         val probed = mutableListOf<String>()
-        val pick = M9CallLink.resolve(link, listOf(a, b, c)) { probed += it.userId; if (it.userId == "b") Room(false) else null }
+        val pick = M9CallLink.resolve(link, listOf(a, b, c)) { x, _ ->
+            probed += x.userId
+            if (x.userId == "b") M9CallLink.Probe.Seen(Room(false)) else none
+        }
         assertEquals(Pick.Open(b, false), pick)
         assertEquals(listOf("a", "b"), probed)
     }
 
     @Test
-    fun aliasWithNoAccountSeeingTheRoomIsNoAccountAndNeverTheLinkHost() {
+    fun aliasWithServersAnsweringNoRoomIsNoAccountAndNeverTheLinkHost() {
         val all = listOf(acc("a", "https://box.other.com"), acc("b", "https://box.mav.com.br"))
         val probed = mutableListOf<String>()
-        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, all) { probed += it.baseUrl; null })
-        assertEquals(2, probed.size) // at most one probe per logged-in account
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, all) { x, _ -> probed += x.baseUrl; none })
+        assertEquals(2, probed.size)
         assertTrue(probed.none { "meile" in it })
-        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, emptyList()) { Room(true) })
+    }
+
+    @Test
+    fun noAccountAtAllIsNoAccountWithoutAnyProbe() {
+        var calls = 0
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, emptyList()) { _, _ -> calls++; seen })
+        assertEquals(0, calls)
+    }
+
+    @Test
+    fun aliasWithEveryServerDownIsUnreachableAndOneDownAmongNotFoundsStillIs() {
+        val all = listOf(acc("a", "https://box.other.com"), acc("b", "https://box.mav.com.br"))
+        assertEquals(Pick.Unreachable, M9CallLink.resolve(link, all) { _, _ -> down })
+        assertEquals(Pick.Unreachable, M9CallLink.resolve(link, all) { x, _ -> if (x.userId == "a") none else down })
+        // a later account that sees the room wins over an earlier unreachable one
+        assertEquals(Pick.Open(all[1], true), M9CallLink.resolve(link, all) { x, _ -> if (x.userId == "a") down else seen })
+    }
+
+    @Test
+    fun aliasProbeIsCappedAtEightAccounts() {
+        val all = (1..12).map { acc("u$it", "https://box$it.other.com") }
+        var calls = 0
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, all) { _, _ -> calls++; none })
+        assertEquals(8, calls)
+        // the 9th account is never reached, even if it would see the room
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, all) { x, _ -> if (x.userId == "u9") seen else none })
+    }
+
+    @Test
+    fun wallTimeIsBoundedAndEachProbeGetsOnlyWhatIsLeft() {
+        val all = (1..8).map { acc("u$it", "https://box$it.other.com") }
+        var now = 0L
+        val granted = mutableListOf<Int>()
+        // every probe burns all of its timeout
+        val pick = M9CallLink.resolve(link, all, { now }) { _, ms -> granted += ms; now += ms; down }
+        assertEquals(Pick.Unreachable, pick)
+        assertEquals(listOf(4000, 4000, 2000), granted) // 10 s budget: the 4th account is never asked
+        assertTrue(now <= M9CallLink.BUDGET_MS)
     }
 
     @Test
     fun hostLookalikesDoNotCountAsExact() {
         val evil = acc("e", "https://box.meile.com.br.evil.com")
         assertEquals(null, M9CallLink.hostOf("not a url"))
-        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, listOf(evil)) { null })
+        assertEquals(Pick.NoAccount, M9CallLink.resolve(link, listOf(evil)) { _, _ -> none })
     }
 }

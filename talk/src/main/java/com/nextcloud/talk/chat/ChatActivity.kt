@@ -379,6 +379,8 @@ class ChatActivity :
     var pullChatMessagesPending = false
     var startCallFromNotification: Boolean = false
     var startCallFromRoomSwitch: Boolean = false
+    private var joinCallMuted: Boolean = false
+    private var restoredFromState: Boolean = false
 
     var voiceOnly: Boolean = true
     var focusInput: Boolean = false
@@ -565,6 +567,7 @@ class ChatActivity :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        restoredFromState = savedInstanceState != null
         NextcloudTalkApplication.sharedApplication!!.componentApplication.inject(this)
 
         binding = ActivityChatBinding.inflate(layoutInflater)
@@ -1337,6 +1340,7 @@ class ChatActivity :
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        restoredFromState = false
         val extras: Bundle? = intent.extras
 
         val requestedRoomSwitch = extras?.getBoolean(KEY_SWITCH_TO_ROOM, false) == true
@@ -1377,7 +1381,12 @@ class ChatActivity :
         }
 
         startCallFromNotification = extras?.getBoolean(BundleKeys.KEY_FROM_NOTIFICATION_START_CALL, false) == true
-        startCallFromRoomSwitch = extras?.getBoolean(KEY_START_CALL_AFTER_ROOM_SWITCH, false) == true
+        // M9: a recreation (rotation, process death) never starts the call again: the start is consumed once
+        startCallFromRoomSwitch = !restoredFromState &&
+            extras?.getBoolean(KEY_START_CALL_AFTER_ROOM_SWITCH, false) == true
+        joinCallMuted = startCallFromRoomSwitch && extras?.getBoolean(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF, false) == true
+        intent.removeExtra(KEY_START_CALL_AFTER_ROOM_SWITCH)
+        intent.removeExtra(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF)
 
         voiceOnly = extras?.getBoolean(KEY_CALL_VOICE_ONLY, false) == true
 
@@ -1695,7 +1704,10 @@ class ChatActivity :
 
                     if (startCallFromRoomSwitch) {
                         startCallFromRoomSwitch = false
-                        startACall(voiceOnly, true)
+                        val muted = joinCallMuted
+                        joinCallMuted = false
+                        // M9 link: only joins a call that is still going and needs no recording consent; otherwise the chat stays
+                        if (!muted || canJoinLinkCall(currentConversation)) startACall(voiceOnly, true, muted)
                     }
                 }
 
@@ -3439,7 +3451,16 @@ class ChatActivity :
         Log.d(TAG, "search-nav: $message")
     }
 
-    private fun startACall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean) {
+    private fun canJoinLinkCall(conversation: ConversationModel?): Boolean {
+        if (conversation?.hasCall != true) return false
+        return when (CapabilitiesUtil.getRecordingConsentType(spreedCapabilities)) {
+            CapabilitiesUtil.RECORDING_CONSENT_NOT_REQUIRED -> true
+            CapabilitiesUtil.RECORDING_CONSENT_DEPEND_ON_CONVERSATION -> conversation.recordingConsentRequired != 1
+            else -> false
+        }
+    }
+
+    private fun startACall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean, joinMuted: Boolean = false) {
         // M9: with the call key off there is no call at all (no web page either); say so instead of doing nothing
         if (!M9Host.nativeCalls) {
             Log.w(TAG, "a call was asked for while calls are off")
@@ -3457,7 +3478,7 @@ class ChatActivity :
                     Snackbar.make(binding.root, R.string.startCallForbidden, Snackbar.LENGTH_LONG).show()
                 } else {
                     ApplicationWideCurrentRoomHolder.getInstance().isDialing = true
-                    val callIntent = getIntentForCall(isVoiceOnlyCall, callWithoutNotification)
+                    val callIntent = getIntentForCall(isVoiceOnlyCall, callWithoutNotification, joinMuted)
                     if (callIntent != null) {
                         startActivity(callIntent)
                     } else {
@@ -3477,7 +3498,7 @@ class ChatActivity :
         Snackbar.make(binding.root, R.string.m9_call_start_failed, Snackbar.LENGTH_LONG).show()
     }
 
-    private fun getIntentForCall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean): Intent? {
+    private fun getIntentForCall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean, joinMuted: Boolean = false): Intent? {
         currentConversation?.let {
             val bundle = Bundle()
             bundle.putString(KEY_ROOM_TOKEN, roomToken)
@@ -3503,6 +3524,9 @@ class ChatActivity :
             }
             if (callWithoutNotification) {
                 bundle.putBoolean(BundleKeys.KEY_CALL_WITHOUT_NOTIFICATION, true)
+            }
+            if (joinMuted) {
+                bundle.putBoolean(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF, true)
             }
 
             if (it.objectType == ConversationEnums.ObjectType.ROOM) {

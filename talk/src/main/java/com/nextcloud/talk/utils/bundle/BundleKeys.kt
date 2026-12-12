@@ -69,6 +69,8 @@ object BundleKeys {
     const val KEY_IS_MODERATOR = "KEY_IS_MODERATOR"
     const val KEY_SWITCH_TO_ROOM = "KEY_SWITCH_TO_ROOM"
     const val KEY_START_CALL_AFTER_ROOM_SWITCH = "KEY_START_CALL_AFTER_ROOM_SWITCH"
+    // M9: call joined from an m9box://call link: microphone muted and camera off, saved preferences untouched
+    const val KEY_JOIN_MUTED_CAMERA_OFF = "KEY_JOIN_MUTED_CAMERA_OFF"
     const val KEY_IS_BREAKOUT_ROOM = "KEY_IS_BREAKOUT_ROOM"
     const val KEY_NOTIFICATION_RESTRICT_DELETION = "KEY_NOTIFICATION_RESTRICT_DELETION"
     const val KEY_DISMISS_RECORDING_URL = "KEY_DISMISS_RECORDING_URL"

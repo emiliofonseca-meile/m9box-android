@@ -16,12 +16,17 @@ import com.owncloud.android.R
 class M9LinkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // restored after process death: the link already ran (or died with the process); never run it a second time
+        if (savedInstanceState != null) {
+            finish()
+            return
+        }
         val raw = intent?.dataString
         Thread {
             val message = runCatching { ConversasNative.openCallLink(this, raw) }.getOrDefault(R.string.m9box_talk_open_failed)
             // a toast would be killed here: with no screen of the app up, Android drops it. A dialog keeps the screen.
             runOnUiThread {
-                if (message == null || isFinishing) {
+                if (message == null || isFinishing || isDestroyed) {
                     finish()
                 } else {
                     AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)

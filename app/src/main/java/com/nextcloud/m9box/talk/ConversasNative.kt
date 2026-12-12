@@ -179,8 +179,10 @@ object ConversasNative {
         } else runCatching {
             val manager = UserAccountManagerImpl.fromContext(ctx)
             val all = manager.allUsers.map { it.toPlatformAccount() }.mapNotNull { toM9Account(ctx, it) }
-            when (val pick = M9CallLink.resolve(link, all) { probeRoom(it, link.token) }) {
+            when (val pick = M9CallLink.resolve(link, all) { account, ms -> probeRoom(account, link.token, ms) }) {
                 M9CallLink.Pick.NoAccount -> R.string.m9box_call_link_no_account
+                M9CallLink.Pick.NotFound -> R.string.m9box_call_link_not_found
+                M9CallLink.Pick.Unreachable -> R.string.m9box_call_link_unreachable
                 is M9CallLink.Pick.Open -> {
                     val target = pick.account
                     if (!kotlinx.coroutines.runBlocking { ConversasGates.check(ctx, target.accountName) }) {
@@ -188,7 +190,11 @@ object ConversasNative {
                     } else {
                         val extras = android.os.Bundle().apply {
                             putString(BundleKeys.KEY_ROOM_TOKEN, link.token)
-                            if (pick.hasCall && M9Host.nativeCalls) putBoolean(BundleKeys.KEY_START_CALL_AFTER_ROOM_SWITCH, true)
+                            // join muted, camera off; ChatActivity re-checks hasCall and recording consent before it starts anything
+                            if (pick.hasCall && M9Host.nativeCalls) {
+                                putBoolean(BundleKeys.KEY_START_CALL_AFTER_ROOM_SWITCH, true)
+                                putBoolean(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF, true)
+                            }
                         }
                         startTalk(activity, manager, TalkAccountBridge(), target, all, extras)
                         return null
@@ -201,26 +207,32 @@ object ConversasNative {
 
     /**
      * GET da sala no servidor da PRÓPRIA conta com as credenciais dela (nunca o host do link). Sem redirecionamento
-     * (a credencial não sai do servidor da conta) e com prazo curto. null = a conta não vê a sala.
+     * (a credencial não sai do servidor da conta) e com prazo de [timeoutMs] (conexão + leitura). 200 = viu a sala;
+     * 403/404 = o servidor respondeu que não; o resto (timeout, offline, 5xx, 401) = sem resposta útil.
      */
-    private fun probeRoom(account: M9Account, token: String): M9CallLink.Room? = runCatching {
+    private fun probeRoom(account: M9Account, token: String, timeoutMs: Int): M9CallLink.Probe = runCatching {
         val url = java.net.URL("${account.normalizedBaseUrl}/ocs/v2.php/apps/spreed/api/v4/room/$token?format=json")
         val c = url.openConnection() as java.net.HttpURLConnection
         try {
             c.instanceFollowRedirects = false
-            c.connectTimeout = 4000
-            c.readTimeout = 4000
+            c.connectTimeout = timeoutMs / 2
+            c.readTimeout = timeoutMs / 2
             c.setRequestProperty("OCS-APIRequest", "true")
             c.setRequestProperty("Accept", "application/json")
             val basic = android.util.Base64.encodeToString("${account.loginName}:${account.password}".toByteArray(), android.util.Base64.NO_WRAP)
             c.setRequestProperty("Authorization", "Basic $basic")
-            if (c.responseCode != 200) return@runCatching null
-            val data = org.json.JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getJSONObject("ocs").getJSONObject("data")
-            M9CallLink.Room(data.optBoolean("hasCall", false))
+            when (c.responseCode) {
+                200 -> {
+                    val data = org.json.JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getJSONObject("ocs").getJSONObject("data")
+                    M9CallLink.Probe.Seen(M9CallLink.Room(data.optBoolean("hasCall", false)))
+                }
+                403, 404 -> M9CallLink.Probe.NotFound
+                else -> M9CallLink.Probe.Unreachable
+            }
         } finally {
             c.disconnect()
         }
-    }.getOrNull()
+    }.getOrDefault(M9CallLink.Probe.Unreachable)
 
     /**
      * A conta que a notificação nomeia. Nomeou um usuário do Talk (id != 0) e a linha sumiu ou a conta saiu do app:
