@@ -16,6 +16,7 @@ package com.nextcloud.talk.chat
 
 import com.nextcloud.talk.m9.forAccountOf
 import com.nextcloud.talk.m9.M9Host
+import com.nextcloud.talk.m9.M9LinkJoin
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -3451,14 +3452,11 @@ class ChatActivity :
         Log.d(TAG, "search-nav: $message")
     }
 
-    private fun canJoinLinkCall(conversation: ConversationModel?): Boolean {
-        if (conversation?.hasCall != true) return false
-        return when (CapabilitiesUtil.getRecordingConsentType(spreedCapabilities)) {
-            CapabilitiesUtil.RECORDING_CONSENT_NOT_REQUIRED -> true
-            CapabilitiesUtil.RECORDING_CONSENT_DEPEND_ON_CONVERSATION -> conversation.recordingConsentRequired != 1
-            else -> false
-        }
-    }
+    private fun canJoinLinkCall(conversation: ConversationModel?): Boolean = M9LinkJoin.canAutoJoin(
+        conversation?.hasCall,
+        CapabilitiesUtil.getRecordingConsentType(spreedCapabilities),
+        conversation?.recordingConsentRequired ?: 0
+    )
 
     private fun startACall(isVoiceOnlyCall: Boolean, callWithoutNotification: Boolean, joinMuted: Boolean = false) {
         // M9: with the call key off there is no call at all (no web page either); say so instead of doing nothing

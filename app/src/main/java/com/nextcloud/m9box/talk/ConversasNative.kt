@@ -179,7 +179,7 @@ object ConversasNative {
         } else runCatching {
             val manager = UserAccountManagerImpl.fromContext(ctx)
             val all = manager.allUsers.map { it.toPlatformAccount() }.mapNotNull { toM9Account(ctx, it) }
-            when (val pick = M9CallLink.resolve(link, all) { account, ms -> probeRoom(account, link.token, ms) }) {
+            when (val pick = M9CallLink.resolveWithin(link, all) { account, ms -> probeRoom(account, link.token, ms) }) {
                 M9CallLink.Pick.NoAccount -> R.string.m9box_call_link_no_account
                 M9CallLink.Pick.NotFound -> R.string.m9box_call_link_not_found
                 M9CallLink.Pick.Unreachable -> R.string.m9box_call_link_unreachable

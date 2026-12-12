@@ -98,5 +98,27 @@ object M9CallLink {
         }
     }
 
+    /**
+     * [resolve] com prazo DURO: HttpURLConnection não limita DNS nem conexão presa, então a resolução roda numa thread
+     * daemon e quem chama espera no máximo [hardMs]; estourou = Unreachable (a thread solta morre sozinha no timeout do SO).
+     */
+    fun resolveWithin(
+        link: Link,
+        accounts: List<M9Account>,
+        hardMs: Long = BUDGET_MS,
+        probe: (M9Account, Int) -> Probe
+    ): Pick {
+        val pool = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "m9-call-link").apply { isDaemon = true } }
+        return try {
+            pool.submit<Pick> { resolve(link, accounts, probe = probe) }.get(hardMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (e: java.util.concurrent.TimeoutException) {
+            Pick.Unreachable
+        } catch (e: java.util.concurrent.ExecutionException) {
+            Pick.Unreachable
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
     private const val MIN_PROBE_MS = 500
 }

@@ -139,4 +139,20 @@ class M9CallLinkTest {
         assertEquals(null, M9CallLink.hostOf("not a url"))
         assertEquals(Pick.NoAccount, M9CallLink.resolve(link, listOf(evil)) { _, _ -> none })
     }
+
+    @Test
+    fun aStalledProbeIsCutAtTheHardDeadline() {
+        val link = M9CallLink.Link("box.x.com", "abcd1234")
+        val t0 = System.currentTimeMillis()
+        val pick = M9CallLink.resolveWithin(link, listOf(acc("a", "https://box.x.com")), 400) { _, _ -> Thread.sleep(5_000); M9CallLink.Probe.NotFound }
+        assertEquals(Pick.Unreachable, pick)
+        assertTrue(System.currentTimeMillis() - t0 < 2_000)
+    }
+
+    @Test
+    fun resolveWithinPassesTheNormalAnswerThrough() {
+        val link = M9CallLink.Link("box.x.com", "abcd1234")
+        val pick = M9CallLink.resolveWithin(link, listOf(acc("a", "https://box.x.com"))) { _, _ -> M9CallLink.Probe.Seen(Room(false)) }
+        assertTrue(pick is Pick.Open)
+    }
 }
