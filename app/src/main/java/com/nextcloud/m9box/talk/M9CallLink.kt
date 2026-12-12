@@ -66,7 +66,7 @@ object M9CallLink {
     fun hostOf(baseUrl: String): String? = runCatching { URI(baseUrl.trim()).host?.lowercase() }.getOrNull()
 
     /**
-     * Conta do link: a do host exato; sem host exato (alias, ex. box.meile.com.br -> box.mav.com.br), consulta o servidor
+     * Conta do link: a do host exato; sem host exato (alias, ex. box.alias.example -> box.cliente.example), consulta o servidor
      * PRÓPRIO de cada conta logada, na ordem, e a primeira que vê a sala ganha. Limites: no máximo [MAX_ACCOUNTS] contas e
      * [BUDGET_MS] de relógio no total; [probe] recebe o prazo (ms) que ainda cabe. Ninguém viu a sala: host exato com
      * resposta 403/404 = NotFound; qualquer consulta sem resposta = Unreachable (tentar de novo resolve); senão NoAccount.
