@@ -21,6 +21,7 @@ import android.util.Log
 import com.nextcloud.m9box.sync.M9BoxSync
 import com.nextcloud.m9box.sync.carddav.CardDavClient
 import com.nextcloud.m9box.sync.carddav.RemoteVCard
+import com.nextcloud.m9box.sync.carddav.personalBook
 import com.nextcloud.m9box.sync.store.AndroidContactsStore
 import com.nextcloud.m9box.sync.upload.ContactsUploader
 
@@ -42,16 +43,12 @@ class ContactsSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(contex
             val store = AndroidContactsStore(context, account)
 
             val books = client.discoverAddressBooks()
-
-            // Nextcloud exposes a read-only "z-server-generated--system" book with
-            // the instance's users; new contacts must go to a real one.
-            val writableBook = books.firstOrNull { !it.href.contains(SYSTEM_BOOK_MARKER) }?.href
-            val pushed = ContactsUploader(context, account, client).push(writableBook)
+            val pushed = ContactsUploader(context, account, client).push(personalBook(books)?.href)
             syncResult.stats.numInserts += pushed.toLong()
 
             val all = ArrayList<RemoteVCard>()
             for (book in books) {
-                all.addAll(client.listContacts(book.href))
+                all.addAll(client.listContacts(book))
             }
             store.sync(all)
             syncResult.stats.numEntries += all.size.toLong()
@@ -64,7 +61,6 @@ class ContactsSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(contex
 
     companion object {
         private const val TAG = "M9BoxContactsSync"
-        private const val SYSTEM_BOOK_MARKER = "z-server-generated"
     }
 }
 

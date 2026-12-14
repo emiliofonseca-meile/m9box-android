@@ -6,15 +6,16 @@
  * they appear in the phone's native Contacts app and dialer. One RawContact per
  * vCard, keyed by SOURCE_ID = resource href, ETag in SYNC1. Parsed with ez-vcard.
  *
- * Scope: server -> device. The opposite direction lives in ContactsUploader.
- * Only the fields mapped here survive a round trip: anything else on the card
- * (BDAY, IMPP, categories, X-* extensions) is not read into the provider and is
- * therefore dropped when the device pushes an edited contact back.
+ * Scope: server -> device. The opposite direction lives in ContactsUploader; the
+ * field mapping for both is VCardBuilder. What is not mapped (BDAY, IMPP,
+ * categories, X-* extensions) does not show on the phone but stays on the server.
  */
 package com.nextcloud.m9box.sync.store
 
 import android.accounts.Account
 import android.content.ContentProviderOperation
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.provider.ContactsContract
@@ -29,212 +30,243 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import android.provider.ContactsContract.CommonDataKinds.Website
 import android.provider.ContactsContract.Data
 import android.provider.ContactsContract.RawContacts
+import android.util.Log
 import com.nextcloud.m9box.sync.carddav.RemoteVCard
+import com.nextcloud.m9box.sync.upload.LocalContact
+import com.nextcloud.m9box.sync.upload.VCardBuilder
+import com.nextcloud.m9box.sync.upload.photoFingerprint
 import ezvcard.Ezvcard
-import ezvcard.VCard
-import ezvcard.parameter.EmailType
-import ezvcard.parameter.TelephoneType
 
 class AndroidContactsStore(private val context: Context, private val account: Account) {
 
     private val resolver = context.contentResolver
 
-    /** Reconcile the account's contacts with [contacts]: upsert + delete stale. */
-    fun sync(contacts: List<RemoteVCard>) {
-        val serverHrefs = contacts.map { it.href }.toHashSet()
-        deleteMissing(serverHrefs)
-        for (card in contacts) upsert(card)
+    private class LocalRow(
+        val id: Long,
+        val href: String?,
+        val uploadName: String?,
+        val etag: String?,
+        val pending: Boolean,
+        val photoMark: String?,
+        val readOnly: Boolean
+    ) {
+        /** photoMark is null on rows written by older app versions: those are refreshed once. */
+        fun isCurrent(card: RemoteVCard) =
+            etag != null && etag == card.etag && photoMark != null && readOnly == card.readOnly
     }
 
-    private fun deleteMissing(keepHrefs: Set<String>) {
+    /**
+     * Reconcile the account's contacts with [contacts]. Rows with a pending local change are left alone (the next
+     * push decides), and unchanged ones are not rewritten, so the contact on screen keeps its place and its star.
+     */
+    fun sync(contacts: List<RemoteVCard>) {
+        val rows = localRows()
+        val (known, new) = rows.partition { it.href != null }
+        val local = known.associateBy { it.href }
+        // Uploaded, but the answer never came: the row on the phone is this very card, do not add it again.
+        val unconfirmed = new.mapNotNullTo(HashSet()) { it.uploadName }
+
+        val onServer = contacts.mapTo(HashSet()) { it.href }
+        for (row in known) {
+            if (row.href !in onServer && !row.pending) deleteUnlessTouched(row.id)
+        }
+        for (card in contacts) {
+            val row = local[card.href]
+            if (row == null && card.href.substringAfterLast('/').removeSuffix(".vcf") in unconfirmed) continue
+            if (row == null || (!row.pending && !row.isCurrent(card))) write(card, row?.id)
+        }
+    }
+
+    /** On the collection, not on the contact's own URI: there the provider ignores the selection. */
+    private fun deleteUnlessTouched(id: Long) {
+        resolver.delete(
+            RawContacts.CONTENT_URI.asSyncAdapter(),
+            "${RawContacts._ID}=? AND $NOT_PENDING",
+            arrayOf(id.toString())
+        )
+    }
+
+    private fun localRows(): List<LocalRow> {
+        val rows = ArrayList<LocalRow>()
         resolver.query(
             RawContacts.CONTENT_URI.asSyncAdapter(),
-            arrayOf(RawContacts._ID, RawContacts.SOURCE_ID),
+            arrayOf(
+                RawContacts._ID,
+                RawContacts.SOURCE_ID,
+                RawContacts.SYNC1,
+                RawContacts.DIRTY,
+                RawContacts.DELETED,
+                PHOTO_MARK,
+                READ_ONLY,
+                UPLOAD_NAME
+            ),
             "${RawContacts.ACCOUNT_NAME}=? AND ${RawContacts.ACCOUNT_TYPE}=?",
             arrayOf(account.name, account.type),
             null
         )?.use { cursor ->
             while (cursor.moveToNext()) {
-                val sourceId = cursor.getString(1) ?: continue
-                if (sourceId !in keepHrefs) deleteRaw(sourceId)
+                rows += LocalRow(
+                    id = cursor.getLong(0),
+                    href = cursor.getString(1),
+                    etag = cursor.getString(2),
+                    pending = cursor.getInt(3) == 1 || cursor.getInt(4) == 1,
+                    photoMark = cursor.getString(5),
+                    readOnly = cursor.getInt(6) == 1,
+                    uploadName = cursor.getString(7)
+                )
             }
         }
+        return rows
     }
 
-    private fun upsert(card: RemoteVCard) {
-        val vcard = runCatching { Ezvcard.parse(card.vcard).first() }.getOrNull() ?: return
-        deleteRaw(card.href) // replace wholesale — simplest correct upsert
+    private fun write(card: RemoteVCard, id: Long?) {
+        val contact = runCatching { VCardBuilder.read(Ezvcard.parse(card.vcard).first()) }.getOrNull() ?: return
+        val written = apply(card, contact, id)
+            // A photo too big for one transaction must not cost the whole contact.
+            ?: contact.photo?.let { apply(card, contact.copy(photo = null), id) }
+            ?: return
+        val mark = ContentValues().apply { put(PHOTO_MARK, photoFingerprint(thumbnail(written))) }
+        resolver.update(rawContactUri(written), mark, null, null)
+    }
 
+    /** Insert the contact, or rewrite [id] in place, all or nothing. Null = nothing was written. */
+    private fun apply(card: RemoteVCard, contact: LocalContact, id: Long?): Long? {
         val ops = ArrayList<ContentProviderOperation>()
-        val rawIndex = 0
-        ops.add(
+        val header = if (id == null) {
             ContentProviderOperation.newInsert(RawContacts.CONTENT_URI.asSyncAdapter())
                 .withValue(RawContacts.ACCOUNT_NAME, account.name)
                 .withValue(RawContacts.ACCOUNT_TYPE, account.type)
                 .withValue(RawContacts.SOURCE_ID, card.href)
+        } else {
+            // Fails the batch if the user touched the contact after localRows(): their change goes up first.
+            ContentProviderOperation.newUpdate(rawContactUri(id)).withSelection(NOT_PENDING, null).withExpectedCount(1)
+        }
+        ops.add(
+            header
                 .withValue(RawContacts.SYNC1, card.etag)
+                .withValue(READ_ONLY, card.readOnly.toInt())
+                .withValue(RawContacts.RAW_CONTACT_IS_READ_ONLY, card.readOnly.toInt())
                 .withValue(RawContacts.DIRTY, 0)
                 .build()
         )
+        if (id != null) {
+            ops.add(
+                ContentProviderOperation.newDelete(Data.CONTENT_URI.asSyncAdapter())
+                    .withSelection("${Data.RAW_CONTACT_ID}=?", arrayOf(id.toString())).build()
+            )
+        }
+        for ((mimeType, values) in dataRows(contact)) {
+            val insert = ContentProviderOperation.newInsert(Data.CONTENT_URI.asSyncAdapter())
+                .withValues(values)
+                .withValue(Data.MIMETYPE, mimeType)
+                .withValue(Data.IS_READ_ONLY, card.readOnly.toInt())
+            if (id == null) insert.withValueBackReference(Data.RAW_CONTACT_ID, 0) else insert.withValue(Data.RAW_CONTACT_ID, id)
+            ops.add(insert.build())
+        }
 
-        addName(ops, rawIndex, vcard)
-        addPhones(ops, rawIndex, vcard)
-        addEmails(ops, rawIndex, vcard)
-        addOrganization(ops, rawIndex, vcard)
-        addPostal(ops, rawIndex, vcard)
-        addNote(ops, rawIndex, vcard)
-        addNickname(ops, rawIndex, vcard)
-        addUrls(ops, rawIndex, vcard)
-        addPhoto(ops, rawIndex, vcard)
-
-        runCatching { resolver.applyBatch(ContactsContract.AUTHORITY, ops) }
+        return runCatching {
+            val results = resolver.applyBatch(ContactsContract.AUTHORITY, ops)
+            id ?: ContentUris.parseId(results[0].uri!!)
+        }.onFailure { Log.w(TAG, "contact not written: ${it.javaClass.simpleName}") }.getOrNull()
     }
 
     // --- data rows -------------------------------------------------------------
 
-    private fun addName(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        val structured = vcard.structuredName
-        val display = vcard.formattedName?.value
-        if (structured == null && display.isNullOrBlank()) return
-        val builder = dataInsert(raw)
-            .withValue(Data.MIMETYPE, StructuredName.CONTENT_ITEM_TYPE)
-        display?.let { builder.withValue(StructuredName.DISPLAY_NAME, it) }
-        structured?.let {
-            builder.withValue(StructuredName.FAMILY_NAME, it.family)
-            builder.withValue(StructuredName.GIVEN_NAME, it.given)
-            it.additionalNames.firstOrNull()?.let { m -> builder.withValue(StructuredName.MIDDLE_NAME, m) }
-            it.prefixes.firstOrNull()?.let { p -> builder.withValue(StructuredName.PREFIX, p) }
-            it.suffixes.firstOrNull()?.let { s -> builder.withValue(StructuredName.SUFFIX, s) }
+    private fun dataRows(contact: LocalContact): List<Pair<String, ContentValues>> {
+        val rows = ArrayList<Pair<String, ContentValues>>()
+        fun row(mimeType: String, vararg columns: Pair<String, Any?>) {
+            val values = ContentValues()
+            for ((column, value) in columns) {
+                when (value) {
+                    null -> Unit
+                    is Int -> values.put(column, value)
+                    is ByteArray -> values.put(column, value)
+                    else -> values.put(column, value.toString())
+                }
+            }
+            if (values.size() > 0) rows.add(mimeType to values)
         }
-        ops.add(builder.build())
-    }
 
-    private fun addPhones(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        for (tel in vcard.telephoneNumbers) {
-            val number = tel.text ?: continue
-            if (number.isBlank()) continue
-            ops.add(
-                dataInsert(raw)
-                    .withValue(Data.MIMETYPE, Phone.CONTENT_ITEM_TYPE)
-                    .withValue(Phone.NUMBER, number)
-                    .withValue(Phone.TYPE, phoneType(tel.types))
-                    .build()
-            )
-        }
-    }
-
-    private fun addEmails(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        for (email in vcard.emails) {
-            val address = email.value ?: continue
-            if (address.isBlank()) continue
-            ops.add(
-                dataInsert(raw)
-                    .withValue(Data.MIMETYPE, Email.CONTENT_ITEM_TYPE)
-                    .withValue(Email.ADDRESS, address)
-                    .withValue(Email.TYPE, emailType(email.types))
-                    .build()
-            )
-        }
-    }
-
-    private fun addOrganization(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        val org = vcard.organization?.values?.firstOrNull()
-        val title = vcard.titles.firstOrNull()?.value
-        if (org.isNullOrBlank() && title.isNullOrBlank()) return
-        val builder = dataInsert(raw).withValue(Data.MIMETYPE, Organization.CONTENT_ITEM_TYPE)
-        org?.let { builder.withValue(Organization.COMPANY, it) }
-        title?.let { builder.withValue(Organization.TITLE, it) }
-        ops.add(builder.build())
-    }
-
-    private fun addPostal(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        for (addr in vcard.addresses) {
-            ops.add(
-                dataInsert(raw)
-                    .withValue(Data.MIMETYPE, StructuredPostal.CONTENT_ITEM_TYPE)
-                    .withValue(StructuredPostal.STREET, addr.streetAddress)
-                    .withValue(StructuredPostal.CITY, addr.locality)
-                    .withValue(StructuredPostal.REGION, addr.region)
-                    .withValue(StructuredPostal.POSTCODE, addr.postalCode)
-                    .withValue(StructuredPostal.COUNTRY, addr.country)
-                    .withValue(StructuredPostal.TYPE, StructuredPostal.TYPE_OTHER)
-                    .build()
-            )
-        }
-    }
-
-    private fun addNote(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        val note = vcard.notes.firstOrNull()?.value ?: return
-        if (note.isBlank()) return
-        ops.add(
-            dataInsert(raw).withValue(Data.MIMETYPE, Note.CONTENT_ITEM_TYPE)
-                .withValue(Note.NOTE, note).build()
+        row(
+            StructuredName.CONTENT_ITEM_TYPE,
+            StructuredName.DISPLAY_NAME to contact.displayName,
+            StructuredName.FAMILY_NAME to contact.family,
+            StructuredName.GIVEN_NAME to contact.given,
+            StructuredName.MIDDLE_NAME to contact.middle,
+            StructuredName.PREFIX to contact.prefix,
+            StructuredName.SUFFIX to contact.suffix,
+            StructuredName.PHONETIC_GIVEN_NAME to contact.phoneticGiven,
+            StructuredName.PHONETIC_MIDDLE_NAME to contact.phoneticMiddle,
+            StructuredName.PHONETIC_FAMILY_NAME to contact.phoneticFamily
         )
-    }
-
-    private fun addNickname(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        val nick = vcard.nicknames.firstOrNull()?.values?.firstOrNull() ?: return
-        if (nick.isBlank()) return
-        ops.add(
-            dataInsert(raw).withValue(Data.MIMETYPE, Nickname.CONTENT_ITEM_TYPE)
-                .withValue(Nickname.NAME, nick).build()
-        )
-    }
-
-    private fun addUrls(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        for (url in vcard.urls) {
-            val value = url.value ?: continue
-            if (value.isBlank()) continue
-            ops.add(
-                dataInsert(raw).withValue(Data.MIMETYPE, Website.CONTENT_ITEM_TYPE)
-                    .withValue(Website.URL, value)
-                    .withValue(Website.TYPE, Website.TYPE_OTHER).build()
+        for (phone in contact.phones) {
+            row(Phone.CONTENT_ITEM_TYPE, Phone.NUMBER to phone.number, Phone.TYPE to phone.androidType)
+        }
+        for (email in contact.emails) {
+            row(Email.CONTENT_ITEM_TYPE, Email.ADDRESS to email.address, Email.TYPE to email.androidType)
+        }
+        if (contact.organization != null || contact.department != null || contact.jobTitle != null) {
+            row(
+                Organization.CONTENT_ITEM_TYPE,
+                Organization.COMPANY to contact.organization,
+                Organization.DEPARTMENT to contact.department,
+                Organization.TITLE to contact.jobTitle
             )
         }
-    }
-
-    private fun addPhoto(ops: MutableList<ContentProviderOperation>, raw: Int, vcard: VCard) {
-        val photo = vcard.photos.firstOrNull() ?: return
-        val data = runCatching { photo.data }.getOrNull() ?: return
-        if (data.isEmpty()) return
-        ops.add(
-            dataInsert(raw).withValue(Data.MIMETYPE, Photo.CONTENT_ITEM_TYPE)
-                .withValue(Photo.PHOTO, data).build()
-        )
+        for (postal in contact.postals) {
+            row(
+                StructuredPostal.CONTENT_ITEM_TYPE,
+                StructuredPostal.STREET to postal.street,
+                StructuredPostal.POBOX to postal.poBox,
+                StructuredPostal.NEIGHBORHOOD to postal.neighborhood,
+                StructuredPostal.CITY to postal.city,
+                StructuredPostal.REGION to postal.region,
+                StructuredPostal.POSTCODE to postal.postcode,
+                StructuredPostal.COUNTRY to postal.country,
+                StructuredPostal.TYPE to postal.androidType
+            )
+        }
+        contact.note?.let { row(Note.CONTENT_ITEM_TYPE, Note.NOTE to it) }
+        contact.nickname?.let { row(Nickname.CONTENT_ITEM_TYPE, Nickname.NAME to it) }
+        for (url in contact.urls) {
+            row(Website.CONTENT_ITEM_TYPE, Website.URL to url, Website.TYPE to Website.TYPE_OTHER)
+        }
+        contact.photo?.let { row(Photo.CONTENT_ITEM_TYPE, Photo.PHOTO to it) }
+        return rows
     }
 
     // --- helpers ---------------------------------------------------------------
 
-    private fun dataInsert(rawIndex: Int): ContentProviderOperation.Builder =
-        ContentProviderOperation.newInsert(Data.CONTENT_URI.asSyncAdapter())
-            .withValueBackReference(Data.RAW_CONTACT_ID, rawIndex)
+    private fun thumbnail(id: Long): ByteArray? = resolver.query(
+        Data.CONTENT_URI.asSyncAdapter(),
+        arrayOf(Photo.PHOTO),
+        "${Data.RAW_CONTACT_ID}=? AND ${Data.MIMETYPE}=?",
+        arrayOf(id.toString(), Photo.CONTENT_ITEM_TYPE),
+        null
+    )?.use { cursor -> if (cursor.moveToFirst()) cursor.getBlob(0) else null }
 
-    private fun deleteRaw(sourceId: String) {
-        resolver.delete(
-            RawContacts.CONTENT_URI.asSyncAdapter(),
-            "${RawContacts.ACCOUNT_NAME}=? AND ${RawContacts.ACCOUNT_TYPE}=? AND ${RawContacts.SOURCE_ID}=?",
-            arrayOf(account.name, account.type, sourceId)
-        )
-    }
+    private fun Boolean.toInt() = if (this) 1 else 0
 
-    private fun phoneType(types: List<TelephoneType>): Int = when {
-        types.contains(TelephoneType.CELL) -> Phone.TYPE_MOBILE
-        types.contains(TelephoneType.HOME) -> Phone.TYPE_HOME
-        types.contains(TelephoneType.WORK) -> Phone.TYPE_WORK
-        types.contains(TelephoneType.FAX) -> Phone.TYPE_FAX_WORK
-        types.contains(TelephoneType.PAGER) -> Phone.TYPE_PAGER
-        else -> Phone.TYPE_OTHER
-    }
-
-    private fun emailType(types: List<EmailType>): Int = when {
-        types.contains(EmailType.HOME) -> Email.TYPE_HOME
-        types.contains(EmailType.WORK) -> Email.TYPE_WORK
-        else -> Email.TYPE_OTHER
-    }
+    private fun rawContactUri(id: Long): Uri = ContentUris.withAppendedId(RawContacts.CONTENT_URI, id).asSyncAdapter()
 
     private fun Uri.asSyncAdapter(): Uri = buildUpon()
         .appendQueryParameter(ContactsContract.CALLER_IS_SYNCADAPTER, "true")
         .appendQueryParameter(RawContacts.ACCOUNT_NAME, account.name)
         .appendQueryParameter(RawContacts.ACCOUNT_TYPE, account.type)
         .build()
+
+    companion object {
+        private const val TAG = "M9BoxContactsStore"
+        private const val NOT_PENDING = "${RawContacts.DIRTY}=0 AND ${RawContacts.DELETED}=0"
+
+        // RawContacts columns the platform reserves for the sync adapter (SYNC1 is the etag).
+        /** [photoFingerprint] at the last sync. */
+        const val PHOTO_MARK = RawContacts.SYNC2
+
+        /** 1 = the server does not let this user change the contact. */
+        const val READ_ONLY = RawContacts.SYNC3
+
+        /** File name chosen for a contact still to be uploaded for the first time. */
+        const val UPLOAD_NAME = RawContacts.SYNC4
+    }
 }

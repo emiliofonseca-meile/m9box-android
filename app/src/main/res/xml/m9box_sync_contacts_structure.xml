@@ -3,6 +3,11 @@
   M9 Box: contacts account-type edit schema (android.provider.CONTACTS_STRUCTURE).
   Tells the Contacts app which fields our account supports. Trimmed from DAVx5's
   schema (GPLv3) to the fields our CardDAV sync writes.
+
+  All six supports* of "name" (prefix, middle, suffix and the three phonetic ones)
+  are mandatory: without any of them the Contacts app discards the account and it
+  never shows up under "Save to". Only list a Type that VCardBuilder maps both ways
+  (ContactsMappingTest checks both rules).
 -->
 <ContactsAccountType xmlns:android="http://schemas.android.com/apk/res/android">
     <EditSchema>
@@ -13,6 +18,9 @@
             supportsFamilyName="true"
             supportsGivenName="true"
             supportsMiddleName="true"
+            supportsPhoneticFamilyName="true"
+            supportsPhoneticGivenName="true"
+            supportsPhoneticMiddleName="true"
             supportsPrefix="true"
             supportsSuffix="true" />
 
@@ -24,23 +32,18 @@
             <Type type="fax_home" />
             <Type type="pager" />
             <Type type="other" />
-            <Type type="main" />
-            <Type type="custom" />
         </DataKind>
 
         <DataKind kind="email">
             <Type type="home" />
             <Type type="work" />
-            <Type type="mobile" />
             <Type type="other" />
-            <Type type="custom" />
         </DataKind>
 
         <DataKind kind="postal" needsStructured="true">
             <Type type="home" />
             <Type type="work" />
             <Type type="other" />
-            <Type type="custom" />
         </DataKind>
 
         <DataKind kind="organization" maxOccurs="1" />

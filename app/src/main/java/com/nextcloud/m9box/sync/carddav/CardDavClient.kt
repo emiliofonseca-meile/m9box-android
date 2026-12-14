@@ -22,8 +22,27 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class CardDavException(val code: Int, message: String) : IOException("CardDAV $code: $message")
 
-data class AddressBookCollection(val href: String, val displayName: String, val ctag: String?)
-data class RemoteVCard(val href: String, val etag: String?, val vcard: String)
+data class AddressBookCollection(
+    val href: String,
+    val displayName: String,
+    val ctag: String?,
+    val canWrite: Boolean
+)
+
+data class RemoteVCard(val href: String, val etag: String?, val vcard: String, val readOnly: Boolean = false)
+
+/**
+ * Where a contact created on the phone goes: the user's own default book, or another book of theirs. Never one
+ * shared by someone else, which would hand the contact to other people. Null = nowhere, the contact stays pending.
+ */
+fun personalBook(books: List<AddressBookCollection>): AddressBookCollection? {
+    val own = books.filter { it.canWrite && SHARED_BOOK_MARKER !in it.href }
+    return own.firstOrNull { it.href.trimEnd('/').endsWith("/$DEFAULT_BOOK") } ?: own.firstOrNull()
+}
+
+// Nextcloud naming: CardDavBackend::PERSONAL_ADDRESSBOOK_URI and "<uri>_shared_by_<user>".
+private const val DEFAULT_BOOK = "contacts"
+private const val SHARED_BOOK_MARKER = "_shared_by_"
 
 class CardDavClient(
     private val http: OkHttpClient,
@@ -60,14 +79,14 @@ class CardDavClient(
         return parseAddressBooks(resp)
     }
 
-    fun listContacts(addressBookHref: String): List<RemoteVCard> {
-        val req = baseRequest(addressBookHref)
+    fun listContacts(book: AddressBookCollection): List<RemoteVCard> {
+        val req = baseRequest(book.href)
             .method("REPORT", ADDRESSBOOK_QUERY.toRequestBody(xml))
             .header("Depth", "1")
             .build()
         val (code, resp) = execString(req)
         if (code != 207) throw CardDavException(code, "listContacts")
-        return parseVCards(resp)
+        return parseVCards(resp).map { it.copy(readOnly = !book.canWrite) }
     }
 
     /** Fetch a single card, so an edit can be merged into it instead of replacing it. */
@@ -105,7 +124,7 @@ class CardDavClient(
 
     // --- DOM parsing -----------------------------------------------------------
 
-    private fun parseAddressBooks(xml: String): List<AddressBookCollection> {
+    internal fun parseAddressBooks(xml: String): List<AddressBookCollection> {
         val doc = dom(xml)
         val result = ArrayList<AddressBookCollection>()
         val responses = doc.getElementsByTagNameNS(DAV, "response")
@@ -121,11 +140,17 @@ class CardDavClient(
                     href = href,
                     displayName = firstText(prop, DAV, "displayname")?.takeIf { it.isNotBlank() }
                         ?: trimSlash(href).substringAfterLast('/'),
-                    ctag = firstText(prop, CS, "getctag")
+                    ctag = firstText(prop, CS, "getctag"),
+                    canWrite = canWrite(prop)
                 )
             )
         }
         return result
+    }
+
+    private fun canWrite(prop: Element): Boolean {
+        val privileges = child(prop, DAV, "current-user-privilege-set") ?: return false
+        return childrenOf(privileges, DAV, "privilege").any { child(it, DAV, "write") != null }
     }
 
     private fun parseVCards(xml: String): List<RemoteVCard> {
@@ -194,6 +219,7 @@ class CardDavClient(
     <d:resourcetype/>
     <d:displayname/>
     <cs:getctag/>
+    <d:current-user-privilege-set/>
   </d:prop>
 </d:propfind>"""
 

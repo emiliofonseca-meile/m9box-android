@@ -78,3 +78,9 @@ private const val SECOND_MS = 1000L
 private const val MINUTE_MS = 60 * SECOND_MS
 private const val HOUR_MS = 60 * MINUTE_MS
 private const val DAY_MS = 24 * HOUR_MS
+
+/**
+ * Tells whether the user changed a contact's photo. The Contacts provider re-encodes every image, so its bytes
+ * never match the server's; what we compare is the provider's own thumbnail, now and when we last synced.
+ */
+fun photoFingerprint(thumbnail: ByteArray?): String = thumbnail?.contentHashCode()?.toString() ?: "none"
