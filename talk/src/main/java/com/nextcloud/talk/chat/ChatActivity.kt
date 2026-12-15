@@ -3049,7 +3049,7 @@ class ChatActivity :
 
             setupWebsocket()
             // M9: the link reopened the chat that was already in this room (same session, no join, no JoinRoomSuccess)
-            handleLinkCallRequest()
+            handleLinkCallRequest(sessionKept = true)
         }
     }
 
@@ -3057,20 +3057,33 @@ class ChatActivity :
      * M9 link (and the upstream room switch with a call): join the call that is going on, or ask whether to start the
      * meeting. Runs once the room is joined, or right away when the chat kept the session of the room.
      */
-    private fun handleLinkCallRequest() {
+    private fun handleLinkCallRequest(sessionKept: Boolean = false) {
+        // With the session kept the room comes from the local DB and its hasCall can be stale, so the link trusts
+        // the server probe it did a moment ago (ConversasNative.probeRoom): join = a call was going, offer = none.
         if (startCallFromRoomSwitch) {
             startCallFromRoomSwitch = false
             val muted = joinCallMuted
             joinCallMuted = false
-            // M9 link: only joins a call that is still going and needs no recording consent; otherwise the chat stays
-            if (!muted || canJoinLinkCall(currentConversation)) startACall(voiceOnly, true, muted)
+            if (!muted) {
+                // upstream room switch: as upstream, only after a real join
+                if (!sessionKept) startACall(voiceOnly, true)
+            } else if (!inCallOrDialing() && canJoinLinkCall(probed(hasCall = true, sessionKept))) {
+                // M9 link: only joins a call that is still going and needs no recording consent; otherwise the chat stays
+                startACall(voiceOnly, true, true)
+            }
         }
 
         if (offerStartCall) {
             offerStartCall = false
-            offerLinkCall(currentConversation)
+            offerLinkCall(probed(hasCall = false, sessionKept))
         }
     }
+
+    private fun probed(hasCall: Boolean, sessionKept: Boolean): ConversationModel? =
+        if (sessionKept) currentConversation?.copy(hasCall = hasCall) else currentConversation
+
+    private fun inCallOrDialing(): Boolean =
+        ApplicationWideCurrentRoomHolder.getInstance().let { it.isInCall || it.isDialing }
 
     fun leaveRoom(functionToCallAfterLeave: (() -> Unit)?) {
         logConversationInfos("leaveRoom")
@@ -3476,7 +3489,7 @@ class ChatActivity :
         val decision = M9LinkJoin.decide(
             it.hasCall,
             ParticipantPermissions(spreedCapabilities, it).canStartCall(),
-            ApplicationWideCurrentRoomHolder.getInstance().isInCall,
+            inCallOrDialing(),
             M9Host.nativeCalls,
             CapabilitiesUtil.getRecordingConsentType(spreedCapabilities),
             it.recordingConsentRequired
