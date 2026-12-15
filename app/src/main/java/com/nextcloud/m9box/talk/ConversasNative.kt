@@ -162,6 +162,8 @@ object ConversasNative {
         // CLEAR_TOP alone recreates an existing instance. With SINGLE_TOP it would be reused through onNewIntent, which
         // keeps the room and the user of the old screen: the tap on a push of account B never opened B's chat.
         next.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+        // the link screen lives in a task of its own (empty taskAffinity): the chat goes to the task of the app
+        if (activity is M9LinkActivity) next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         activity.startActivity(next)
     }
 

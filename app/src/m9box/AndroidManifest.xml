@@ -48,10 +48,13 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Link de reuniao m9box://call?host=..&token=.. (Chrome intent://, outros apps): sem tela, abre a conversa nativa.
-             Qualquer app pode registrar o esquema, entao o link e so uma dica (ver M9CallLink). -->
+             Qualquer app pode registrar o esquema, entao o link e so uma dica (ver M9CallLink).
+             taskAffinity vazio: cada toque roda numa tarefa propria que some ao fechar. Na tarefa do app, o mesmo link
+             tocado de novo so trazia a conversa para frente (base intent igual) e nao rodava (nem pergunta nem chamada). -->
         <activity
             android:name="com.nextcloud.m9box.talk.M9LinkActivity"
             android:exported="true"
+            android:taskAffinity=""
             android:excludeFromRecents="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|layoutDirection|locale|fontScale"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
