@@ -47,6 +47,7 @@ class M9CallLinkTest {
         assertEquals(want, ok("HTTPS://Reuniao.M9.Network/BOX.Cliente.Example/call/abc123XY")) // host em minúsculo
         assertEquals(want, ok("$meeting/box.cliente.example/call/abc123XY/")) // barra final
         assertEquals(want, ok("$meeting/box.cliente.example/call/abc123XY?a=1&token=zzzz#frag")) // query e fragmento ignorados
+        assertEquals(want, ok("$meeting/box.cliente.example/call/abc123XY?a=b c|d#x y")) // query inválida também é ignorada
         assertEquals(ok("m9box://call?host=box.cliente.example&token=abc123XY"), ok("$meeting/box.cliente.example/call/abc123XY"))
         assertTrue(M9CallLink.isMeetingUrl("$meeting/qualquer/coisa"))
         assertTrue(!M9CallLink.isMeetingUrl("https://box.cliente.example/call/abcd"))

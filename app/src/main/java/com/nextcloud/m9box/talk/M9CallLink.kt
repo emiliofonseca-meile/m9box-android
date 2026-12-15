@@ -50,12 +50,16 @@ object M9CallLink {
 
     /** Link de reunião https do nosso domínio (só o formato da URL; quem valida é [parse]). */
     fun isMeetingUrl(raw: String?): Boolean =
-        runCatching { URI(raw ?: return false) }.getOrNull()
+        runCatching { URI(withoutQuery(raw ?: return false)) }.getOrNull()
             ?.let { "https".equals(it.scheme, true) && MEETING_HOST.equals(it.host, true) } == true
+
+    // no link https a query e o fragmento são ignorados: caractere inválido neles (espaço, |) não pode recusar o link
+    private fun withoutQuery(raw: String): String =
+        if (raw.startsWith("https:", true)) raw.substringBefore('#').substringBefore('?') else raw
 
     /** Devolve o link validado ou null (esquema/host do link errados, host que não é nome DNS puro, token fora do formato). */
     fun parse(raw: String?): Link? {
-        val uri = runCatching { URI(raw ?: return null) }.getOrNull() ?: return null
+        val uri = runCatching { URI(withoutQuery(raw ?: return null)) }.getOrNull() ?: return null
         if ("https".equals(uri.scheme, true)) return parseMeeting(uri)
         if (!"m9box".equals(uri.scheme, true) || !"call".equals(uri.host, true)) return null
         if (!uri.path.isNullOrEmpty() && uri.path != "/") return null

@@ -17,6 +17,13 @@ object M9Host {
     /** Domain of the meeting links https://reuniao.m9.network/<box host>/call/<token> (opened by the app, never a browser). */
     const val MEETING_HOST = "reuniao.m9.network"
 
+    // Same shape as the App Links filter (pathPattern "/.*/call/.*": one segment before /call/); the app validates the rest
+    private val MEETING_PATH = Regex("^/[^/]*/call/.*$")
+
+    /** A link the app's meeting link filter resolves; anything else on that domain is left to the normal handling. */
+    fun isMeetingLink(scheme: String?, host: String?, path: String?): Boolean =
+        "https".equals(scheme, true) && MEETING_HOST.equals(host, true) && MEETING_PATH.matches(path ?: "")
+
     /** The host application, set once by the app in Application.onCreate (cheap: nothing is built yet). */
     @Volatile
     var application: Application? = null

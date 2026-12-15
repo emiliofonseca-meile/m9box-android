@@ -330,8 +330,8 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun startActivity(intent: Intent) {
         // M9: a meeting link tapped in a message or preview goes to this app's link screen, never to a browser
-        if (Intent.ACTION_VIEW == intent.action && "https" == intent.data?.scheme &&
-            M9Host.MEETING_HOST.equals(intent.data?.host, true)
+        if (Intent.ACTION_VIEW == intent.action &&
+            M9Host.isMeetingLink(intent.data?.scheme, intent.data?.host, intent.data?.path)
         ) {
             super.startActivity(Intent(intent).setPackage(packageName))
             return
