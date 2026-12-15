@@ -35,10 +35,15 @@ import java.io.IOException
 import java.util.TimeZone
 import java.util.UUID
 
+/**
+ * [ownAddress] is the user's e-mail as the server knows it (calendar-user-address-set): the organizer of every event
+ * with guests uploaded from the phone. Null when the account has no e-mail; such events then go up without one.
+ */
 class CalendarUploader(
     private val context: Context,
     private val account: Account,
-    private val client: CalDavClient
+    private val client: CalDavClient,
+    private val ownAddress: String?
 ) {
 
     private val resolver = context.contentResolver
@@ -108,16 +113,17 @@ class CalendarUploader(
         // A slot the user cancelled on the device is an EXDATE, not an override.
         val exDates = (row.exDatesMs + all.filter { it.cancelled }.map { it.originalInstanceMs }).distinct()
 
-        // The account name IS the mailbox, so it is the only correct organizer.
+        // The account name is login@server, not an e-mail: the organizer is the address the server gave us.
         val masterDraft = row.toDraft(
             calendarHref, remindersOf(row.id), uid = row.uid,
-            attendees = attendeesOf(row.id), organizerEmail = account.name
+            attendees = attendeesOf(row.id), organizerEmail = ownAddress
         )
         val overrides = exceptions.map {
             ExceptionDraft(
                 recurrenceIdMs = it.originalInstanceMs,
                 draft = it.row.toDraft(
-                    calendarHref, remindersOf(it.row.id), uid = row.uid, attendees = attendeesOf(it.row.id)
+                    calendarHref, remindersOf(it.row.id), uid = row.uid,
+                    attendees = attendeesOf(it.row.id), organizerEmail = ownAddress
                 )
             )
         }
@@ -167,7 +173,7 @@ class CalendarUploader(
         val readable = runCatching { ICalMapper.parse(existing.ics).events().any { !it.isOverride() } }
             .getOrDefault(false)
         check(readable) { "server copy of $href cannot be read" }
-        val ics = ICalMapper.mergeSeriesIntoIcs(existing.ics, master, overrides, exDates)
+        val ics = ICalMapper.mergeSeriesIntoIcs(existing.ics, master, overrides, exDates, staleOrganizer = account.name)
         // If-Match is the version the phone last pulled: a change made on the server since then wins (412).
         return client.putResource(href, ics, ifMatch = ifMatch ?: existing.etag, isNew = false)
     }
@@ -240,21 +246,26 @@ class CalendarUploader(
         return rows
     }
 
-    /** Guests the device knows about; empty means "device does not manage them". */
+    /**
+     * Guests the device knows about; empty means "device does not manage them". The user is not a guest: calendar
+     * apps list them as the organizer row, under the calendar owner (the account name on older builds).
+     */
     private fun attendeesOf(eventId: Long): List<String> {
         val emails = ArrayList<String>()
         resolver.query(
             CalendarContract.Attendees.CONTENT_URI.asSyncAdapter(),
-            arrayOf(CalendarContract.Attendees.ATTENDEE_EMAIL),
+            arrayOf(CalendarContract.Attendees.ATTENDEE_EMAIL, CalendarContract.Attendees.ATTENDEE_RELATIONSHIP),
             "${CalendarContract.Attendees.EVENT_ID}=?",
             arrayOf(eventId.toString()),
             null
         )?.use { cursor ->
             while (cursor.moveToNext()) {
-                if (!cursor.isNull(0)) cursor.getString(0)?.takeIf { it.isNotBlank() }?.let { emails.add(it) }
+                val email = cursor.getStringOrNull(0)?.trim()?.takeIf { it.isNotEmpty() } ?: continue
+                val organizerRow = cursor.getIntOrNull(1) == CalendarContract.Attendees.RELATIONSHIP_ORGANIZER
+                if (!organizerRow && !isSelf(email, ownAddress, account.name)) emails.add(email)
             }
         }
-        return emails.distinct()
+        return emails.distinctBy { it.lowercase() }
     }
 
     private fun remindersOf(eventId: Long): List<Reminder> {
@@ -492,6 +503,10 @@ data class ExceptionRow(val row: EventRow, val originalInstanceMs: Long, val can
 
 /** What one push did: how many events went up, and which refused ones the pull should replace by the server copy. */
 data class PushResult(val pushed: Int, val serverWins: Set<String>)
+
+/** Whether [email] is the user: their e-mail, or the account name older builds put in its place. */
+internal fun isSelf(email: String, ownAddress: String?, accountName: String): Boolean =
+    email.equals(accountName, ignoreCase = true) || (ownAddress != null && email.equals(ownAddress, ignoreCase = true))
 
 /**
  * Whether a refused upload is given up in favour of the server copy. Only for an event already on the server: a new

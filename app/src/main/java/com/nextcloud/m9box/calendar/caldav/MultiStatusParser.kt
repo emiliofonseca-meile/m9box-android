@@ -96,6 +96,26 @@ object MultiStatusParser {
         return result
     }
 
+    /**
+     * The first mailto: address of a principal's calendar-user-address-set (RFC 6638), as the server wrote it,
+     * without the scheme. The server only sends invitations for an ORGANIZER that is one of these addresses.
+     * Null when the account has no e-mail: the set then holds only the principal path.
+     */
+    fun parseUserAddress(xml: String): String? {
+        for (response in responses(documentElement(xml))) {
+            val set = response.okProp()?.firstChild(NS_CALDAV, "calendar-user-address-set") ?: continue
+            for (href in set.childElements(NS_DAV, "href")) {
+                val value = href.textContent.trim()
+                if (value.startsWith(MAILTO, ignoreCase = true) && value.length > MAILTO.length) {
+                    return value.substring(MAILTO.length)
+                }
+            }
+        }
+        return null
+    }
+
+    private const val MAILTO = "mailto:"
+
     /** Parse a calendar-query / sync-collection REPORT into event resources. */
     fun parseResources(xml: String): List<RemoteResource> {
         val root = documentElement(xml)

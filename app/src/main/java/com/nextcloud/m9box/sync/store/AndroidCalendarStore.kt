@@ -58,15 +58,24 @@ class AndroidCalendarStore(private val context: Context, private val account: Ac
         CompatibilityHints.setHintEnabled(CompatibilityHints.KEY_RELAXED_VALIDATION, true)
     }
 
-    /** Ensure a device calendar exists for this CalDAV collection; return its id. */
-    fun ensureCalendar(collection: CalendarCollection): Long {
+    /**
+     * Ensure a device calendar exists for this CalDAV collection; return its id. [ownAddress] is the user's e-mail:
+     * calendar apps take the calendar's owner as "me", for the organizer and the attendee they add for the user.
+     */
+    fun ensureCalendar(collection: CalendarCollection, ownAddress: String?): Long {
         resolver.query(
             Calendars.CONTENT_URI.asSyncAdapter(),
-            arrayOf(Calendars._ID),
+            arrayOf(Calendars._ID, Calendars.OWNER_ACCOUNT),
             "${Calendars.ACCOUNT_NAME}=? AND ${Calendars.ACCOUNT_TYPE}=? AND ${Calendars._SYNC_ID}=?",
             arrayOf(account.name, account.type, collection.href),
             null
-        )?.use { if (it.moveToFirst()) return it.getLong(0) }
+        )?.use { cursor ->
+            if (!cursor.moveToFirst()) return@use
+            val id = cursor.getLong(0)
+            val owner = if (cursor.isNull(1)) null else cursor.getString(1)
+            if (ownAddress != null && owner != ownAddress) changeOwner(id, owner, ownAddress)
+            return id
+        }
 
         val values = ContentValues().apply {
             put(Calendars.ACCOUNT_NAME, account.name)
@@ -79,13 +88,32 @@ class AndroidCalendarStore(private val context: Context, private val account: Ac
                 Calendars.CALENDAR_ACCESS_LEVEL,
                 if (collection.readOnly) Calendars.CAL_ACCESS_READ else Calendars.CAL_ACCESS_OWNER
             )
-            put(Calendars.OWNER_ACCOUNT, account.name)
+            put(Calendars.OWNER_ACCOUNT, ownAddress ?: account.name)
             put(Calendars.SYNC_EVENTS, 1)
             put(Calendars.VISIBLE, 1)
             put(Calendars.CALENDAR_TIME_ZONE, TimeZone.getDefault().id)
         }
         val uri = resolver.insert(Calendars.CONTENT_URI.asSyncAdapter(), values)
         return uri?.let { ContentUris.parseId(it) } ?: -1L
+    }
+
+    /**
+     * Older builds used the account name as the owner, which is not an e-mail. Events that kept it as their organizer
+     * move along, or the calendar app would no longer see the user as their organizer.
+     */
+    private fun changeOwner(calendarId: Long, oldOwner: String?, ownAddress: String) {
+        resolver.update(
+            ContentUris.withAppendedId(Calendars.CONTENT_URI, calendarId).asSyncAdapter(),
+            ContentValues().apply { put(Calendars.OWNER_ACCOUNT, ownAddress) },
+            null, null
+        )
+        if (oldOwner == null) return
+        resolver.update(
+            Events.CONTENT_URI.asSyncAdapter(),
+            ContentValues().apply { put(Events.ORGANIZER, ownAddress) },
+            "${Events.CALENDAR_ID}=? AND ${Events.ORGANIZER}=?",
+            arrayOf(calendarId.toString(), oldOwner)
+        )
     }
 
     /**

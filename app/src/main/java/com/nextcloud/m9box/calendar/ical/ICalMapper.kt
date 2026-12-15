@@ -248,12 +248,17 @@ object ICalMapper {
      * Overrides that exist on the server but not on the device are left alone:
      * they may simply fall outside the sync window, and deleting them would
      * destroy data we never looked at.
+     *
+     * [staleOrganizer] is the account name older builds wrote as ORGANIZER and as
+     * the user's own ATTENDEE. It is not an address, so the server sent no
+     * invitations: those values are replaced, any other organizer is kept.
      */
     fun mergeSeriesIntoIcs(
         existingIcs: String,
         master: EventDraft,
         exceptions: List<ExceptionDraft> = emptyList(),
-        exDatesMs: List<Long> = emptyList()
+        exDatesMs: List<Long> = emptyList(),
+        staleOrganizer: String? = null
     ): String {
         val cal = runCatching { parse(existingIcs) }.getOrNull()
             ?: return buildSeriesIcs(master, exceptions, exDatesMs)
@@ -263,19 +268,23 @@ object ICalMapper {
 
         val zone = zoneOf(master.timeZoneId)
         applyFieldsToMaster(masterEvent, master, zone)
-        applyDeviceOwnedFields(masterEvent, master, zone, exDatesMs)
+        applyDeviceOwnedFields(masterEvent, master, zone, exDatesMs, staleOrganizer)
         ensureVTimeZone(cal, master)
 
+        // Every instance of a series has the master's organizer, also one organized by someone else.
+        val seriesOrganizer = masterEvent.propValue(Property.ORGANIZER)
+            ?.takeIf { it.startsWith(MAILTO, ignoreCase = true) }?.substring(MAILTO.length)
         for (exception in exceptions) {
             val exZone = zoneOf(exception.draft.timeZoneId)
+            val draft = seriesOrganizer?.let { exception.draft.copy(organizerEmail = it) } ?: exception.draft
             val existing = vevents.firstOrNull {
                 it.temporal(Property.RECURRENCE_ID)?.toEpochMs() == exception.recurrenceIdMs
             }
             if (existing != null) {
-                applyFieldsToMaster(existing, exception.draft, exZone)
-                applyDeviceOwnedFields(existing, exception.draft, exZone, exDatesMs = emptyList())
+                applyFieldsToMaster(existing, draft, exZone)
+                applyDeviceOwnedFields(existing, draft, exZone, exDatesMs = emptyList(), staleOrganizer)
             } else {
-                val added = buildVEvent(exception.draft, masterEvent.uidValue() ?: newUid(), exZone)
+                val added = buildVEvent(draft, masterEvent.uidValue() ?: newUid(), exZone)
                 added.addProp(recurrenceIdFor(exception.recurrenceIdMs, exception.draft.allDay, exZone))
                 cal.addComponent(added)
             }
@@ -293,7 +302,8 @@ object ICalMapper {
         event: VEvent,
         draft: EventDraft,
         zone: ZoneId?,
-        exDatesMs: List<Long>
+        exDatesMs: List<Long>,
+        staleOrganizer: String? = null
     ) {
         // Recurrence: the provider row IS the current state, so a cleared RRULE
         // means the user turned repetition off.
@@ -312,15 +322,28 @@ object ICalMapper {
         event.componentList = children
         for (reminder in draft.reminders) event.addChild(displayAlarm(draft, reminder.minutesBefore))
 
+        val stale = staleOrganizer?.takeIf { it.isNotBlank() }?.let { "$MAILTO$it" }
+        val staleRemoved = stale != null &&
+            event.removeProps(Property.ORGANIZER) { it.value.equals(stale, ignoreCase = true) }
+        if (stale != null) event.removeProps(Property.ATTENDEE) { it.value.equals(stale, ignoreCase = true) }
+
         // Guests: only touched when the device actually manages them, so an event
-        // organized elsewhere keeps its attendee list intact.
-        if (draft.attendees.isEmpty()) return
-        event.removeProps(Property.ATTENDEE)
-        for (email in draft.attendees) event.addProp(attendeeOf(email))
-        if (!event.hasProp(Property.ORGANIZER)) {
-            draft.organizerEmail?.takeIf { it.isNotBlank() }?.let {
-                event.addProp(Organizer("mailto:$it"))
+        // organized elsewhere keeps its attendee list intact. The device does not
+        // hold the user's own reply nor the organizer's line: those stay as the server has them.
+        if (draft.attendees.isNotEmpty()) {
+            val kept = listOfNotNull(event.propValue(Property.ORGANIZER), draft.organizerEmail?.let { "$MAILTO$it" })
+                .map { it.lowercase() }.toSet()
+            event.removeProps(Property.ATTENDEE) { it.value.lowercase() !in kept }
+            val present = event.getProperties<Property>(Property.ATTENDEE).map { it.value.lowercase() }.toSet()
+            for (email in draft.attendees) {
+                if ("$MAILTO$email".lowercase() !in present) event.addProp(attendeeOf(email))
             }
+        }
+        // The user organizes what they add guests to, and what older builds sent with the stale organizer.
+        if ((draft.attendees.isNotEmpty() || staleRemoved) &&
+            event.hasProp(Property.ATTENDEE) && !event.hasProp(Property.ORGANIZER)
+        ) {
+            draft.organizerEmail?.takeIf { it.isNotBlank() }?.let { event.addProp(Organizer("$MAILTO$it")) }
         }
     }
 
@@ -408,8 +431,9 @@ object ICalMapper {
         draft.description?.takeIf { it.isNotBlank() }?.let { event.addProp(Description(it)) }
         draft.rrule?.takeIf { it.isNotBlank() }?.let { event.addProp(RRule<Temporal>(it)) }
 
-        draft.organizerEmail?.takeIf { it.isNotBlank() }?.let {
-            event.addProp(Organizer("mailto:$it"))
+        // An organizer only makes sense with guests: it is what the server sends the invitations from.
+        if (draft.attendees.isNotEmpty()) {
+            draft.organizerEmail?.takeIf { it.isNotBlank() }?.let { event.addProp(Organizer("mailto:$it")) }
         }
         for (email in draft.attendees) event.addProp(attendeeOf(email))
         for (reminder in draft.reminders) event.addChild(displayAlarm(draft, reminder.minutesBefore))
@@ -510,5 +534,6 @@ object ICalMapper {
     }
 
     private const val HOUR_MS = 3_600_000L
+    private const val MAILTO = "mailto:"
     private const val DAY_MS = 86_400_000L
 }

@@ -61,6 +61,13 @@ internal fun Component.removeProps(vararg names: String) {
     propertyList = propertyList.removeIf { p -> names.any { it.equals(p.name, ignoreCase = true) } }
 }
 
+/** Remove the [name] properties that match [where]; returns whether any was removed. */
+internal fun Component.removeProps(name: String, where: (Property) -> Boolean): Boolean {
+    val before = propertyList.all.size
+    propertyList = propertyList.removeIf { p -> p.name.equals(name, ignoreCase = true) && where(p) }
+    return propertyList.all.size != before
+}
+
 internal fun Component.replaceProp(property: Property) {
     removeProps(property.name)
     addProp(property)

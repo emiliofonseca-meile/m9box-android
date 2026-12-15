@@ -45,13 +45,15 @@ class CalendarSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(contex
             val windowStart = now - PAST_WINDOW_MS
             val windowEnd = now + FUTURE_WINDOW_MS
 
-            val uploader = CalendarUploader(context, account, client)
+            // The organizer of the events this phone uploads; a failed lookup fails the sync, which is retried.
+            val ownAddress = client.userAddress()
+            val uploader = CalendarUploader(context, account, client, ownAddress)
 
             val calendars = client.discoverCalendars()
             var eventCount = 0
             var pushedCount = 0
             for (calendar in calendars) {
-                val calendarId = store.ensureCalendar(calendar)
+                val calendarId = store.ensureCalendar(calendar, ownAddress)
                 if (calendarId <= 0) continue
 
                 // One calendar the server refuses (removed, unshared meanwhile) must not stop the others.

@@ -69,6 +69,20 @@ class CalDavClient(
         return MultiStatusParser.parseCalendars(resp, calendarHome, component)
     }
 
+    /**
+     * The user's own scheduling address (the profile e-mail), or null when the account has none. A failed lookup
+     * throws: an upload without the organizer would never send its invitations.
+     */
+    fun userAddress(): String? {
+        val req = baseRequest("$davBase/principals/users/$userId/")
+            .method("PROPFIND", PROP_ADDRESS.toRequestBody(xml))
+            .header("Depth", "0")
+            .build()
+        val (code, resp) = execString(req)
+        if (code != 207) throw CalDavException(code, "userAddress")
+        return MultiStatusParser.parseUserAddress(resp)
+    }
+
     fun listEvents(calendarHref: String, startUtcMillis: Long, endUtcMillis: Long): List<RemoteResource> {
         val body = calendarQuery(startUtcMillis, endUtcMillis).toRequestBody(xml)
         val req = baseRequest(calendarHref)
@@ -197,6 +211,11 @@ class CalDavClient(
     </c:comp-filter>
   </c:filter>
 </c:calendar-query>"""
+
+        private val PROP_ADDRESS = """<?xml version="1.0" encoding="utf-8" ?>
+<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+  <d:prop><c:calendar-user-address-set/></d:prop>
+</d:propfind>"""
 
         private val PROP_CALENDARS = """<?xml version="1.0" encoding="utf-8" ?>
 <d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"

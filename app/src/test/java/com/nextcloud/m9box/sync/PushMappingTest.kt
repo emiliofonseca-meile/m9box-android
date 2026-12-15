@@ -8,6 +8,7 @@
  */
 package com.nextcloud.m9box.sync
 
+import com.nextcloud.m9box.calendar.caldav.MultiStatusParser
 import com.nextcloud.m9box.calendar.ical.ExceptionDraft
 import com.nextcloud.m9box.calendar.ical.ICalMapper
 import com.nextcloud.m9box.calendar.model.EventDraft
@@ -18,11 +19,13 @@ import com.nextcloud.m9box.sync.upload.LocalContact
 import com.nextcloud.m9box.sync.upload.LocalEmail
 import com.nextcloud.m9box.sync.upload.LocalPhone
 import com.nextcloud.m9box.sync.upload.VCardBuilder
+import com.nextcloud.m9box.sync.upload.isSelf
 import com.nextcloud.m9box.sync.upload.parseDurationMs
 import com.nextcloud.m9box.sync.upload.parseExDates
 import com.nextcloud.m9box.sync.upload.serverWins
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.text.SimpleDateFormat
@@ -271,7 +274,131 @@ class PushMappingTest {
         assertTrue(ics.contains("ORGANIZER:mailto:iuri@teste100.m9network.cloud"))
     }
 
+    @Test
+    fun `an event without guests carries no organizer`() {
+        val ics = ICalMapper.buildSeriesIcs(
+            draft(uid = null, start = utc("20260810T120000")).copy(organizerEmail = "iuri@teste100.m9network.cloud")
+        )
+        assertFalse(ics.contains("ORGANIZER"))
+    }
+
+    @Test
+    fun `the organizer older builds wrote is replaced by the user address`() {
+        val merged = ICalMapper.mergeSeriesIntoIcs(
+            serverEvent(
+                "ORGANIZER:mailto:iuri@box.teste100.m9network.cloud",
+                "ATTENDEE;PARTSTAT=ACCEPTED:mailto:iuri@box.teste100.m9network.cloud",
+                "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:convidado@teste100.m9network.cloud"
+            ),
+            draft(uid = "srv-1", start = utc("20260810T120000")).copy(organizerEmail = "iuri@teste100.m9network.cloud"),
+            staleOrganizer = "iuri@box.teste100.m9network.cloud"
+        )
+        assertTrue(merged.contains("ORGANIZER:mailto:iuri@teste100.m9network.cloud"))
+        assertFalse(merged.contains("box.teste100"))
+        assertTrue(merged.contains("convidado@teste100.m9network.cloud"))
+    }
+
+    @Test
+    fun `an invitation from someone else keeps its organizer`() {
+        val merged = ICalMapper.mergeSeriesIntoIcs(
+            serverEvent(
+                "ORGANIZER:mailto:chefe@outra.com.br",
+                "ATTENDEE:mailto:iuri@teste100.m9network.cloud"
+            ),
+            draft(uid = "srv-1", start = utc("20260810T120000")).copy(
+                attendees = listOf("novo@teste100.m9network.cloud"),
+                organizerEmail = "iuri@teste100.m9network.cloud"
+            ),
+            staleOrganizer = "iuri@box.teste100.m9network.cloud"
+        )
+        assertTrue(merged.contains("ORGANIZER:mailto:chefe@outra.com.br"))
+        assertFalse(merged.contains("ORGANIZER:mailto:iuri@teste100"))
+        // The user's own reply is not on the phone, so it stays as the server has it.
+        assertTrue(merged.contains("ATTENDEE:mailto:iuri@teste100.m9network.cloud"))
+        assertTrue(merged.contains("novo@teste100.m9network.cloud"))
+    }
+
+    @Test
+    fun `an edit without guests never makes the user organizer of someone else's list`() {
+        val merged = ICalMapper.mergeSeriesIntoIcs(
+            serverEvent("ATTENDEE:mailto:alguem@outra.com.br"),
+            draft(uid = "srv-1", start = utc("20260810T120000")).copy(organizerEmail = "iuri@teste100.m9network.cloud"),
+            staleOrganizer = "iuri@box.teste100.m9network.cloud"
+        )
+        assertFalse(merged.contains("ORGANIZER"))
+        assertTrue(merged.contains("alguem@outra.com.br"))
+    }
+
+    @Test
+    fun `a new occurrence of someone else's series keeps their organizer`() {
+        val start = utc("20260810T120000")
+        val merged = ICalMapper.mergeSeriesIntoIcs(
+            serverEvent("RRULE:FREQ=DAILY;COUNT=5", "ORGANIZER:mailto:chefe@outra.com.br"),
+            draft(uid = "srv-1", start = start, rrule = "FREQ=DAILY;COUNT=5")
+                .copy(organizerEmail = "iuri@teste100.m9network.cloud"),
+            listOf(
+                ExceptionDraft(
+                    recurrenceIdMs = start + DAY_MS,
+                    draft = draft(uid = "srv-1", start = start + DAY_MS + HOUR_MS).copy(
+                        attendees = listOf("novo@teste100.m9network.cloud"),
+                        organizerEmail = "iuri@teste100.m9network.cloud"
+                    )
+                )
+            ),
+            staleOrganizer = "iuri@box.teste100.m9network.cloud"
+        )
+        assertFalse(merged.contains("ORGANIZER:mailto:iuri@teste100"))
+        assertEquals(2, Regex("ORGANIZER:mailto:chefe@outra.com.br").findAll(merged).count())
+    }
+
+    @Test
+    fun `a stale organizer on an event without guests is just dropped`() {
+        val merged = ICalMapper.mergeSeriesIntoIcs(
+            serverEvent("ORGANIZER:mailto:iuri@box.teste100.m9network.cloud"),
+            draft(uid = "srv-1", start = utc("20260810T120000")).copy(organizerEmail = "iuri@teste100.m9network.cloud"),
+            staleOrganizer = "iuri@box.teste100.m9network.cloud"
+        )
+        assertFalse(merged.contains("ORGANIZER"))
+    }
+
+    @Test
+    fun `the user is never uploaded as a guest`() {
+        val account = "iuri@box.teste100.m9network.cloud"
+        assertTrue(isSelf("IURI@teste100.m9network.cloud", "iuri@teste100.m9network.cloud", account))
+        assertTrue(isSelf(account, null, account))
+        assertFalse(isSelf("convidado@teste100.m9network.cloud", "iuri@teste100.m9network.cloud", account))
+    }
+
+    @Test
+    fun `reads the user address from the principal`() {
+        val xml = principal(
+            "<d:href>/remote.php/dav/principals/users/iuri/</d:href>" +
+                "<d:href>mailto:Iuri@teste100.m9network.cloud</d:href>"
+        )
+        // As the server wrote it: the server compares the ORGANIZER with this set.
+        assertEquals("Iuri@teste100.m9network.cloud", MultiStatusParser.parseUserAddress(xml))
+    }
+
+    @Test
+    fun `an account without e-mail has no address`() {
+        val xml = principal("<d:href>/remote.php/dav/principals/users/iuri/</d:href>")
+        assertNull(MultiStatusParser.parseUserAddress(xml))
+    }
+
     // --- helpers ---------------------------------------------------------------
+
+    private fun principal(hrefs: String) = """<?xml version="1.0"?>
+<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav"><d:response>
+<d:href>/remote.php/dav/principals/users/iuri/</d:href>
+<d:propstat><d:prop><cal:calendar-user-address-set>$hrefs</cal:calendar-user-address-set></d:prop>
+<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"""
+
+    private fun serverEvent(vararg lines: String) = (
+        listOf(
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nextcloud//EN", "BEGIN:VEVENT", "UID:srv-1",
+            "DTSTAMP:20260801T000000Z", "DTSTART:20260810T120000Z", "DTEND:20260810T130000Z", "SUMMARY:Antes"
+        ) + lines + listOf("END:VEVENT", "END:VCALENDAR")
+        ).joinToString("\r\n", postfix = "\r\n")
 
     private fun draft(uid: String?, start: Long, rrule: String? = null) = EventDraft(
         uid = uid,
@@ -298,5 +425,6 @@ class PushMappingTest {
     private companion object {
         const val HOUR_MS = 60 * 60 * 1000L
         const val WEEK_MS = 7 * 24 * 60 * 60 * 1000L
+        const val DAY_MS = 24 * 60 * 60 * 1000L
     }
 }
