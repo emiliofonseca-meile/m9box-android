@@ -50,10 +50,13 @@
         <!-- Link de reuniao m9box://call?host=..&token=.. (Chrome intent://, outros apps): sem tela, abre a conversa nativa.
              Qualquer app pode registrar o esquema, entao o link e so uma dica (ver M9CallLink).
              taskAffinity vazio: cada toque roda numa tarefa propria que some ao fechar. Na tarefa do app, o mesmo link
-             tocado de novo so trazia a conversa para frente (base intent igual) e nao rodava (nem pergunta nem chamada). -->
+             tocado de novo so trazia a conversa para frente (base intent igual) e nao rodava (nem pergunta nem chamada).
+             singleTop: o link tocado de novo com o aviso de erro ainda aberto chega em onNewIntent e roda; sem ele o
+             sistema so trazia essa tarefa para frente, com o aviso velho. -->
         <activity
             android:name="com.nextcloud.m9box.talk.M9LinkActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|layoutDirection|locale|fontScale"
