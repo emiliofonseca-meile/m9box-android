@@ -5,6 +5,7 @@
 package com.nextcloud.m9box.talk
 
 import com.nextcloud.talk.m9.M9Account
+import com.nextcloud.talk.m9.M9Host
 import java.net.URI
 import java.net.URLDecoder
 
@@ -43,9 +44,19 @@ object M9CallLink {
     private val HOST = Regex("^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$")
     private val TOKEN = Regex("^[a-zA-Z0-9]{4,32}$")
 
+    /** Domínio do link de reunião https://reuniao.m9.network/<host do Box>/call/<token> (mesmo sentido do m9box://call). */
+    const val MEETING_HOST = M9Host.MEETING_HOST
+    private val MEETING_PATH = Regex("^/([A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)/call/([a-zA-Z0-9]{4,32})/?$")
+
+    /** Link de reunião https do nosso domínio (só o formato da URL; quem valida é [parse]). */
+    fun isMeetingUrl(raw: String?): Boolean =
+        runCatching { URI(raw ?: return false) }.getOrNull()
+            ?.let { "https".equals(it.scheme, true) && MEETING_HOST.equals(it.host, true) } == true
+
     /** Devolve o link validado ou null (esquema/host do link errados, host que não é nome DNS puro, token fora do formato). */
     fun parse(raw: String?): Link? {
         val uri = runCatching { URI(raw ?: return null) }.getOrNull() ?: return null
+        if ("https".equals(uri.scheme, true)) return parseMeeting(uri)
         if (!"m9box".equals(uri.scheme, true) || !"call".equals(uri.host, true)) return null
         if (!uri.path.isNullOrEmpty() && uri.path != "/") return null
         val params = (uri.rawQuery ?: return null).split('&').mapNotNull {
@@ -60,6 +71,14 @@ object M9CallLink {
         val token = tokens[0].second ?: return null
         if (!HOST.matches(host) || !TOKEN.matches(token)) return null
         return Link(host, token)
+    }
+
+    // porta, usuário e outro domínio: fora. Query e fragmento são ignorados.
+    private fun parseMeeting(uri: URI): Link? {
+        if (!MEETING_HOST.equals(uri.host, true) || uri.port != -1 || uri.userInfo != null) return null
+        val m = MEETING_PATH.matchEntire(uri.rawPath ?: return null) ?: return null
+        val host = m.groupValues[1].lowercase()
+        return if (HOST.matches(host)) Link(host, m.groupValues[2]) else null
     }
 
     /** Host (minúsculo) do servidor da conta, ou null. */

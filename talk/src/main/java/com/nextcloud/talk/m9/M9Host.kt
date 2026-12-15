@@ -14,6 +14,9 @@ import android.content.Context
  * the app's classes.
  */
 object M9Host {
+    /** Domain of the meeting links https://reuniao.m9.network/<box host>/call/<token> (opened by the app, never a browser). */
+    const val MEETING_HOST = "reuniao.m9.network"
+
     /** The host application, set once by the app in Application.onCreate (cheap: nothing is built yet). */
     @Volatile
     var application: Application? = null

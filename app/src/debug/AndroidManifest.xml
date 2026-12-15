@@ -15,8 +15,8 @@
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Native call test builds only (talk_native_calls_enabled = true). The release manifest must get these, plus the Play
-         declaration for the camera and microphone foreground-service types, BEFORE that key is turned on. -->
+    <!-- Native call test builds only (talk_native_calls_enabled = true). The release manifest (src/m9boxRelease) has the same, with the Play
+         declaration for the camera and microphone foreground-service types. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />

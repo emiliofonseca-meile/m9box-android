@@ -63,6 +63,16 @@
                     android:scheme="m9box"
                     android:host="call" />
             </intent-filter>
+            <!-- App Link https://reuniao.m9.network/<host do Box>/call/<token>: a validacao fica no codigo (M9CallLink.parse) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="reuniao.m9.network"
+                    android:pathPattern="/.*/call/.*" />
+            </intent-filter>
         </activity>
 
         <!-- Direct share (androidx.sharetarget): the app declares no share target, so this exported chooser service

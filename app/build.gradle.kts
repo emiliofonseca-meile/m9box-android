@@ -167,7 +167,7 @@ android {
 
             // M9 Box: call test build. Same R8 and flags as the store build (initWith release), but with the native
             // call turned on (src/m9CallsTest/res) and the call service kept in the manifest (src/callsTest).
-            // Never uploaded to a store track by itself: versionName 1.0.14-calls3 / versionCode 20 are set in
+            // Internal track only: versionName 1.0.14-calls3 / versionCode 20 are set in
             // androidComponents below, and the store variant (m9boxRelease) does not read any of this.
             create("callsTest") {
                 initWith(getByName("release"))
@@ -225,8 +225,8 @@ android {
                 //   versionName: 1.0.N, N + 1 (1.0.0, 1.0.1, ...). Only the owner moves it to 1.1.0.
                 //   versionCode: + 1; Play rejects a reused code.
                 // The User-Agent still carries BuildConfig.UPSTREAM_VERSION, not versionName.
-                versionName = "1.0.14"
-                versionCode = 21
+                versionName = "1.0.15"
+                versionCode = 22
             }
         }
     }

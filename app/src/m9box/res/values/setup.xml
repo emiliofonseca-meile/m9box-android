@@ -36,9 +36,9 @@
     <bool name="show_ecosystem_apps">false</bool>
     <!-- Conversas: native chat and call (module :talk). Turn off to go back to the WebView (TalkActivity). -->
     <bool name="talk_native_enabled">true</bool>
-    <!-- Native call (CallActivity, WebRTC): OFF in the stores until proven on real devices. Off, the app shows no call
+    <!-- Native call (CallActivity, WebRTC): OFF here, ON in m9boxRelease (src/m9boxRelease/res). Off, the app shows no call
          button at all and a call push is a plain notice that opens the conversation: there is no web call page.
-         The call test build (buildType callsTest, src/m9CallsTest) turns it on. Needs talk_native_enabled. -->
+         The call test build (src/m9CallsTest) turns it on too. Needs talk_native_enabled. -->
     <bool name="talk_native_calls_enabled">false</bool>
     <!-- "Community" links to the Nextcloud project: not our brand, not our support
          channel. Upstream already gates it behind this flag. -->

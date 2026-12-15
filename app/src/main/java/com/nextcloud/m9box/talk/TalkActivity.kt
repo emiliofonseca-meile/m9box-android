@@ -202,6 +202,13 @@ class TalkActivity : AppCompatActivity() {
          */
         fun openIfTalkLink(activity: Activity, link: String?, accountName: String? = null): Boolean {
             if (link.isNullOrEmpty()) return false
+            if (M9CallLink.isMeetingUrl(link)) {
+                // link de reunião: mesma tela do m9box://call (M9LinkActivity), nunca o navegador
+                activity.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(activity, M9LinkActivity::class.java)
+                )
+                return true
+            }
             val uri = runCatching { Uri.parse(link) }.getOrNull() ?: return false
             if (!isTalk(uri) && !isCallLink(uri)) return false
             val account = fileAccount(activity, accountName) ?: return false

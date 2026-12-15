@@ -329,6 +329,13 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     override fun startActivity(intent: Intent) {
+        // M9: a meeting link tapped in a message or preview goes to this app's link screen, never to a browser
+        if (Intent.ACTION_VIEW == intent.action && "https" == intent.data?.scheme &&
+            M9Host.MEETING_HOST.equals(intent.data?.host, true)
+        ) {
+            super.startActivity(Intent(intent).setPackage(packageName))
+            return
+        }
         val user = currentUserProviderOld.currentUser.blockingGet()
         if (intent.data != null && TextUtils.equals(intent.action, Intent.ACTION_VIEW)) {
             val uri = intent.data.toString()

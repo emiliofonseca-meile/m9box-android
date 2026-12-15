@@ -10,7 +10,8 @@ import android.os.Bundle
 import com.owncloud.android.R
 
 /**
- * Alvo do link m9box://call?host=..&token=.. (Chrome intent://, outros apps, adb). Sem tela: valida, acha a conta,
+ * Alvo do link m9box://call?host=..&token=.. e do link https://reuniao.m9.network/<host>/call/<token> (App Link;
+ * Chrome intent://, outros apps, adb). Sem tela: valida, acha a conta,
  * abre a conversa nativa (ou entra na chamada em andamento) e fecha. Fora da thread principal: consulta a rede.
  */
 class M9LinkActivity : Activity() {

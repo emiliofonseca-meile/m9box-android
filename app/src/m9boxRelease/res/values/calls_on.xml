@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M9 Box: the store build has native calls on. Only this flag: the call stats overlay (m9_call_stats_enabled) stays off. -->
+<resources>
+    <bool name="talk_native_calls_enabled">true</bool>
+</resources>

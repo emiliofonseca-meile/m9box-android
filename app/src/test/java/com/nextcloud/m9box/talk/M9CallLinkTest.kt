@@ -38,6 +38,40 @@ class M9CallLinkTest {
         ).forEach { assertNull("deveria rejeitar: $it", M9CallLink.parse(it)) }
     }
 
+    private val meeting = "https://reuniao.m9.network"
+
+    @Test
+    fun parsesTheMeetingLinkAsTheSameRequest() {
+        val want = M9CallLink.Link("box.cliente.example", "abc123XY")
+        assertEquals(want, ok("$meeting/box.cliente.example/call/abc123XY"))
+        assertEquals(want, ok("HTTPS://Reuniao.M9.Network/BOX.Cliente.Example/call/abc123XY")) // host em minúsculo
+        assertEquals(want, ok("$meeting/box.cliente.example/call/abc123XY/")) // barra final
+        assertEquals(want, ok("$meeting/box.cliente.example/call/abc123XY?a=1&token=zzzz#frag")) // query e fragmento ignorados
+        assertEquals(ok("m9box://call?host=box.cliente.example&token=abc123XY"), ok("$meeting/box.cliente.example/call/abc123XY"))
+        assertTrue(M9CallLink.isMeetingUrl("$meeting/qualquer/coisa"))
+        assertTrue(!M9CallLink.isMeetingUrl("https://box.cliente.example/call/abcd"))
+    }
+
+    @Test
+    fun rejectsMeetingLinksOutOfTheContract() {
+        listOf(
+            "$meeting/box.cliente.example:8443/call/abcd", // porta no host do Box
+            "https://reuniao.m9.network:8443/box.cliente.example/call/abcd", // porta no domínio
+            "https://user@reuniao.m9.network/box.cliente.example/call/abcd",
+            "$meeting/box.cliente.example/call/abc", // token curto
+            "$meeting/box.cliente.example/call/abcd-efgh",
+            "$meeting/box.cliente.example/call/" + "a".repeat(33),
+            "$meeting/box.cliente.example/abcd", // sem /call/
+            "$meeting/call/abcd", // sem host do Box
+            "$meeting/box.cliente.example/call/abcd/extra",
+            "$meeting/-box.cliente.example/call/abcd", "$meeting/box..cliente.example/call/abcd",
+            "$meeting/box.cliente.example/index.php/call/abcd",
+            "https://reuniao.m9.network.evil.com/box.cliente.example/call/abcd", // outro domínio
+            "https://evil.com/box.cliente.example/call/abcd",
+            "http://reuniao.m9.network/box.cliente.example/call/abcd" // só https
+        ).forEach { assertNull("deveria rejeitar: $it", M9CallLink.parse(it)) }
+    }
+
     private fun acc(name: String, base: String) = M9Account("$name@x", base, name, name, "pw", null)
     private val link = M9CallLink.Link("box.alias.example", "abcd")
 
