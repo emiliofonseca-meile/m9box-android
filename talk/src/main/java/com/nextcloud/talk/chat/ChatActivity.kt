@@ -381,6 +381,7 @@ class ChatActivity :
     var startCallFromNotification: Boolean = false
     var startCallFromRoomSwitch: Boolean = false
     private var joinCallMuted: Boolean = false
+    private var offerStartCall: Boolean = false
     private var restoredFromState: Boolean = false
 
     var voiceOnly: Boolean = true
@@ -1386,6 +1387,8 @@ class ChatActivity :
         startCallFromRoomSwitch = !restoredFromState &&
             extras?.getBoolean(KEY_START_CALL_AFTER_ROOM_SWITCH, false) == true
         joinCallMuted = startCallFromRoomSwitch && extras?.getBoolean(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF, false) == true
+        offerStartCall = !restoredFromState && extras?.getBoolean(BundleKeys.KEY_OFFER_START_CALL, false) == true
+        intent.removeExtra(BundleKeys.KEY_OFFER_START_CALL)
         intent.removeExtra(KEY_START_CALL_AFTER_ROOM_SWITCH)
         intent.removeExtra(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF)
 
@@ -1709,6 +1712,11 @@ class ChatActivity :
                         joinCallMuted = false
                         // M9 link: only joins a call that is still going and needs no recording consent; otherwise the chat stays
                         if (!muted || canJoinLinkCall(currentConversation)) startACall(voiceOnly, true, muted)
+                    }
+
+                    if (offerStartCall) {
+                        offerStartCall = false
+                        offerLinkCall(currentConversation)
                     }
                 }
 
@@ -3450,6 +3458,31 @@ class ChatActivity :
             return
         }
         Log.d(TAG, "search-nav: $message")
+    }
+
+    /** M9 link to a room with no call: after the chat is open, ask whether to start the meeting (a normal call, muted, camera off). */
+    private fun offerLinkCall(conversation: ConversationModel?) {
+        val it = conversation ?: return
+        val decision = M9LinkJoin.decide(
+            it.hasCall,
+            ParticipantPermissions(spreedCapabilities, it).canStartCall(),
+            ApplicationWideCurrentRoomHolder.getInstance().isInCall,
+            M9Host.nativeCalls,
+            CapabilitiesUtil.getRecordingConsentType(spreedCapabilities),
+            it.recordingConsentRequired
+        )
+        when (decision) {
+            M9LinkJoin.Decision.AUTO_JOIN -> startACall(voiceOnly, true, true)
+            M9LinkJoin.Decision.ASK_TO_START -> if (!isFinishing && !isDestroyed) {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.m9_meeting_title)
+                    .setMessage(R.string.m9_meeting_not_started)
+                    .setPositiveButton(R.string.m9_meeting_start) { _, _ -> startACall(false, false, true) }
+                    .setNegativeButton(R.string.m9_meeting_not_now, null)
+                    .show()
+            }
+            M9LinkJoin.Decision.NOTHING -> {}
+        }
     }
 
     private fun canJoinLinkCall(conversation: ConversationModel?): Boolean = M9LinkJoin.canAutoJoin(

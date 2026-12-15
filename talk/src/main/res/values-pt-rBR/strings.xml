@@ -882,6 +882,10 @@
     <!-- M9 -->
     <string name="m9_attachment_not_available">Compartilhar um arquivo do servidor ainda não está disponível</string>
     <string name="m9_call_unavailable">As chamadas não estão disponíveis no momento.</string>
+    <string name="m9_meeting_title">Reunião</string>
+    <string name="m9_meeting_not_started">A reunião ainda não começou. Quer iniciar agora? Os participantes vão receber a chamada.</string>
+    <string name="m9_meeting_start">Iniciar</string>
+    <string name="m9_meeting_not_now">Agora não</string>
     <string name="m9_call_start_failed">Não foi possível iniciar a chamada. Confira a conexão e tente de novo.</string>
     <string name="m9_call_add_person">Adicionar pessoa</string>
     <string name="m9_call_join_failed">Não foi possível entrar na chamada. Confira a conexão e tente de novo.</string>

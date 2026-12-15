@@ -18,7 +18,7 @@ object M9CallLink {
     data class Link(val host: String, val token: String)
 
     /** A conta vê a sala; [hasCall] = chamada em andamento. */
-    data class Room(val hasCall: Boolean)
+    data class Room(val hasCall: Boolean, val canStartCall: Boolean = false)
 
     /** Resposta de UMA consulta: viu a sala, o servidor respondeu 403/404, ou não respondeu (timeout, offline, 5xx...). */
     sealed interface Probe {
@@ -28,7 +28,7 @@ object M9CallLink {
     }
 
     sealed interface Pick {
-        data class Open(val account: M9Account, val hasCall: Boolean) : Pick
+        data class Open(val account: M9Account, val hasCall: Boolean, val canStartCall: Boolean = false) : Pick
         /** Os servidores responderam e nenhuma conta vê a sala, ou não há conta nenhuma. */
         object NoAccount : Pick
         /** Conta do host exato: o servidor dela respondeu que a sala não existe / é proibida. */
@@ -109,7 +109,7 @@ object M9CallLink {
             val left = BUDGET_MS - (clock() - start)
             if (left < MIN_PROBE_MS) { unreachable = true; break }
             when (val r = probe(a, minOf(left, PROBE_MS.toLong()).toInt())) {
-                is Probe.Seen -> return Pick.Open(a, r.room.hasCall)
+                is Probe.Seen -> return Pick.Open(a, r.room.hasCall, r.room.canStartCall)
                 Probe.NotFound -> notFound = true
                 Probe.Unreachable -> unreachable = true
             }

@@ -81,6 +81,14 @@ class M9CallLinkTest {
     private val down = M9CallLink.Probe.Unreachable
 
     @Test
+    fun theRoomCanStartCallFlagReachesThePick() {
+        val a = acc("a", "https://box.alias.example")
+        assertEquals(Pick.Open(a, false, true), M9CallLink.resolve(link, listOf(a)) { _, _ -> M9CallLink.Probe.Seen(Room(false, true)) })
+        // missing in the answer = false (Room default): no prompt
+        assertEquals(Pick.Open(a, false, false), M9CallLink.resolve(link, listOf(a)) { _, _ -> M9CallLink.Probe.Seen(Room(false)) })
+    }
+
+    @Test
     fun exactHostWinsEvenIfAnotherAccountSeesTheRoom() {
         val a = acc("a", "https://box.alias.example/")
         val b = acc("b", "https://box.cliente.example")

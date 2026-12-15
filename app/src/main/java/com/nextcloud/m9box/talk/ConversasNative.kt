@@ -194,6 +194,9 @@ object ConversasNative {
                             if (pick.hasCall && M9Host.nativeCalls) {
                                 putBoolean(BundleKeys.KEY_START_CALL_AFTER_ROOM_SWITCH, true)
                                 putBoolean(BundleKeys.KEY_JOIN_MUTED_CAMERA_OFF, true)
+                            } else if (pick.canStartCall && M9Host.nativeCalls) {
+                                // no call yet: ChatActivity re-checks everything and only then asks to start one
+                                putBoolean(BundleKeys.KEY_OFFER_START_CALL, true)
                             }
                         }
                         startTalk(activity, manager, TalkAccountBridge(), target, all, extras)
@@ -224,7 +227,7 @@ object ConversasNative {
             when (c.responseCode) {
                 200 -> {
                     val data = org.json.JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getJSONObject("ocs").getJSONObject("data")
-                    M9CallLink.Probe.Seen(M9CallLink.Room(data.optBoolean("hasCall", false)))
+                    M9CallLink.Probe.Seen(M9CallLink.Room(data.optBoolean("hasCall", false), data.optBoolean("canStartCall", false)))
                 }
                 403, 404 -> M9CallLink.Probe.NotFound
                 else -> M9CallLink.Probe.Unreachable
