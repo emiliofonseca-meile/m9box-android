@@ -20,6 +20,7 @@ import com.nextcloud.m9box.sync.upload.LocalPhone
 import com.nextcloud.m9box.sync.upload.VCardBuilder
 import com.nextcloud.m9box.sync.upload.parseDurationMs
 import com.nextcloud.m9box.sync.upload.parseExDates
+import com.nextcloud.m9box.sync.upload.serverWins
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,6 +30,25 @@ import java.util.Locale
 import java.util.TimeZone
 
 class PushMappingTest {
+
+    // --- refused uploads ---------------------------------------------------------
+
+    @Test
+    fun `a refusal that retrying cannot fix gives the server copy the win`() {
+        for (code in listOf(403, 404, 412)) assertTrue("$code", serverWins(code, uploaded = true))
+    }
+
+    @Test
+    fun `any other refusal leaves the change pending`() {
+        for (code in listOf(400, 401, 408, 409, 415, 423, 429, 500, 502, 503, 507)) {
+            assertFalse("$code", serverWins(code, uploaded = true))
+        }
+    }
+
+    @Test
+    fun `an event never uploaded stays on the phone whatever the server says`() {
+        for (code in listOf(400, 403, 404, 412, 415, 500)) assertFalse("$code", serverWins(code, uploaded = false))
+    }
 
     // --- DURATION --------------------------------------------------------------
 

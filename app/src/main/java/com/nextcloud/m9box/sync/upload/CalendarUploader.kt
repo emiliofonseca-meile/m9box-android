@@ -29,9 +29,9 @@ import com.nextcloud.m9box.calendar.ical.ExceptionDraft
 import com.nextcloud.m9box.calendar.ical.ICalMapper
 import com.nextcloud.m9box.calendar.ical.events
 import com.nextcloud.m9box.calendar.ical.isOverride
-import com.nextcloud.m9box.calendar.ical.uidValue
 import com.nextcloud.m9box.calendar.model.EventDraft
 import com.nextcloud.m9box.calendar.model.Reminder
+import java.io.IOException
 import java.util.TimeZone
 import java.util.UUID
 
@@ -44,38 +44,64 @@ class CalendarUploader(
     private val resolver = context.contentResolver
 
     /**
-     * Push every pending local change of one calendar. Returns how many resources
-     * were written or removed on the server. Must run BEFORE the pull, so the
-     * reconcile that follows sees the server already carrying our changes.
+     * Push every pending local change of one calendar. Must run BEFORE the pull, so the reconcile that follows sees
+     * the server already carrying our changes.
+     *
+     * An event the server refuses never stops the others, nor the pull that comes next. A refusal that retrying
+     * cannot fix ([serverWins]) is handed to the pull through [PushResult.serverWins]: the event stays pending until
+     * that pull actually reads the calendar, and only then is it replaced by the server's version (or removed, when
+     * the server no longer has it). If the pull fails, nothing is lost: the event is retried next time.
+     * Any other refusal leaves the event pending.
      */
-    fun push(calendarId: Long, calendarHref: String): Int {
+    fun push(calendarId: Long, calendarHref: String): PushResult {
         var pushed = 0
+        val giveUp = HashSet<String>()
+        var networkFailures = 0
         for (row in localChanges(calendarId)) {
-            val done = runCatching { pushRow(calendarHref, row) }.getOrElse { error ->
-                when {
-                    error is CalDavException && error.code == HTTP_PRECONDITION_FAILED -> {
-                        // Server copy moved on since we last pulled. The pull that
-                        // follows overwrites the row with the server truth; clear
-                        // the flag so we don't retry a losing write forever.
-                        Log.w(TAG, "conflict on ${row.syncId}; server wins")
-                        clearDirty(row.id)
-                        false
-                    }
-
-                    else -> throw error
-                }
+            try {
+                if (pushRow(calendarHref, row)) pushed++
+                networkFailures = 0
+            } catch (error: CalDavException) {
+                networkFailures = 0
+                // Deleted on the phone while the upload ran? Then the delete goes up next time; never undo it.
+                val wins = serverWins(error.code, uploaded = row.syncId != null && !row.unconfirmed) &&
+                    readRow(row.id)?.deleted == false
+                Log.w(TAG, "event ${row.id} refused (${error.code}); ${if (wins) "server wins" else "pending"}")
+                unclaim(row)
+                if (wins) row.syncId?.let { giveUp.add(it) }
+            } catch (error: IOException) {
+                unclaim(row)
+                // One slow event must not stop the rest; two in a row means the connection is gone.
+                if (++networkFailures >= 2) throw error
+            } catch (error: Exception) {
+                // Something on this event we cannot handle, for example a server copy ical4j cannot read.
+                Log.w(TAG, "event ${row.id} not pushed; pending", error)
+                unclaim(row)
             }
-            if (done) pushed++
         }
-        return pushed
+        return PushResult(pushed, giveUp)
     }
 
-    private fun pushRow(calendarHref: String, row: EventRow): Boolean {
-        if (row.deleted) {
-            row.syncId?.let { client.deleteResource(it, row.etag) }
-            hardDelete(row.id)
+    private fun pushRow(calendarHref: String, listed: EventRow): Boolean {
+        if (listed.deleted) {
+            listed.syncId?.let { href ->
+                try {
+                    client.deleteResource(href, listed.etag.takeUnless { listed.unconfirmed })
+                } catch (error: CalDavException) {
+                    // Changed on the server since our last pull. The user still asked for it to go.
+                    if (error.code != HTTP_PRECONDITION_FAILED) throw error
+                    client.deleteResource(href, ifMatch = null)
+                }
+            }
+            hardDelete(listed.id)
             return true
         }
+
+        // Take the dirty flag BEFORE reading the event. An edit made while the upload runs sets it again, so it goes
+        // up on the next run instead of being marked as synced. The claim mark covers a process killed midway.
+        claim(listed)
+        val row = readRow(listed.id) ?: return false
+        if (row.deleted) return pushRow(calendarHref, row)
 
         val all = exceptionsOf(row)
         val exceptions = all.filter { !it.cancelled }
@@ -84,43 +110,66 @@ class CalendarUploader(
 
         // The account name IS the mailbox, so it is the only correct organizer.
         val masterDraft = row.toDraft(
-            calendarHref, remindersOf(row.id), uid = null,
+            calendarHref, remindersOf(row.id), uid = row.uid,
             attendees = attendeesOf(row.id), organizerEmail = account.name
         )
         val overrides = exceptions.map {
             ExceptionDraft(
                 recurrenceIdMs = it.originalInstanceMs,
                 draft = it.row.toDraft(
-                    calendarHref, remindersOf(it.row.id), uid = null, attendees = attendeesOf(it.row.id)
+                    calendarHref, remindersOf(it.row.id), uid = row.uid, attendees = attendeesOf(it.row.id)
                 )
             )
         }
 
-        val isNew = row.syncId == null
-        val href = row.syncId ?: "${calendarHref.trimEnd('/')}/${UUID.randomUUID()}.ics"
-
-        // Editing an existing resource MERGES into the server copy: the device only
-        // holds the fields the pull mapped, so a rebuild would drop everything else
-        // (STATUS, CATEGORIES, ATTACH, X-*) that the Box carries.
-        val existing = if (isNew) null else runCatching { client.getResource(href).ics }.getOrNull()
-        val ics = if (existing != null) {
-            ICalMapper.mergeSeriesIntoIcs(existing, masterDraft, overrides, exDates)
+        val href: String
+        val etag: String?
+        if (row.syncId != null && !row.unconfirmed) {
+            href = row.syncId
+            etag = update(href, row.etag, masterDraft, overrides, exDates)
         } else {
-            val uid = row.uid ?: row.syncId?.let { serverUid(it) }
-            ICalMapper.buildSeriesIcs(
-                masterDraft.copy(uid = uid),
-                overrides.map { it.copy(draft = it.draft.copy(uid = uid)) },
-                exDates
-            )
+            // A new event gets its server name before the upload. If the connection drops after the server saved it
+            // but before we hear about it, the retry finds that event instead of creating a second one; and a delete
+            // on the phone leaves a tombstone (the provider drops rows without a name), so the copy is removed too.
+            // Deleted on the phone before it got a name: the provider dropped the row, there is nothing to upload.
+            href = row.syncId ?: assignHref(row.id, calendarHref) ?: return false
+            etag = try {
+                val ics = ICalMapper.buildSeriesIcs(masterDraft, overrides, exDates)
+                client.putResource(href, ics, ifMatch = null, isNew = true)
+            } catch (error: CalDavException) {
+                if (error.code != HTTP_PRECONDITION_FAILED || row.syncId == null) throw error
+                update(href, ifMatch = null, masterDraft, overrides, exDates) // our own earlier upload got there
+            }
         }
-
-        val etag = client.putResource(href, ics, ifMatch = row.etag, isNew = isNew)
 
         markSynced(row.id, href, etag)
         for (exception in exceptions) {
             markSynced(exception.row.id, "$href#${exception.originalInstanceMs}", etag)
         }
+        // A deleted instance is now an EXDATE on the server; its tombstone row has done its job.
+        for (gone in all.filter { it.row.deleted }) hardDelete(gone.row.id)
         return true
+    }
+
+    /**
+     * Editing MERGES into the server copy: the device only holds the fields the pull mapped, so a rebuild would drop
+     * everything else (STATUS, CATEGORIES, ATTACH, X-*) that the Box carries. A copy we cannot read or a failed read
+     * fails the push; it never falls back to a rebuild.
+     */
+    private fun update(
+        href: String,
+        ifMatch: String?,
+        master: EventDraft,
+        overrides: List<ExceptionDraft>,
+        exDates: List<Long>
+    ): String? {
+        val existing = client.getResource(href)
+        val readable = runCatching { ICalMapper.parse(existing.ics).events().any { !it.isOverride() } }
+            .getOrDefault(false)
+        check(readable) { "server copy of $href cannot be read" }
+        val ics = ICalMapper.mergeSeriesIntoIcs(existing.ics, master, overrides, exDates)
+        // If-Match is the version the phone last pulled: a change made on the server since then wins (412).
+        return client.putResource(href, ics, ifMatch = ifMatch ?: existing.etag, isNew = false)
     }
 
     // --- provider reads ---------------------------------------------------------
@@ -131,15 +180,34 @@ class CalendarUploader(
         resolver.query(
             Events.CONTENT_URI.asSyncAdapter(),
             EVENT_COLUMNS,
-            "${Events.CALENDAR_ID}=? AND (${Events.DIRTY}=1 OR ${Events.DELETED}=1)" +
+            "${Events.CALENDAR_ID}=? AND $PENDING" +
                 " AND ${Events.ORIGINAL_SYNC_ID} IS NULL AND ${Events.ORIGINAL_ID} IS NULL",
             arrayOf(calendarId.toString()),
             null
         )?.use { cursor ->
             while (cursor.moveToNext()) rows.add(cursor.toEventRow())
         }
+        // Changing one occurrence only marks that occurrence's row; the whole series goes up as one resource.
+        val listed = rows.mapTo(HashSet()) { it.id }
+        resolver.query(
+            Events.CONTENT_URI.asSyncAdapter(),
+            arrayOf(Events.ORIGINAL_ID),
+            "${Events.CALENDAR_ID}=? AND $EXCEPTION_PENDING AND ${Events.ORIGINAL_ID} IS NOT NULL",
+            arrayOf(calendarId.toString()),
+            null
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val masterId = cursor.getLong(0)
+                if (listed.add(masterId)) readRow(masterId)?.let { rows.add(it) }
+            }
+        }
         return rows
     }
+
+    private fun readRow(id: Long): EventRow? =
+        resolver.query(eventUri(id), EVENT_COLUMNS, null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.toEventRow() else null
+        }
 
     /**
      * Instance overrides of [master]. Android links them by ORIGINAL_ID while the
@@ -189,18 +257,6 @@ class CalendarUploader(
         return emails.distinct()
     }
 
-    /**
-     * UID of an already-uploaded resource whose row predates UID_2445 being
-     * stored (rows written by the v1 pull). Read it back from the server rather
-     * than inventing a new one, which would orphan the server copy.
-     */
-    private fun serverUid(href: String): String? = runCatching {
-        ICalMapper.parse(client.getResource(href).ics)
-            .events()
-            .firstOrNull { !it.isOverride() }
-            ?.uidValue()
-    }.getOrNull()
-
     private fun remindersOf(eventId: Long): List<Reminder> {
         val reminders = ArrayList<Reminder>()
         resolver.query(
@@ -224,18 +280,53 @@ class CalendarUploader(
         val values = ContentValues().apply {
             put(Events._SYNC_ID, syncId)
             put(Events.SYNC_DATA1, etag)
-            put(Events.DIRTY, 0)
+            putNull(UNCONFIRMED)
+            putNull(CLAIMED)
+            // DIRTY is left alone: the claim cleared it, and an edit made during the upload set it again.
         }
         resolver.update(eventUri(eventId), values, null, null)
     }
 
-    private fun clearDirty(eventId: Long) {
-        resolver.update(eventUri(eventId), ContentValues().apply { put(Events.DIRTY, 0) }, null, null)
+    private fun assignHref(eventId: Long, calendarHref: String): String? {
+        val href = "${calendarHref.trimEnd('/')}/${UUID.randomUUID()}.ics"
+        val values = ContentValues().apply {
+            put(Events._SYNC_ID, href)
+            put(UNCONFIRMED, "1")
+        }
+        return href.takeIf { resolver.update(eventUri(eventId), values, null, null) == 1 }
     }
 
-    /** Removes the tombstone row; DELETED rows survive an ordinary delete otherwise. */
+    /** The series is one resource on the server, so the master and its exception rows are claimed together. */
+    private fun claim(master: EventRow) {
+        val values = ContentValues().apply {
+            put(Events.DIRTY, 0)
+            put(CLAIMED, "1")
+        }
+        resolver.update(eventUri(master.id), values, null, null)
+        for (exception in exceptionsOf(master)) resolver.update(eventUri(exception.row.id), values, null, null)
+    }
+
+    /** Upload failed: the event stays pending. The whole series goes up again next time, exceptions included. */
+    private fun unclaim(row: EventRow) {
+        if (row.deleted) return
+        resolver.update(
+            eventUri(row.id),
+            ContentValues().apply {
+                put(Events.DIRTY, 1)
+                putNull(CLAIMED)
+            },
+            null, null
+        )
+        val released = ContentValues().apply { putNull(CLAIMED) }
+        for (exception in exceptionsOf(row)) resolver.update(eventUri(exception.row.id), released, null, null)
+    }
+
+    /** Removes the tombstone row and its exception rows; DELETED rows survive an ordinary delete otherwise. */
     private fun hardDelete(eventId: Long) {
         resolver.delete(eventUri(eventId), null, null)
+        resolver.delete(
+            Events.CONTENT_URI.asSyncAdapter(), "${Events.ORIGINAL_ID}=?", arrayOf(eventId.toString())
+        )
     }
 
     private fun eventUri(id: Long): Uri =
@@ -260,6 +351,7 @@ class CalendarUploader(
             id = getLong(IDX_ID),
             uid = getStringOrNull(IDX_UID),
             syncId = getStringOrNull(IDX_SYNC_ID),
+            unconfirmed = getStringOrNull(IDX_UNCONFIRMED) != null,
             etag = getStringOrNull(IDX_ETAG),
             deleted = getInt(IDX_DELETED) == 1,
             title = getStringOrNull(IDX_TITLE).orEmpty(),
@@ -286,6 +378,18 @@ class CalendarUploader(
     companion object {
         private const val TAG = "M9BoxCalendarPush"
         private const val HTTP_PRECONDITION_FAILED = 412
+
+        /** Set on a new event between getting its server name and the server confirming the first upload. */
+        const val UNCONFIRMED = Events.SYNC_DATA2
+
+        /** Set while an upload of the event runs; still set after a crash, so the event stays pending. */
+        const val CLAIMED = Events.SYNC_DATA3
+
+        /** An exception row (one changed occurrence) waiting for its series to go up. */
+        val EXCEPTION_PENDING = "(${Events.DIRTY}=1 OR ${Events.DELETED}=1 OR $CLAIMED IS NOT NULL)"
+
+        /** Masters with something to upload, or with an upload whose answer never came. */
+        val PENDING = "(${Events.DIRTY}=1 OR ${Events.DELETED}=1 OR $CLAIMED IS NOT NULL OR $UNCONFIRMED IS NOT NULL)"
         private const val DAY_MS = 24 * 60 * 60 * 1000L
         private const val HOUR_MS = 60 * 60 * 1000L
 
@@ -306,7 +410,8 @@ class CalendarUploader(
             Events.EXDATE,
             Events.ORIGINAL_INSTANCE_TIME,
             Events.UID_2445,
-            Events.STATUS
+            Events.STATUS,
+            UNCONFIRMED
         )
 
         private const val IDX_ID = 0
@@ -326,6 +431,7 @@ class CalendarUploader(
         private const val IDX_ORIGINAL_INSTANCE = 14
         private const val IDX_UID = 15
         private const val IDX_STATUS = 16
+        private const val IDX_UNCONFIRMED = 17
     }
 }
 
@@ -334,6 +440,7 @@ data class EventRow(
     val id: Long,
     val uid: String?,
     val syncId: String?,
+    val unconfirmed: Boolean,
     val etag: String?,
     val deleted: Boolean,
     val title: String,
@@ -382,3 +489,16 @@ data class EventRow(
  * the master, not an override to upload.
  */
 data class ExceptionRow(val row: EventRow, val originalInstanceMs: Long, val cancelled: Boolean)
+
+/** What one push did: how many events went up, and which refused ones the pull should replace by the server copy. */
+data class PushResult(val pushed: Int, val serverWins: Set<String>)
+
+/**
+ * Whether a refused upload is given up in favour of the server copy. Only for an event already on the server: a new
+ * one would otherwise vanish from the phone. 403 = no permission, 404 = deleted on the server, 412 = changed there
+ * since our last pull. Anything else is retried on the next run, including 400/415: those may come from a bug in our
+ * own serializer, and dropping the user's edit over it would hide the bug.
+ */
+internal fun serverWins(code: Int, uploaded: Boolean): Boolean = uploaded && code in SERVER_WINS_CODES
+
+private val SERVER_WINS_CODES = setOf(403, 404, 412)

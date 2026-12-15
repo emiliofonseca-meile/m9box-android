@@ -34,6 +34,7 @@ import com.nextcloud.m9box.calendar.ical.providerZoneId
 import com.nextcloud.m9box.calendar.ical.temporal
 import com.nextcloud.m9box.calendar.ical.toEpochMs
 import com.nextcloud.m9box.calendar.ical.uidValue
+import com.nextcloud.m9box.sync.upload.CalendarUploader
 import net.fortuna.ical4j.data.CalendarBuilder
 import net.fortuna.ical4j.model.Property
 import net.fortuna.ical4j.model.TimeZoneRegistryFactory
@@ -91,14 +92,69 @@ class AndroidCalendarStore(private val context: Context, private val account: Ac
      * Reconcile the calendar's events with [resources]: upsert each returned
      * resource and delete local events whose _SYNC_ID no longer appears on the
      * server. Callers pass the full set that overlaps the sync window.
+     *
+     * Events the push left pending are not touched, or the pull would undo an edit
+     * the server has not received yet; except [serverWins], the ones the server
+     * refused for good, which now take the server's version. Pass [keepPending] =
+     * false for a read-only calendar: nothing is ever pushed there, so the server's
+     * version always wins.
      */
-    fun syncEvents(calendarId: Long, resources: List<RemoteResource>) {
+    fun syncEvents(
+        calendarId: Long,
+        resources: List<RemoteResource>,
+        keepPending: Boolean = true,
+        serverWins: Set<String> = emptySet()
+    ) {
+        val pending = if (keepPending) pendingHrefs(calendarId) - serverWins else emptySet()
         val serverHrefs = resources.map { it.href }.toHashSet()
-        deleteMissing(calendarId, serverHrefs)
-        for (resource in resources) upsertResource(calendarId, resource)
+        // An event can turn pending while this runs (the user edits it meanwhile): each delete checks again.
+        deleteMissing(calendarId, serverHrefs + pending, if (keepPending) serverWins else null)
+        for (resource in resources) {
+            if (resource.href in pending) continue
+            if (keepPending && resource.href !in serverWins && isPending(calendarId, resource.href)) continue
+            upsertResource(calendarId, resource)
+        }
     }
 
-    private fun deleteMissing(calendarId: Long, keepHrefs: Set<String>) {
+    private fun isPending(calendarId: Long, href: String): Boolean =
+        resolver.query(
+            Events.CONTENT_URI.asSyncAdapter(),
+            arrayOf(Events._ID),
+            "${Events.CALENDAR_ID}=? AND ((${Events._SYNC_ID}=? AND ${CalendarUploader.PENDING})" +
+                " OR (${Events.ORIGINAL_SYNC_ID}=? AND ${CalendarUploader.EXCEPTION_PENDING}))",
+            arrayOf(calendarId.toString(), href, href),
+            null
+        )?.use { it.moveToFirst() } ?: false
+
+    /** Server names of the events waiting for an upload, including a new event whose upload was never confirmed. */
+    private fun pendingHrefs(calendarId: Long): Set<String> {
+        val hrefs = HashSet<String>()
+        resolver.query(
+            Events.CONTENT_URI.asSyncAdapter(),
+            arrayOf(Events._SYNC_ID),
+            "${Events.CALENDAR_ID}=? AND ${CalendarUploader.PENDING}" +
+                " AND ${Events.ORIGINAL_SYNC_ID} IS NULL AND ${Events.ORIGINAL_ID} IS NULL",
+            arrayOf(calendarId.toString()),
+            null
+        )?.use { cursor ->
+            while (cursor.moveToNext()) cursor.getString(0)?.let { hrefs.add(it) }
+        }
+        // A series with one changed occurrence is pending as a whole.
+        resolver.query(
+            Events.CONTENT_URI.asSyncAdapter(),
+            arrayOf(Events.ORIGINAL_SYNC_ID),
+            "${Events.CALENDAR_ID}=? AND ${CalendarUploader.EXCEPTION_PENDING}" +
+                " AND ${Events.ORIGINAL_SYNC_ID} IS NOT NULL",
+            arrayOf(calendarId.toString()),
+            null
+        )?.use { cursor ->
+            while (cursor.moveToNext()) cursor.getString(0)?.let { hrefs.add(it) }
+        }
+        return hrefs
+    }
+
+    /** [force] = hrefs deleted even if pending (server wins); null = no pending check at all (read-only calendar). */
+    private fun deleteMissing(calendarId: Long, keepHrefs: Set<String>, force: Set<String>?) {
         resolver.query(
             Events.CONTENT_URI.asSyncAdapter(),
             arrayOf(Events._ID, Events._SYNC_ID),
@@ -109,8 +165,20 @@ class AndroidCalendarStore(private val context: Context, private val account: Ac
             while (cursor.moveToNext()) {
                 val syncId = cursor.getString(1) ?: continue
                 if (syncId !in keepHrefs) {
-                    val id = cursor.getLong(0)
-                    resolver.delete(eventUri(id), null, null)
+                    val guard = if (force == null || syncId in force) "" else " AND NOT ${CalendarUploader.PENDING}"
+                    val gone = resolver.delete(
+                        Events.CONTENT_URI.asSyncAdapter(),
+                        "${Events._ID}=?$guard",
+                        arrayOf(cursor.getLong(0).toString())
+                    )
+                    // Exception rows carry their own name (href#instant); they go with the master.
+                    if (gone > 0) {
+                        resolver.delete(
+                            Events.CONTENT_URI.asSyncAdapter(),
+                            "${Events.CALENDAR_ID}=? AND ${Events._SYNC_ID} LIKE ?",
+                            arrayOf(calendarId.toString(), "$syncId#%")
+                        )
+                    }
                 }
             }
         }

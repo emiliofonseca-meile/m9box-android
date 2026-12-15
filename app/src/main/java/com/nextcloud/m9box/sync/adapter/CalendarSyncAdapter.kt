@@ -20,6 +20,7 @@ import android.content.SyncResult
 import android.os.Bundle
 import android.util.Log
 import com.nextcloud.m9box.calendar.caldav.CalDavClient
+import com.nextcloud.m9box.calendar.caldav.CalDavException
 import com.nextcloud.m9box.sync.M9BoxSync
 import com.nextcloud.m9box.sync.store.AndroidCalendarStore
 import com.nextcloud.m9box.sync.upload.CalendarUploader
@@ -53,16 +54,25 @@ class CalendarSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(contex
                 val calendarId = store.ensureCalendar(calendar)
                 if (calendarId <= 0) continue
 
-                if (!calendar.readOnly) {
-                    val pushed = uploader.push(calendarId, calendar.href)
-                    pushedCount += pushed
-                    syncResult.stats.numInserts += pushed.toLong()
-                }
+                // One calendar the server refuses (removed, unshared meanwhile) must not stop the others.
+                try {
+                    val push = if (calendar.readOnly) null else uploader.push(calendarId, calendar.href)
+                    pushedCount += push?.pushed ?: 0
+                    syncResult.stats.numInserts += (push?.pushed ?: 0).toLong()
 
-                val resources = client.listEvents(calendar.href, windowStart, windowEnd)
-                store.syncEvents(calendarId, resources)
-                eventCount += resources.size
-                syncResult.stats.numEntries += resources.size.toLong()
+                    val resources = client.listEvents(calendar.href, windowStart, windowEnd)
+                    store.syncEvents(
+                        calendarId, resources,
+                        keepPending = !calendar.readOnly,
+                        serverWins = push?.serverWins.orEmpty()
+                    )
+                    eventCount += resources.size
+                    syncResult.stats.numEntries += resources.size.toLong()
+                } catch (e: CalDavException) {
+                    Log.w(TAG, "Calendar ${calendar.href} skipped (${e.code})", e)
+                    // Only a passing failure asks Android to retry soon; a refusal would just back off every sync.
+                    if (e.code >= 500 || e.code == 408 || e.code == 429) syncResult.stats.numIoExceptions++
+                }
             }
             Log.i(TAG, "sync ok: calendars=${calendars.size} events=$eventCount pushed=$pushedCount")
         } catch (e: Exception) {
