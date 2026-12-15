@@ -1706,18 +1706,7 @@ class ChatActivity :
                         startACall(voiceOnly, false)
                     }
 
-                    if (startCallFromRoomSwitch) {
-                        startCallFromRoomSwitch = false
-                        val muted = joinCallMuted
-                        joinCallMuted = false
-                        // M9 link: only joins a call that is still going and needs no recording consent; otherwise the chat stays
-                        if (!muted || canJoinLinkCall(currentConversation)) startACall(voiceOnly, true, muted)
-                    }
-
-                    if (offerStartCall) {
-                        offerStartCall = false
-                        offerLinkCall(currentConversation)
-                    }
+                    handleLinkCallRequest()
                 }
 
                 is ChatViewModel.JoinRoomErrorState -> {}
@@ -3059,6 +3048,27 @@ class ChatActivity :
             Log.d(TAG, "sessionID was valid -> skip joinRoom")
 
             setupWebsocket()
+            // M9: the link reopened the chat that was already in this room (same session, no join, no JoinRoomSuccess)
+            handleLinkCallRequest()
+        }
+    }
+
+    /**
+     * M9 link (and the upstream room switch with a call): join the call that is going on, or ask whether to start the
+     * meeting. Runs once the room is joined, or right away when the chat kept the session of the room.
+     */
+    private fun handleLinkCallRequest() {
+        if (startCallFromRoomSwitch) {
+            startCallFromRoomSwitch = false
+            val muted = joinCallMuted
+            joinCallMuted = false
+            // M9 link: only joins a call that is still going and needs no recording consent; otherwise the chat stays
+            if (!muted || canJoinLinkCall(currentConversation)) startACall(voiceOnly, true, muted)
+        }
+
+        if (offerStartCall) {
+            offerStartCall = false
+            offerLinkCall(currentConversation)
         }
     }
 
