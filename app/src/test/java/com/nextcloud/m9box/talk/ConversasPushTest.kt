@@ -46,6 +46,21 @@ class ConversasPushTest {
     }
 
     @Test
+    fun ringsFromThePushOnlyForARingingCallWithCallsOnAndConversas() {
+        val call = """{"app":"spreed","type":"call","id":"tok","nid":7}"""
+        assertTrue(ConversasPush.shouldRingNow("spreed", call, callsEnabled = true, conversasAvailable = true))
+        // calls off: the queued path shows the plain notice; no stored Conversas: the queued path probes
+        assertFalse(ConversasPush.shouldRingNow("spreed", call, callsEnabled = false, conversasAvailable = true))
+        assertFalse(ConversasPush.shouldRingNow("spreed", call, callsEnabled = true, conversasAvailable = false))
+        assertFalse(ConversasPush.shouldRingNow("files", call, callsEnabled = true, conversasAvailable = true))
+        assertFalse(ConversasPush.shouldRingNow(null, call, callsEnabled = true, conversasAvailable = true))
+        val chat = """{"app":"spreed","type":"chat","id":"tok","nid":7}"""
+        assertFalse(ConversasPush.shouldRingNow("spreed", chat, callsEnabled = true, conversasAvailable = true))
+        val delete = """{"app":"spreed","type":"call","delete":true,"nid":7}"""
+        assertFalse(ConversasPush.shouldRingNow("spreed", delete, callsEnabled = true, conversasAvailable = true))
+    }
+
+    @Test
     fun deletesAreCancelsNotPresentations() {
         assertEquals(Route.CANCEL, route(delete = true))
         assertEquals(Route.CANCEL, route(deleteAll = true))

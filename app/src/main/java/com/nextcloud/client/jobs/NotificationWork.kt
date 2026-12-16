@@ -86,7 +86,46 @@ class NotificationWork constructor(
         private const val KEY_NOTIFICATION_ACTION_TYPE = "KEY_NOTIFICATION_ACTION_TYPE"
         private const val PUSH_NOTIFICATION_ID = "PUSH_NOTIFICATION_ID"
         private const val NUMERIC_NOTIFICATION_ID = "NUMERIC_NOTIFICATION_ID"
+
+        /**
+         * M9 Box: checks the signature and decrypts a push (FCM data "subject" and "signature"). Null when no account
+         * of the app signed it. Throws on a broken key or payload. Used by the worker and, for a call, by the push
+         * service itself.
+         */
+        @JvmStatic
+        fun decrypt(
+            context: Context,
+            accountManager: UserAccountManager,
+            subject: String,
+            signature: String
+        ): DecryptedPush? {
+            val subjectBytes = Base64.decode(subject, Base64.DEFAULT)
+            val verification = PushUtils.verifySignature(
+                context,
+                accountManager,
+                Base64.decode(signature, Base64.DEFAULT),
+                subjectBytes
+            )
+            if (verification == null || !verification.signatureValid) return null
+            val accountName = verification.account?.name ?: return null
+            val raw = String(decryptSubject(PushUtils.readKeyFromFile(false) as PrivateKey, subjectBytes))
+            return DecryptedPush(accountName, raw, Gson().fromJson(raw, DecryptedPushMessage::class.java))
+        }
+
+        private fun decryptSubject(privateKey: PrivateKey, base64DecodedSubject: ByteArray): ByteArray = try {
+            val cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-1AndMGF1Padding")
+            cipher.init(Cipher.DECRYPT_MODE, privateKey)
+            cipher.doFinal(base64DecodedSubject)
+        } catch (e: BadPaddingException) {
+            Log_OC.e(TAG, "OAEP padding failed, trying PKCS1 for compatibility", e)
+            val cipher = Cipher.getInstance("RSA/None/PKCS1Padding")
+            cipher.init(Cipher.DECRYPT_MODE, privateKey)
+            cipher.doFinal(base64DecodedSubject)
+        }
     }
+
+    /** M9 Box: a push whose signature matched [accountName]: its JSON as sent and the parsed message. */
+    class DecryptedPush(val accountName: String, val raw: String, val message: DecryptedPushMessage)
 
     @Suppress("TooGenericExceptionCaught", "NestedBlockDepth", "ComplexMethod", "LongMethod") // legacy code
     override fun doWork(): Result {
@@ -94,46 +133,30 @@ class NotificationWork constructor(
         val signature = inputData.getString(KEY_NOTIFICATION_SIGNATURE) ?: ""
         if (!TextUtils.isEmpty(subject) && !TextUtils.isEmpty(signature)) {
             try {
-                val base64DecodedSubject = Base64.decode(subject, Base64.DEFAULT)
-                val base64DecodedSignature = Base64.decode(signature, Base64.DEFAULT)
-                val privateKey = PushUtils.readKeyFromFile(false) as PrivateKey
-                try {
-                    val signatureVerification = PushUtils.verifySignature(
-                        context,
-                        accountManager,
-                        base64DecodedSignature,
-                        base64DecodedSubject
-                    )
-                    if (signatureVerification != null && signatureVerification.signatureValid) {
-                        val decryptedSubject = decryptSubject(privateKey, base64DecodedSubject)
-                        val gson = Gson()
-                        val decryptedPushMessage = gson.fromJson(
-                            String(decryptedSubject),
-                            DecryptedPushMessage::class.java
+                val push = decrypt(context, accountManager, subject, signature)
+                if (push != null) {
+                    val decryptedPushMessage = push.message
+                    val pushAccount = push.accountName
+                    val flags = ConversasPush.flags(push.raw)
+                    if (decryptedPushMessage.delete || decryptedPushMessage.deleteAll || flags.deleteMultiple) {
+                        // M9 Box: a delete only touches the notifications of the account that got the push
+                        cancelForAccount(pushAccount, decryptedPushMessage, flags)
+                    } else {
+                        val user = accountManager.getUser(pushAccount)
+                            .orElseThrow { RuntimeException() }
+                        val route = ConversasPush.route(
+                            decryptedPushMessage.app,
+                            decryptedPushMessage.type,
+                            false,
+                            false,
+                            false,
+                            ConversasNative.enabled(context)
                         )
-                        val rawPush = String(decryptedSubject)
-                        val pushAccount = signatureVerification.account?.name
-                        val flags = ConversasPush.flags(rawPush)
-                        if (decryptedPushMessage.delete || decryptedPushMessage.deleteAll || flags.deleteMultiple) {
-                            // M9 Box: a delete only touches the notifications of the account that got the push
-                            cancelForAccount(pushAccount, decryptedPushMessage, flags)
-                        } else {
-                            val user = accountManager.getUser(pushAccount)
-                                .orElseThrow { RuntimeException() }
-                            val route = ConversasPush.route(
-                                decryptedPushMessage.app,
-                                decryptedPushMessage.type,
-                                false,
-                                false,
-                                false,
-                                ConversasNative.enabled(context)
-                            )
-                            fetchCompleteNotification(user, decryptedPushMessage, rawPush, route)
-                        }
+                        fetchCompleteNotification(user, decryptedPushMessage, push.raw, route)
                     }
-                } catch (e1: GeneralSecurityException) {
-                    Log_OC.d(TAG, "Error decrypting message ${e1.javaClass.name} ${e1.localizedMessage}")
                 }
+            } catch (e1: GeneralSecurityException) {
+                Log_OC.d(TAG, "Error decrypting message ${e1.javaClass.name} ${e1.localizedMessage}")
             } catch (exception: Exception) {
                 Log_OC.d(TAG, "Something went very wrong" + exception.localizedMessage)
             }
@@ -145,17 +168,6 @@ class NotificationWork constructor(
     private fun cancelForAccount(accountName: String?, push: DecryptedPushMessage, flags: ConversasPush.Flags) {
         if (accountName == null) return
         ConversasPush.cancel(context, accountName, push.nid, push.deleteAll, flags)
-    }
-
-    private fun decryptSubject(privateKey: PrivateKey, base64DecodedSubject: ByteArray): ByteArray = try {
-        val cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-1AndMGF1Padding")
-        cipher.init(Cipher.DECRYPT_MODE, privateKey)
-        cipher.doFinal(base64DecodedSubject)
-    } catch (e: BadPaddingException) {
-        Log_OC.e(TAG, "OAEP padding failed, trying PKCS1 for compatibility", e)
-        val cipher = Cipher.getInstance("RSA/None/PKCS1Padding")
-        cipher.init(Cipher.DECRYPT_MODE, privateKey)
-        cipher.doFinal(base64DecodedSubject)
     }
 
     @Suppress("LongMethod") // legacy code

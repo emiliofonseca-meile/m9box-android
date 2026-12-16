@@ -5,7 +5,8 @@
  * SPDX-FileCopyrightText: 2017 Mario Danic <mario@lovelyhq.com>
  * SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-only
  *
- * M9 Box: copy of src/gplay; onNewToken registers without push_server_url (proxy is per account).
+ * M9 Box: copy of src/gplay; onNewToken registers without push_server_url (proxy is per account); a call push
+ * rings in onMessageReceived itself.
  */
 package com.owncloud.android.services.firebase;
 
@@ -18,6 +19,7 @@ import com.nextcloud.client.account.UserAccountManager;
 import com.nextcloud.client.jobs.BackgroundJobManager;
 import com.nextcloud.client.jobs.NotificationWork;
 import com.nextcloud.client.preferences.AppPreferences;
+import com.nextcloud.m9box.talk.ConversasPush;
 import com.owncloud.android.lib.common.utils.Log_OC;
 import com.owncloud.android.utils.PushUtils;
 
@@ -89,7 +91,12 @@ public class NCFirebaseMessagingService extends FirebaseMessagingService {
         final String subject = data.get(NotificationWork.KEY_NOTIFICATION_SUBJECT);
         final String signature = data.get(NotificationWork.KEY_NOTIFICATION_SIGNATURE);
         if (subject != null && signature != null) {
-            backgroundJobManager.startNotificationJob(subject, signature);
+            // M9 Box: a call rings right here, while the push still keeps the process awake. Queued work may run
+            // late or never (battery managers freeze the app) and the call went by without ringing. Any other
+            // push, or a ring that could not be shown, takes the queued path as before.
+            if (!ConversasPush.ringFromPush(this, accountManager, subject, signature)) {
+                backgroundJobManager.startNotificationJob(subject, signature);
+            }
         }
     }
 

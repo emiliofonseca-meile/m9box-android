@@ -42,6 +42,12 @@ import java.util.concurrent.TimeUnit
 object CallFloor {
     private const val TAG = "M9BoxCallFloor"
     private const val ROOM_TIMEOUT_MS = 4000L
+
+    /** Busca da sala no toque direto do push: curta, o processo só fica garantido acordado por poucos segundos. */
+    const val PUSH_ROOM_TIMEOUT_MS = 3000L
+
+    /** Extra do toque com o token da sala: junto com o id (nid) identifica a chamada. */
+    const val EXTRA_CALL_TOKEN = "m9_call_token"
     private const val RING_TIMEOUT_MS = 90_000L
     private const val ONE_TO_ONE = 1
     private const val IN_CALL_WITH_VIDEO = 4
@@ -79,9 +85,21 @@ object CallFloor {
         }
     }.onFailure { M9Diag.log(context, TAG, "floor: room fetch failed", it) }.getOrNull()
 
+    /**
+     * O toque dessa chamada (notificação [nid] do servidor, sala [token]) já está na tela? O nid sozinho não basta:
+     * é um contador de cada servidor, e uma conta de outro servidor pode ter o mesmo.
+     */
+    @JvmStatic
+    fun isRinging(context: Context, nid: Int, token: String): Boolean =
+        context.getSystemService(NotificationManager::class.java).activeNotifications.any {
+            it.id == nid && it.notification.category == Notification.CATEGORY_CALL &&
+                it.notification.extras?.getString(EXTRA_CALL_TOKEN) == token
+        }
+
     /** Mostra o toque. Devolve false se nada foi mostrado (o motivo fica no log persistido do build de teste). */
     @JvmStatic
-    fun show(context: Context, account: M9Account, rawJson: String): Boolean {
+    @JvmOverloads
+    fun show(context: Context, account: M9Account, rawJson: String, roomTimeoutMs: Long = ROOM_TIMEOUT_MS): Boolean {
         val push = parse(rawJson) ?: return false.also { M9Diag.log(context, TAG, "floor: push without a room token") }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -90,7 +108,7 @@ object CallFloor {
             return false
         }
         val nm = context.getSystemService(NotificationManager::class.java)
-        val room = fetchRoom(context, account, push.token)
+        val room = fetchRoom(context, account, push.token, roomTimeoutMs)
         val name = room?.displayName ?: push.subject
         val isVideo = room != null && (room.callFlag and IN_CALL_WITH_VIDEO) != 0
         ensureChannel(context, nm)
@@ -131,7 +149,12 @@ object CallFloor {
             .setTimeoutAfter(RING_TIMEOUT_MS) // a ring nobody answered or ended never stays
             .setContentIntent(ringScreen)
             .setFullScreenIntent(ringScreen, true)
-            .addExtras(Bundle().apply { putString(ConversasPush.EXTRA_ACCOUNT, account.accountName) })
+            .addExtras(
+                Bundle().apply {
+                    putString(ConversasPush.EXTRA_ACCOUNT, account.accountName)
+                    putString(EXTRA_CALL_TOKEN, push.token)
+                }
+            )
             .setStyle(NotificationCompat.CallStyle.forIncomingCall(caller, decline, answer).setIsVideo(isVideo))
             .build()
         notification.flags = notification.flags or Notification.FLAG_INSISTENT

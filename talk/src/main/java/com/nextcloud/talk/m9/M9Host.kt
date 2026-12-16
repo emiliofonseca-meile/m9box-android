@@ -79,6 +79,12 @@ object M9Host {
     const val PUSH_ACCOUNT_KEY = "m9_push_account"
 
     /**
+     * Input key of the push worker: the host already rang this call from the push (notification id = the push nid).
+     * The worker then only follows the call and never rings it again.
+     */
+    const val FLOOR_RANG_KEY = "m9_floor_rang"
+
+    /**
      * The push worker could not ring a call push (any throw or early failure): the host rings it natively from the
      * push alone (account name, cleartext push json). Never throws.
      */

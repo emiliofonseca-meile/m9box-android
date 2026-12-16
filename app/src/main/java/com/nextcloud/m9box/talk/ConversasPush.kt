@@ -13,9 +13,15 @@ package com.nextcloud.m9box.talk
 import android.app.NotificationManager
 import android.content.Context
 import android.util.Log
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+import com.nextcloud.client.account.UserAccountManager
+import com.nextcloud.client.jobs.NotificationWork
+import com.nextcloud.talk.m9.CallPushText
 import com.nextcloud.talk.m9.forAccountOf
 import com.google.gson.JsonParser
 import com.nextcloud.talk.jobs.NotificationWorker
@@ -27,6 +33,9 @@ import com.nextcloud.talk.m9.TalkAccountBridge
 
 object ConversasPush {
     private const val TAG = "M9BoxConversasPush"
+
+    /** Quanto o push espera a entrega ao worker que acompanha a chamada (o toque já está na tela). */
+    private const val FOLLOW_HANDOFF_MS = 3000L
     const val APP = "spreed"
 
     /** Chave do extra com a conta (user@host) nas notificações do app, para cancelar só as da conta do push. */
@@ -109,7 +118,8 @@ object ConversasPush {
      * (conta sem credencial, banco indisponível): o chamador segue o caminho de hoje.
      */
     @JvmStatic
-    fun present(context: Context, accountName: String, rawJson: String): Boolean = runCatching {
+    @JvmOverloads
+    fun present(context: Context, accountName: String, rawJson: String, floorRang: Boolean = false): Boolean = runCatching {
         val account = ConversasNative.m9Account(context, accountName)
             ?: return false.also { M9Diag.log(context, TAG, "present: the app has no credentials for the account") }
         val user = TalkAccountBridge().userForPush(account, create = true)
@@ -118,6 +128,7 @@ object ConversasPush {
             .putString(BundleKeys.KEY_NOTIFICATION_CLEARTEXT_SUBJECT, rawJson)
             .putLong(BundleKeys.KEY_NOTIFICATION_USER_ID, user.id!!)
             .putString(M9Host.PUSH_ACCOUNT_KEY, accountName)
+            .putBoolean(M9Host.FLOOR_RANG_KEY, floorRang)
             .build()
         Log.d(TAG, "handing the push to the Conversas worker for talk user ${user.id}")
         WorkManager.getInstance(context).enqueue(OneTimeWorkRequest.Builder(NotificationWorker::class.java).setInputData(data).forAccountOf(data).build())
@@ -139,6 +150,63 @@ object ConversasPush {
         },
         log = { M9Diag.log(context, TAG, it) }
     )
+
+    /**
+     * Chamada tocada no próprio recebimento do push (FirebaseMessagingService), enquanto o push ainda segura o processo
+     * acordado. Trabalho em fila (WorkManager) pode rodar tarde ou nunca quando o gerenciador de bateria do aparelho
+     * congela o app, e a chamada passava sem tocar. Toca o piso na hora; o worker do Conversas vem depois só para
+     * acompanhar a chamada (para de tocar quando ela acaba, chamada perdida), sem tocar de novo.
+     * Devolve false para qualquer outro push e para um toque que não saiu: o chamador segue o caminho em fila de hoje.
+     */
+    @JvmStatic
+    fun ringFromPush(
+        context: Context,
+        accountManager: UserAccountManager,
+        subject: String,
+        signature: String
+    ): Boolean = runCatching {
+        val push = NotificationWork.decrypt(context, accountManager, subject, signature) ?: return false
+        val ringing = shouldRingNow(
+            push.message.app,
+            push.raw,
+            ConversasNative.callsEnabled(context),
+            ConversasGates.get(context).isAvailable(push.accountName)
+        )
+        if (!ringing) return false
+        val call = CallFloor.parse(push.raw) ?: return false
+        // the same call delivered again (FCM may redeliver a message): one ring, one follower
+        if (CallFloor.isRinging(context, call.nid, call.token)) return true
+        val account = ConversasNative.m9Account(context, push.accountName) ?: return false
+        if (!CallFloor.show(context, account, push.raw, CallFloor.PUSH_ROOM_TIMEOUT_MS)) return false
+        follow(context, push.accountName, push.raw)
+        true
+    }.onFailure { M9Diag.log(context, TAG, "call push: ringing from the push failed", it) }.getOrDefault(false)
+
+    /**
+     * Entrega a chamada já tocada ao worker que a acompanha. A entrega pode criar o usuário do Talk da conta (banco,
+     * capabilities pela rede): o push espera no máximo [FOLLOW_HANDOFF_MS] e a entrega termina sozinha depois.
+     * Sem acompanhamento o toque ainda some no prazo do piso (90 s).
+     */
+    private fun follow(context: Context, accountName: String, rawJson: String) {
+        val handoff = Executors.newSingleThreadExecutor()
+        try {
+            val handed = handoff.submit<Boolean> { present(context, accountName, rawJson, floorRang = true) }
+            if (!handed.get(FOLLOW_HANDOFF_MS, TimeUnit.MILLISECONDS)) {
+                M9Diag.log(context, TAG, "call push: rang from the push, but nothing follows the call")
+            }
+        } catch (e: TimeoutException) {
+            M9Diag.log(context, TAG, "call push: the follower is still being handed over", e)
+        } finally {
+            handoff.shutdown() // never shutdownNow: a slow hand-over still finishes
+        }
+    }
+
+    /**
+     * Toca já no recebimento? Só chamada tocando (não um delete) do Conversas, com chamada nativa ligada e a conta com
+     * Conversas guardado como disponível. Conta sem resultado guardado segue o caminho em fila (que sonda).
+     */
+    internal fun shouldRingNow(app: String?, raw: String, callsEnabled: Boolean, conversasAvailable: Boolean): Boolean =
+        app == APP && CallPushText.isRinging(raw) && callsEnabled && conversasAvailable
 
     /** A decisao pura: o piso so entra quando a entrega ao Conversas falhou (ou lancou). */
     internal fun presentOrFloor(present: () -> Boolean, floor: () -> Boolean, log: (String) -> Unit): Boolean {

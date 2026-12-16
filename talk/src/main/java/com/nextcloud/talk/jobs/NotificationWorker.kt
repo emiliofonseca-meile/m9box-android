@@ -177,7 +177,9 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         }
         val raw = inputData.getString(BundleKeys.KEY_NOTIFICATION_CLEARTEXT_SUBJECT)
         val account = inputData.getString(M9Host.PUSH_ACCOUNT_KEY)
-        if (raw != null && account != null && CallPushText.isRinging(raw)) {
+        // a call the host already rang from the push is never rung again here (it may have been declined meanwhile)
+        val floorRang = inputData.getBoolean(M9Host.FLOOR_RANG_KEY, false)
+        if (raw != null && account != null && CallPushText.isRinging(raw) && !floorRang) {
             M9Diag.log(applicationContext, TAG, "call push: the worker failed, using the floor", failure)
             runCatching { M9Host.onCallPushFailed(applicationContext, account, raw) }
                 .onFailure { M9Diag.log(applicationContext, TAG, "call push: the floor failed too", it) }
@@ -463,20 +465,38 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
 
         // M9: a short, bounded room fetch (cold radio): the ring never waits for a slow server
         // (withTimeoutOrNull alone cannot interrupt the blocking socket read: the ring waited 23 s on a cold radio)
-        val fetch = java.util.concurrent.Executors.newSingleThreadExecutor()
-        val conversation = try {
-            fetch.submit<ConversationModel?> {
-                runBlocking {
-                    if (M9Diag.forced(applicationContext, "noroom")) error("forced: no room")
-                    chatNetworkDataSource?.getRoom(userBeingCalled, roomToken = pushMessage.id!!)
-                }
-            }.get(ROOM_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-        } catch (e: Exception) {
-            M9Diag.log(applicationContext, TAG, "call push: room fetch failed or timed out", e)
-            null
-        } finally {
-            fetch.shutdownNow()
+        fun fetchConversation(): ConversationModel? {
+            val fetch = java.util.concurrent.Executors.newSingleThreadExecutor()
+            return try {
+                fetch.submit<ConversationModel?> {
+                    runBlocking {
+                        if (M9Diag.forced(applicationContext, "noroom")) error("forced: no room")
+                        chatNetworkDataSource?.getRoom(userBeingCalled, roomToken = pushMessage.id!!)
+                    }
+                }.get(ROOM_FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            } catch (e: Exception) {
+                M9Diag.log(applicationContext, TAG, "call push: room fetch failed or timed out", e)
+                null
+            } finally {
+                fetch.shutdownNow()
+            }
         }
+
+        // M9: the host rang this call from the push (notification id = nid). Here only follow it: end the ring when
+        // the call ends or is taken on another device, and leave the missed call. Gone already (declined, answered,
+        // timed out): nothing to do.
+        if (inputData.getBoolean(M9Host.FLOOR_RANG_KEY, false)) {
+            val ringId = pushMessage.notificationId?.toInt() ?: return
+            if (!NotificationUtils.isNotificationVisible(context, ringId)) return
+            pushMessage.timestamp = ringId.toLong()
+            // the worker stays until the follow ends, so WorkManager keeps the process for it
+            val followed = java.util.concurrent.CountDownLatch(1)
+            checkIfCallIsActive(fetchConversation()) { followed.countDown() }
+            followed.await(FOLLOW_MAX_S, TimeUnit.SECONDS)
+            return
+        }
+
+        val conversation = fetchConversation()
         if (conversation == null) {
             M9Diag.log(applicationContext, TAG, "call push: no room, ringing from the push alone")
         }
@@ -1288,7 +1308,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         notificationManager.cancel(notificationId)
     }
 
-    private fun checkIfCallIsActive(conversation: ConversationModel?) {
+    private fun checkIfCallIsActive(conversation: ConversationModel?, onEnd: () -> Unit = {}) {
         Log.d(TAG, "checkIfCallIsActive")
         var hasParticipantsInCall = true
         var inCallOnDifferentDevice = false
@@ -1355,6 +1375,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                         conversation?.let { showMissedCallNotification(it) }
                     }
                     removeNotification(pushMessage.timestamp.toInt())
+                    onEnd()
                 }
 
                 override fun onComplete() {
@@ -1364,6 +1385,7 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
                     }
 
                     removeNotification(pushMessage.timestamp.toInt())
+                    onEnd()
                 }
             })
     }
@@ -1486,6 +1508,9 @@ class NotificationWorker(context: Context, workerParams: WorkerParameters) : Wor
         private const val TIMER_START = 1
         private const val TIMER_COUNT = 12
         private const val TIMER_DELAY: Long = 5
+
+        // M9: upper bound for a follower worker: the poll (TIMER_COUNT x TIMER_DELAY, plus as many retries) is shorter
+        private const val FOLLOW_MAX_S = 150L
         private const val LINEBREAK: String = "\n"
         private const val ANSWER_VOICE_REQUEST_OFFSET = 1
         private const val ANSWER_VIDEO_REQUEST_OFFSET = 2
